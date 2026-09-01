@@ -2345,6 +2345,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $SmokingEventTable smokingEvent = $SmokingEventTable(this);
   late final $UserProfileTable userProfile = $UserProfileTable(this);
+  late final CravingEventsDao cravingEventsDao = CravingEventsDao(
+    this as AppDatabase,
+  );
+  late final FagerstromResultDao fagerstromResultDao = FagerstromResultDao(
+    this as AppDatabase,
+  );
+  late final DailyPlanDao dailyPlanDao = DailyPlanDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
