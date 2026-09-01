@@ -35,4 +35,19 @@ class PlanedCigarreteDao extends DatabaseAccessor<AppDatabase>
       planedCigarrete,
     )..where((tbl) => tbl.planId.equals(planId))).get();
   }
+
+  Future<List<PlanedCigarreteData>> getForPlanIdAndDate(
+    int planId,
+    DateTime date,
+  ) async {
+    return await (select(planedCigarrete)
+          ..where((tbl) => tbl.planId.equals(planId))
+          ..where(
+            (tbl) => tbl.planedTime.isBetweenValues(
+              DateTime(date.year, date.month, date.day),
+              DateTime(date.year, date.month, date.day, 23, 59, 59),
+            ),
+          ))
+        .get();
+  }
 }

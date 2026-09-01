@@ -1,0 +1,30 @@
+import 'package:drift/drift.dart';
+
+import "../tables/user_profile.dart";
+import "../database.dart";
+
+part "user_profile_dao.g.dart";
+
+@DriftAccessor(tables: [UserProfile])
+class UserProfileDao extends DatabaseAccessor<AppDatabase>
+    with _$UserProfileDaoMixin {
+  UserProfileDao(AppDatabase db) : super(db);
+
+  Future<List<UserProfileData>> getAllUserProfiles() async {
+    return await select(userProfile).get();
+  }
+
+  Future<void> insertUserProfile(
+    UserProfileCompanion userProfileCompanion,
+  ) async {
+    await into(userProfile).insert(userProfileCompanion);
+  }
+
+  Future<void> updateUserProfile(UserProfileData userProfileData) async {
+    await update(userProfile).replace(userProfileData);
+  }
+
+  Future<void> deleteUserProfile(int id) async {
+    await (delete(userProfile)..where((tbl) => tbl.id.equals(id))).go();
+  }
+}
