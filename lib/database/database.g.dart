@@ -2351,6 +2351,15 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final FagerstromResultDao fagerstromResultDao = FagerstromResultDao(
     this as AppDatabase,
   );
+  late final UserProfileDao userProfileDao = UserProfileDao(
+    this as AppDatabase,
+  );
+  late final SmokingEventDao smokingEventDao = SmokingEventDao(
+    this as AppDatabase,
+  );
+  late final PlanedCigarreteDao planedCigarreteDao = PlanedCigarreteDao(
+    this as AppDatabase,
+  );
   late final DailyPlanDao dailyPlanDao = DailyPlanDao(this as AppDatabase);
   late final MealScheduleDao mealScheduleDao = MealScheduleDao(
     this as AppDatabase,
