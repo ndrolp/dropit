@@ -7,17 +7,23 @@ import "tables/planed_cigarrete.dart";
 import "tables/meal_schedule.dart";
 import "tables/craving_event.dart";
 import "tables/fagerstrom_result.dart";
+import "tables/daily_plan.dart";
+import "tables/smoking_event.dart";
+import "daos/craving_events_dao.dart";
 
 part 'database.g.dart';
 
 @DriftDatabase(
   tables: [
     CravingEvent,
-    PlanedCigarrete,
-    MealSchedule,
+    DailyPlan,
     FagerstromResult,
+    MealSchedule,
+    PlanedCigarrete,
+    SmokingEvent,
     UserProfile,
   ],
+  daos: [CravingEventsDao],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
