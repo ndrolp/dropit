@@ -11,6 +11,8 @@ import "tables/fagerstrom_result.dart";
 import "tables/daily_plan.dart";
 import "tables/smoking_event.dart";
 import "daos/craving_events_dao.dart";
+import "daos/fagerstrom_result_dao.dart";
+import "daos/daily_plan_dao.dart";
 
 part 'database.g.dart';
 
@@ -24,7 +26,7 @@ part 'database.g.dart';
     SmokingEvent,
     UserProfile,
   ],
-  daos: [CravingEventsDao],
+  daos: [CravingEventsDao, FagerstromResultDao, DailyPlanDao],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
