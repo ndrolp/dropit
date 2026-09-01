@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart';
 
-import '../tables/fagerstrom_result.dart';
 import '../database.dart';
+import '../tables/fagerstrom_result.dart';
 
 part 'fagerstrom_result_dao.g.dart';
 
@@ -10,8 +10,19 @@ class FagerstromResultDao extends DatabaseAccessor<AppDatabase>
     with _$FagerstromResultDaoMixin {
   FagerstromResultDao(AppDatabase db) : super(db);
 
+  Future<void> deleteFagerstromResult(int id) async {
+    await (delete(fagerstromResult)..where((tbl) => tbl.id.equals(id))).go();
+  }
+
   Future<List<FagerstromResultData>> getAllFagerstromResults() async {
     return await select(fagerstromResult).get();
+  }
+
+  Future<FagerstromResultData> getLastResult() async {
+    final query = select(fagerstromResult)
+      ..orderBy([(tbl) => OrderingTerm.desc(tbl.id)])
+      ..limit(1);
+    return await query.getSingle();
   }
 
   Future<void> insertFagerstromResult(
@@ -24,9 +35,5 @@ class FagerstromResultDao extends DatabaseAccessor<AppDatabase>
     FagerstromResultData fagerstromResultData,
   ) async {
     await update(fagerstromResult).replace(fagerstromResultData);
-  }
-
-  Future<void> deleteFagerstromResult(int id) async {
-    await (delete(fagerstromResult)..where((tbl) => tbl.id.equals(id))).go();
   }
 }
