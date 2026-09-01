@@ -1,0 +1,38 @@
+import 'package:drift/drift.dart';
+
+import "../tables/planed_cigarrete.dart";
+import "../database.dart";
+
+part "planed_cigarrete_dao.g.dart";
+
+@DriftAccessor(tables: [PlanedCigarrete])
+class PlanedCigarreteDao extends DatabaseAccessor<AppDatabase>
+    with _$PlanedCigarreteDaoMixin {
+  PlanedCigarreteDao(AppDatabase db) : super(db);
+
+  Future<List<PlanedCigarreteData>> getAllPlanedCigarretes() async {
+    return await select(planedCigarrete).get();
+  }
+
+  Future<void> insertPlanedCigarrete(
+    PlanedCigarreteCompanion planedCigarreteCompanion,
+  ) async {
+    await into(planedCigarrete).insert(planedCigarreteCompanion);
+  }
+
+  Future<void> updatePlanedCigarrete(
+    PlanedCigarreteData planedCigarreteData,
+  ) async {
+    await update(planedCigarrete).replace(planedCigarreteData);
+  }
+
+  Future<void> deletePlanedCigarrete(int id) async {
+    await (delete(planedCigarrete)..where((tbl) => tbl.id.equals(id))).go();
+  }
+
+  Future<List<PlanedCigarreteData>> getForPlanId(int planId) async {
+    return await (select(
+      planedCigarrete,
+    )..where((tbl) => tbl.planId.equals(planId))).get();
+  }
+}
