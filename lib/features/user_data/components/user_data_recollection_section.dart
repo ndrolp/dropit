@@ -1,18 +1,29 @@
+import 'package:go_router/go_router.dart';
+import 'package:drift/drift.dart' as drift;
+import 'package:dropit/app/router_destinations.dart';
 import 'package:dropit/core/components/custom_text_field.dart';
+import 'package:dropit/database/database.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class UserDataRecollectionSection extends StatefulWidget {
+class UserDataRecollectionSection extends ConsumerStatefulWidget {
   const new({super.key});
 
   @override
-  State<UserDataRecollectionSection> createState() =>
+  ConsumerState<UserDataRecollectionSection> createState() =>
       _UserDataRecollectionSectionState();
 }
 
 class _UserDataRecollectionSectionState
-    extends State<UserDataRecollectionSection> {
+    extends ConsumerState<UserDataRecollectionSection> {
+  TextEditingController cigarettesPerDayController = TextEditingController();
+  TextEditingController pricePerPackController = TextEditingController();
+  TextEditingController cigarettesPerPackController = TextEditingController();
+  TextEditingController minutesToFirstCigaretteController =
+      TextEditingController();
   @override
   Widget build(BuildContext context) {
+    final db = ref.watch(databaseProvider);
     return Column(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -25,18 +36,22 @@ class _UserDataRecollectionSectionState
             ),
             SizedBox(height: 10),
             CustomTextField(
+              controller: cigarettesPerDayController,
               label: "Cigarrillos al día",
               keyboardType: TextInputType.number,
             ),
             CustomTextField(
+              controller: pricePerPackController,
               label: "Precio por paquete",
               keyboardType: TextInputType.number,
             ),
             CustomTextField(
+              controller: cigarettesPerPackController,
               label: "Cantidad de cigarrillos por paquete",
               keyboardType: TextInputType.number,
             ),
             CustomTextField(
+              controller: minutesToFirstCigaretteController,
               label: "Minutos para fumar el primer cigarrillo",
               keyboardType: TextInputType.number,
             ),
@@ -50,8 +65,66 @@ class _UserDataRecollectionSectionState
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Theme.of(context).colorScheme.primary,
                 ),
-                onPressed: () {
-                  print("Hello");
+                onPressed: () async {
+                  final router = GoRouter.of(context);
+
+                  final cigarettesPerDay = int.tryParse(
+                    cigarettesPerDayController.text.trim(),
+                  );
+
+                  final pricePerPack = double.tryParse(
+                    pricePerPackController.text.trim(),
+                  );
+
+                  final cigarettesPerPack = int.tryParse(
+                    cigarettesPerPackController.text.trim(),
+                  );
+
+                  final firstCigaretteMinutes = int.tryParse(
+                    minutesToFirstCigaretteController.text.trim(),
+                  );
+
+                  // Check parsing errors
+                  if (cigarettesPerDay == null ||
+                      pricePerPack == null ||
+                      cigarettesPerPack == null ||
+                      firstCigaretteMinutes == null) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Introduce valores válidos'),
+                      ),
+                    );
+
+                    return;
+                  }
+
+                  try {
+                    await db.userProfileDao.insertUserProfile(
+                      UserProfileCompanion(
+                        cigarettesPerDay: drift.Value(cigarettesPerDay),
+                        pricePerPack: drift.Value(pricePerPack),
+                        cigarettesPerPack: drift.Value(cigarettesPerPack),
+                        firstCigarreteMinutes: drift.Value(
+                          firstCigaretteMinutes,
+                        ),
+                      ),
+                    );
+
+                    if (!mounted) return;
+
+                    router.go(Routes.dashboard);
+                  } catch (e, stackTrace) {
+                    debugPrint('Failed to insert user profile: $e');
+                    debugPrintStack(stackTrace: stackTrace);
+
+                    if (!mounted) return;
+
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('No se pudo guardar el perfil'),
+                      ),
+                    );
+                  }
                 },
                 child: Text("Guardar", style: TextStyle(color: Colors.white)),
               ),

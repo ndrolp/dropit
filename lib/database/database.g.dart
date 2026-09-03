@@ -2003,6 +2003,18 @@ class $UserProfileTable extends UserProfile
     requiredDuringInsert: false,
     defaultValue: const Constant(0.0),
   );
+  static const VerificationMeta _cigarettesPerPackMeta = const VerificationMeta(
+    'cigarettesPerPack',
+  );
+  @override
+  late final GeneratedColumn<int> cigarettesPerPack = GeneratedColumn<int>(
+    'cigarettes_per_pack',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _firstCigarreteMinutesMeta =
       const VerificationMeta('firstCigarreteMinutes');
   @override
@@ -2042,6 +2054,7 @@ class $UserProfileTable extends UserProfile
     id,
     cigarettesPerDay,
     pricePerPack,
+    cigarettesPerPack,
     firstCigarreteMinutes,
     targetDate,
     createdAt,
@@ -2076,6 +2089,15 @@ class $UserProfileTable extends UserProfile
         pricePerPack.isAcceptableOrUnknown(
           data['price_per_pack']!,
           _pricePerPackMeta,
+        ),
+      );
+    }
+    if (data.containsKey('cigarettes_per_pack')) {
+      context.handle(
+        _cigarettesPerPackMeta,
+        cigarettesPerPack.isAcceptableOrUnknown(
+          data['cigarettes_per_pack']!,
+          _cigarettesPerPackMeta,
         ),
       );
     }
@@ -2121,6 +2143,10 @@ class $UserProfileTable extends UserProfile
         DriftSqlType.double,
         data['${effectivePrefix}price_per_pack'],
       )!,
+      cigarettesPerPack: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}cigarettes_per_pack'],
+      )!,
       firstCigarreteMinutes: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}first_cigarrete_minutes'],
@@ -2146,6 +2172,7 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
   final int id;
   final int cigarettesPerDay;
   final double pricePerPack;
+  final int cigarettesPerPack;
   final int firstCigarreteMinutes;
   final DateTime? targetDate;
   final DateTime createdAt;
@@ -2153,6 +2180,7 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
     required this.id,
     required this.cigarettesPerDay,
     required this.pricePerPack,
+    required this.cigarettesPerPack,
     required this.firstCigarreteMinutes,
     this.targetDate,
     required this.createdAt,
@@ -2163,6 +2191,7 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
     map['id'] = Variable<int>(id);
     map['cigarettes_per_day'] = Variable<int>(cigarettesPerDay);
     map['price_per_pack'] = Variable<double>(pricePerPack);
+    map['cigarettes_per_pack'] = Variable<int>(cigarettesPerPack);
     map['first_cigarrete_minutes'] = Variable<int>(firstCigarreteMinutes);
     if (!nullToAbsent || targetDate != null) {
       map['target_date'] = Variable<DateTime>(targetDate);
@@ -2176,6 +2205,7 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
       id: Value(id),
       cigarettesPerDay: Value(cigarettesPerDay),
       pricePerPack: Value(pricePerPack),
+      cigarettesPerPack: Value(cigarettesPerPack),
       firstCigarreteMinutes: Value(firstCigarreteMinutes),
       targetDate: targetDate == null && nullToAbsent
           ? const Value.absent()
@@ -2193,6 +2223,7 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
       id: serializer.fromJson<int>(json['id']),
       cigarettesPerDay: serializer.fromJson<int>(json['cigarettesPerDay']),
       pricePerPack: serializer.fromJson<double>(json['pricePerPack']),
+      cigarettesPerPack: serializer.fromJson<int>(json['cigarettesPerPack']),
       firstCigarreteMinutes: serializer.fromJson<int>(
         json['firstCigarreteMinutes'],
       ),
@@ -2207,6 +2238,7 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
       'id': serializer.toJson<int>(id),
       'cigarettesPerDay': serializer.toJson<int>(cigarettesPerDay),
       'pricePerPack': serializer.toJson<double>(pricePerPack),
+      'cigarettesPerPack': serializer.toJson<int>(cigarettesPerPack),
       'firstCigarreteMinutes': serializer.toJson<int>(firstCigarreteMinutes),
       'targetDate': serializer.toJson<DateTime?>(targetDate),
       'createdAt': serializer.toJson<DateTime>(createdAt),
@@ -2217,6 +2249,7 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
     int? id,
     int? cigarettesPerDay,
     double? pricePerPack,
+    int? cigarettesPerPack,
     int? firstCigarreteMinutes,
     Value<DateTime?> targetDate = const Value.absent(),
     DateTime? createdAt,
@@ -2224,6 +2257,7 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
     id: id ?? this.id,
     cigarettesPerDay: cigarettesPerDay ?? this.cigarettesPerDay,
     pricePerPack: pricePerPack ?? this.pricePerPack,
+    cigarettesPerPack: cigarettesPerPack ?? this.cigarettesPerPack,
     firstCigarreteMinutes: firstCigarreteMinutes ?? this.firstCigarreteMinutes,
     targetDate: targetDate.present ? targetDate.value : this.targetDate,
     createdAt: createdAt ?? this.createdAt,
@@ -2237,6 +2271,9 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
       pricePerPack: data.pricePerPack.present
           ? data.pricePerPack.value
           : this.pricePerPack,
+      cigarettesPerPack: data.cigarettesPerPack.present
+          ? data.cigarettesPerPack.value
+          : this.cigarettesPerPack,
       firstCigarreteMinutes: data.firstCigarreteMinutes.present
           ? data.firstCigarreteMinutes.value
           : this.firstCigarreteMinutes,
@@ -2253,6 +2290,7 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
           ..write('id: $id, ')
           ..write('cigarettesPerDay: $cigarettesPerDay, ')
           ..write('pricePerPack: $pricePerPack, ')
+          ..write('cigarettesPerPack: $cigarettesPerPack, ')
           ..write('firstCigarreteMinutes: $firstCigarreteMinutes, ')
           ..write('targetDate: $targetDate, ')
           ..write('createdAt: $createdAt')
@@ -2265,6 +2303,7 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
     id,
     cigarettesPerDay,
     pricePerPack,
+    cigarettesPerPack,
     firstCigarreteMinutes,
     targetDate,
     createdAt,
@@ -2276,6 +2315,7 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
           other.id == this.id &&
           other.cigarettesPerDay == this.cigarettesPerDay &&
           other.pricePerPack == this.pricePerPack &&
+          other.cigarettesPerPack == this.cigarettesPerPack &&
           other.firstCigarreteMinutes == this.firstCigarreteMinutes &&
           other.targetDate == this.targetDate &&
           other.createdAt == this.createdAt);
@@ -2285,6 +2325,7 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
   final Value<int> id;
   final Value<int> cigarettesPerDay;
   final Value<double> pricePerPack;
+  final Value<int> cigarettesPerPack;
   final Value<int> firstCigarreteMinutes;
   final Value<DateTime?> targetDate;
   final Value<DateTime> createdAt;
@@ -2292,6 +2333,7 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
     this.id = const Value.absent(),
     this.cigarettesPerDay = const Value.absent(),
     this.pricePerPack = const Value.absent(),
+    this.cigarettesPerPack = const Value.absent(),
     this.firstCigarreteMinutes = const Value.absent(),
     this.targetDate = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -2300,6 +2342,7 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
     this.id = const Value.absent(),
     this.cigarettesPerDay = const Value.absent(),
     this.pricePerPack = const Value.absent(),
+    this.cigarettesPerPack = const Value.absent(),
     this.firstCigarreteMinutes = const Value.absent(),
     this.targetDate = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -2308,6 +2351,7 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
     Expression<int>? id,
     Expression<int>? cigarettesPerDay,
     Expression<double>? pricePerPack,
+    Expression<int>? cigarettesPerPack,
     Expression<int>? firstCigarreteMinutes,
     Expression<DateTime>? targetDate,
     Expression<DateTime>? createdAt,
@@ -2316,6 +2360,7 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
       if (id != null) 'id': id,
       if (cigarettesPerDay != null) 'cigarettes_per_day': cigarettesPerDay,
       if (pricePerPack != null) 'price_per_pack': pricePerPack,
+      if (cigarettesPerPack != null) 'cigarettes_per_pack': cigarettesPerPack,
       if (firstCigarreteMinutes != null)
         'first_cigarrete_minutes': firstCigarreteMinutes,
       if (targetDate != null) 'target_date': targetDate,
@@ -2327,6 +2372,7 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
     Value<int>? id,
     Value<int>? cigarettesPerDay,
     Value<double>? pricePerPack,
+    Value<int>? cigarettesPerPack,
     Value<int>? firstCigarreteMinutes,
     Value<DateTime?>? targetDate,
     Value<DateTime>? createdAt,
@@ -2335,6 +2381,7 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
       id: id ?? this.id,
       cigarettesPerDay: cigarettesPerDay ?? this.cigarettesPerDay,
       pricePerPack: pricePerPack ?? this.pricePerPack,
+      cigarettesPerPack: cigarettesPerPack ?? this.cigarettesPerPack,
       firstCigarreteMinutes:
           firstCigarreteMinutes ?? this.firstCigarreteMinutes,
       targetDate: targetDate ?? this.targetDate,
@@ -2353,6 +2400,9 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
     }
     if (pricePerPack.present) {
       map['price_per_pack'] = Variable<double>(pricePerPack.value);
+    }
+    if (cigarettesPerPack.present) {
+      map['cigarettes_per_pack'] = Variable<int>(cigarettesPerPack.value);
     }
     if (firstCigarreteMinutes.present) {
       map['first_cigarrete_minutes'] = Variable<int>(
@@ -2374,6 +2424,7 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
           ..write('id: $id, ')
           ..write('cigarettesPerDay: $cigarettesPerDay, ')
           ..write('pricePerPack: $pricePerPack, ')
+          ..write('cigarettesPerPack: $cigarettesPerPack, ')
           ..write('firstCigarreteMinutes: $firstCigarreteMinutes, ')
           ..write('targetDate: $targetDate, ')
           ..write('createdAt: $createdAt')
@@ -3572,6 +3623,7 @@ typedef $$UserProfileTableCreateCompanionBuilder =
       Value<int> id,
       Value<int> cigarettesPerDay,
       Value<double> pricePerPack,
+      Value<int> cigarettesPerPack,
       Value<int> firstCigarreteMinutes,
       Value<DateTime?> targetDate,
       Value<DateTime> createdAt,
@@ -3581,6 +3633,7 @@ typedef $$UserProfileTableUpdateCompanionBuilder =
       Value<int> id,
       Value<int> cigarettesPerDay,
       Value<double> pricePerPack,
+      Value<int> cigarettesPerPack,
       Value<int> firstCigarreteMinutes,
       Value<DateTime?> targetDate,
       Value<DateTime> createdAt,
@@ -3607,6 +3660,11 @@ class $$UserProfileTableFilterComposer
 
   ColumnFilters<double> get pricePerPack => $composableBuilder(
     column: $table.pricePerPack,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get cigarettesPerPack => $composableBuilder(
+    column: $table.cigarettesPerPack,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3650,6 +3708,11 @@ class $$UserProfileTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get cigarettesPerPack => $composableBuilder(
+    column: $table.cigarettesPerPack,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get firstCigarreteMinutes => $composableBuilder(
     column: $table.firstCigarreteMinutes,
     builder: (column) => ColumnOrderings(column),
@@ -3685,6 +3748,11 @@ class $$UserProfileTableAnnotationComposer
 
   GeneratedColumn<double> get pricePerPack => $composableBuilder(
     column: $table.pricePerPack,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get cigarettesPerPack => $composableBuilder(
+    column: $table.cigarettesPerPack,
     builder: (column) => column,
   );
 
@@ -3736,6 +3804,7 @@ class $$UserProfileTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<int> cigarettesPerDay = const Value.absent(),
                 Value<double> pricePerPack = const Value.absent(),
+                Value<int> cigarettesPerPack = const Value.absent(),
                 Value<int> firstCigarreteMinutes = const Value.absent(),
                 Value<DateTime?> targetDate = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
@@ -3743,6 +3812,7 @@ class $$UserProfileTableTableManager
                 id: id,
                 cigarettesPerDay: cigarettesPerDay,
                 pricePerPack: pricePerPack,
+                cigarettesPerPack: cigarettesPerPack,
                 firstCigarreteMinutes: firstCigarreteMinutes,
                 targetDate: targetDate,
                 createdAt: createdAt,
@@ -3752,6 +3822,7 @@ class $$UserProfileTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<int> cigarettesPerDay = const Value.absent(),
                 Value<double> pricePerPack = const Value.absent(),
+                Value<int> cigarettesPerPack = const Value.absent(),
                 Value<int> firstCigarreteMinutes = const Value.absent(),
                 Value<DateTime?> targetDate = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
@@ -3759,6 +3830,7 @@ class $$UserProfileTableTableManager
                 id: id,
                 cigarettesPerDay: cigarettesPerDay,
                 pricePerPack: pricePerPack,
+                cigarettesPerPack: cigarettesPerPack,
                 firstCigarreteMinutes: firstCigarreteMinutes,
                 targetDate: targetDate,
                 createdAt: createdAt,
