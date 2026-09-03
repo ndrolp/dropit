@@ -1,16 +1,27 @@
+import 'dart:convert';
+
+import 'package:go_router/go_router.dart';
+import 'package:dropit/app/router_destinations.dart';
+import 'package:dropit/database/database.dart';
+import 'package:drift/drift.dart' as drift;
+import 'package:dropit/features/fagerstrom/components/fagerstrom_result_section.dart';
+import 'package:dropit/features/fagerstrom/fagerstrom_test.dart';
+import 'package:dropit/features/fagerstrom/model/questions.dart';
 import 'package:dropit/features/onboarding/components/welcome_section.dart';
 import 'package:dropit/features/user_data/components/user_data_recollection_section.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class OnboardingPage extends StatefulWidget {
+class OnboardingPage extends ConsumerStatefulWidget {
   const new({super.key});
 
   @override
-  State<OnboardingPage> createState() => _OnboardingPageState();
+  ConsumerState<OnboardingPage> createState() => _OnboardingPageState();
 }
 
-class _OnboardingPageState extends State<OnboardingPage> {
+class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   int _currentPageIndex = 0;
+  int _fagerstromScore = 0;
 
   Widget _buildPageContent() {
     switch (_currentPageIndex) {
@@ -31,6 +42,34 @@ class _OnboardingPageState extends State<OnboardingPage> {
             setState(() {
               _currentPageIndex++;
             });
+          },
+        );
+
+      case 2:
+        final db = ref.read(databaseProvider);
+
+        return FagerstromTest(
+          questions: fagerstromQuestions,
+          onCompleted: (score, answers) async {
+            await db.fagerstromResultDao.insertFagerstromResult(
+              FagerstromResultCompanion.insert(
+                score: drift.Value(score),
+                answers: drift.Value(jsonEncode(answers)),
+              ),
+            );
+
+            setState(() {
+              _currentPageIndex++;
+              _fagerstromScore = score;
+            });
+          },
+        );
+
+      case 3:
+        return FagerstromResultSection(
+          score: _fagerstromScore,
+          onFinish: () {
+            context.go(Routes.dashboard);
           },
         );
 
