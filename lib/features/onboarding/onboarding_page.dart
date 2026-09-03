@@ -1,4 +1,5 @@
 import 'package:dropit/features/onboarding/components/welcome_section.dart';
+import 'package:dropit/features/user_data/components/user_data_recollection_section.dart';
 import 'package:flutter/material.dart';
 
 class OnboardingPage extends StatefulWidget {
@@ -24,7 +25,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
         );
 
       case 1:
-        return const SizedBox(key: ValueKey(1));
+        return const UserDataRecollectionSection(key: ValueKey(1));
 
       default:
         return const SizedBox();
