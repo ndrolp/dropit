@@ -1,8 +1,6 @@
-import 'package:dropit/database/database.dart';
+import 'package:dropit/app/router.dart';
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import 'package:flutter/material.dart';
-
-import "database/database.dart";
 
 void main() {
   runApp(const ProviderScope(child: MyApp()));
@@ -14,10 +12,10 @@ class MyApp extends StatelessWidget {
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return MaterialApp.router(
       title: 'Flutter Demo',
       theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+      routerConfig: router,
     );
   }
 }

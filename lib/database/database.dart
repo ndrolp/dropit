@@ -1,24 +1,28 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
 
-import "tables/user_profile.dart";
-import "tables/planed_cigarrete.dart";
-import "tables/meal_schedule.dart";
-import "tables/craving_event.dart";
-import "tables/fagerstrom_result.dart";
-import "tables/daily_plan.dart";
-import "tables/smoking_event.dart";
 import "daos/craving_events_dao.dart";
-import "daos/fagerstrom_result_dao.dart";
 import "daos/daily_plan_dao.dart";
+import "daos/fagerstrom_result_dao.dart";
 import "daos/meal_schedule_dao.dart";
 import "daos/planed_cigarrete_dao.dart";
 import "daos/smoking_event_dao.dart";
 import "daos/user_profile_dao.dart";
+import "tables/craving_event.dart";
+import "tables/daily_plan.dart";
+import "tables/fagerstrom_result.dart";
+import "tables/meal_schedule.dart";
+import "tables/planed_cigarrete.dart";
+import "tables/smoking_event.dart";
+import "tables/user_profile.dart";
 
 part 'database.g.dart';
+
+final databaseProvider = Provider<AppDatabase>((ref) {
+  return AppDatabase();
+});
 
 @DriftDatabase(
   tables: [
@@ -58,7 +62,3 @@ class AppDatabase extends _$AppDatabase {
     );
   }
 }
-
-final databaseProvider = Provider<AppDatabase>((ref) {
-  return AppDatabase();
-});

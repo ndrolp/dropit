@@ -1,0 +1,21 @@
+import 'package:flutter/material.dart';
+
+class Destination {
+  const Destination({required this.label, required this.icon});
+
+  final String label;
+  final IconData icon;
+}
+
+const destinations = <Destination>[
+  Destination(label: 'Dashboard', icon: Icons.home_outlined),
+  Destination(label: 'Plan', icon: Icons.calendar_month_outlined),
+  Destination(label: 'Añadir', icon: Icons.plus_one),
+  Destination(label: 'Registro', icon: Icons.bar_chart),
+  Destination(label: 'Más', icon: Icons.menu_outlined),
+];
+
+class Routes {
+  Routes._();
+  static const String dashboard = '/dashboard';
+}
