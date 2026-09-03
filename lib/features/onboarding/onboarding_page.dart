@@ -25,7 +25,14 @@ class _OnboardingPageState extends State<OnboardingPage> {
         );
 
       case 1:
-        return const UserDataRecollectionSection(key: ValueKey(1));
+        return UserDataRecollectionSection(
+          key: ValueKey(1),
+          onNextPressed: () {
+            setState(() {
+              _currentPageIndex++;
+            });
+          },
+        );
 
       default:
         return const SizedBox();

@@ -7,7 +7,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class UserDataRecollectionSection extends ConsumerStatefulWidget {
-  const new({super.key});
+  const new({super.key, required this.onNextPressed});
+
+  final VoidCallback onNextPressed;
 
   @override
   ConsumerState<UserDataRecollectionSection> createState() =>
@@ -112,7 +114,7 @@ class _UserDataRecollectionSectionState
 
                     if (!mounted) return;
 
-                    router.go(Routes.dashboard);
+                    widget.onNextPressed();
                   } catch (e, stackTrace) {
                     debugPrint('Failed to insert user profile: $e');
                     debugPrintStack(stackTrace: stackTrace);
