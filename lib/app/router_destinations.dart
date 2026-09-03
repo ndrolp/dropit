@@ -18,4 +18,9 @@ const destinations = <Destination>[
 class Routes {
   Routes._();
   static const String dashboard = '/dashboard';
+  static const String plan = '/plan';
+  static const String register = '/register';
+  static const String records = '/records';
+  static const String more = '/more';
+  static const String onboarding = '/onboarding';
 }
