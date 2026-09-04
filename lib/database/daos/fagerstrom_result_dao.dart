@@ -36,4 +36,16 @@ class FagerstromResultDao extends DatabaseAccessor<AppDatabase>
   ) async {
     await update(fagerstromResult).replace(fagerstromResultData);
   }
+
+  Future<bool> isFagerstromResultExists(int id) async {
+    final query = select(fagerstromResult)..where((tbl) => tbl.id.equals(id));
+    final result = await query.getSingleOrNull();
+    return result != null;
+  }
+
+  Future<bool> existsFagerstromResult() async {
+    final query = select(fagerstromResult)..limit(1);
+    final result = await query.getSingleOrNull();
+    return result != null;
+  }
 }

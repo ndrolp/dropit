@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600" fill="none">
+<ellipse cx="300" cy="445" rx="145" ry="42" fill="#DDECCB"/>
+<g fill="#F4D77A" stroke="#D39D32" stroke-width="4">
+<ellipse cx="235" cy="410" rx="58" ry="22"/><rect x="177" y="390" width="116" height="20"/><ellipse cx="235" cy="390" rx="58" ry="22"/>
+<ellipse cx="365" cy="390" rx="58" ry="22"/><rect x="307" y="370" width="116" height="20"/><ellipse cx="365" cy="370" rx="58" ry="22"/>
+<ellipse cx="300" cy="340" rx="58" ry="22"/><rect x="242" y="320" width="116" height="20"/><ellipse cx="300" cy="320" rx="58" ry="22"/>
+</g>
+<text x="300" y="445" text-anchor="middle" font-family="sans-serif" font-size="54" font-weight="700" fill="#183B2B">€</text>
+</svg>

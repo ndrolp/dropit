@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:dropit/features/meals/meals_recolection_section.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dropit/app/router_destinations.dart';
 import 'package:dropit/database/database.dart';
@@ -22,6 +23,26 @@ class OnboardingPage extends ConsumerStatefulWidget {
 class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   int _currentPageIndex = 0;
   int _fagerstromScore = 0;
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkDatabase();
+    });
+  }
+
+  Future<void> _checkDatabase() async {
+    final db = ref.read(databaseProvider);
+
+    final exists = await db.fagerstromResultDao.existsFagerstromResult();
+
+    if (!mounted) return;
+
+    if (exists) {
+      context.go(Routes.dashboard);
+    }
+  }
 
   Widget _buildPageContent() {
     switch (_currentPageIndex) {
@@ -44,11 +65,20 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
             });
           },
         );
-
       case 2:
+        return MealsRecollectionSection(
+          key: const ValueKey(2),
+          onNextPressed: () {
+            setState(() {
+              _currentPageIndex++;
+            });
+          },
+        );
+      case 3:
         final db = ref.read(databaseProvider);
 
         return FagerstromTest(
+          key: const ValueKey(3),
           questions: fagerstromQuestions,
           onCompleted: (score, answers) async {
             await db.fagerstromResultDao.insertFagerstromResult(
@@ -65,7 +95,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
           },
         );
 
-      case 3:
+      case 4:
         return FagerstromResultSection(
           score: _fagerstromScore,
           onFinish: () {

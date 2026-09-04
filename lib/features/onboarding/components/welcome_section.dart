@@ -1,3 +1,4 @@
+import 'package:dropit/core/components/app_svg.dart';
 import 'package:dropit/features/onboarding/components/welcome_icon_label.dart';
 import 'package:flutter/material.dart';
 
@@ -29,6 +30,7 @@ class WelcomeSection extends StatelessWidget {
             ),
           ],
         ),
+        AppSvg("onboarding_calendar.svg"),
         Column(
           spacing: 10,
           children: [
