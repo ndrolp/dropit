@@ -8,7 +8,7 @@ class Destination {
 }
 
 const destinations = <Destination>[
-  Destination(label: 'Dashboard', icon: Icons.home_outlined),
+  Destination(label: 'Inicio', icon: Icons.home_outlined),
   Destination(label: 'Plan', icon: Icons.calendar_month_outlined),
   Destination(label: 'Añadir', icon: Icons.plus_one),
   Destination(label: 'Registro', icon: Icons.bar_chart),
