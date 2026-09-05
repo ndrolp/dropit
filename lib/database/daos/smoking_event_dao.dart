@@ -27,4 +27,55 @@ class SmokingEventDao extends DatabaseAccessor<AppDatabase>
   Future<void> deleteSmokingEvent(int id) async {
     await (delete(smokingEvent)..where((tbl) => tbl.id.equals(id))).go();
   }
+
+  Future<Map<DateTime, int>> getEventsPerDay() async {
+    final events = await select(smokingEvent).get();
+
+    final Map<DateTime, int> eventsPerDay = {};
+
+    for (final event in events) {
+      final date = DateTime(
+        event.timestampt.year,
+        event.timestampt.month,
+        event.timestampt.day,
+      );
+
+      eventsPerDay[date] = (eventsPerDay[date] ?? 0) + 1;
+    }
+
+    return eventsPerDay;
+  }
+
+  Future<double> getSavedMoney() async {
+    final eventsPerDay = await getEventsPerDay();
+
+    final userProfile = await (select(
+      db.userProfile,
+    )..limit(1)).getSingleOrNull();
+
+    if (userProfile == null) {
+      return 0.0;
+    }
+
+    final cigarettesPerDay = userProfile.cigarettesPerDay;
+    final pricePerPack = userProfile.pricePerPack;
+    final cigarettesPerPack = userProfile.cigarettesPerPack;
+    final pricePerCigarette = pricePerPack / cigarettesPerPack;
+
+    final List<double> dailySavings = [];
+
+    for (final entry in eventsPerDay.entries) {
+      final date = entry.key;
+      final eventsCount = entry.value;
+
+      final savedCigarettes = cigarettesPerDay - eventsCount;
+      final savedMoney = savedCigarettes * pricePerCigarette;
+
+      dailySavings.add(savedMoney);
+    }
+
+    final totalSavedMoney = dailySavings.fold(0.0, (sum, value) => sum + value);
+
+    return totalSavedMoney;
+  }
 }
