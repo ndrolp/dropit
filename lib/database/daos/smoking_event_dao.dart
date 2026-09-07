@@ -46,7 +46,7 @@ class SmokingEventDao extends DatabaseAccessor<AppDatabase>
     return eventsPerDay;
   }
 
-  Future<double> getSavedMoney() async {
+  Future<List<double>> getSavedMoney() async {
     final eventsPerDay = await getEventsPerDay();
 
     final userProfile = await (select(
@@ -54,7 +54,7 @@ class SmokingEventDao extends DatabaseAccessor<AppDatabase>
     )..limit(1)).getSingleOrNull();
 
     if (userProfile == null) {
-      return 0.0;
+      return [];
     }
 
     final cigarettesPerDay = userProfile.cigarettesPerDay;
@@ -65,7 +65,6 @@ class SmokingEventDao extends DatabaseAccessor<AppDatabase>
     final List<double> dailySavings = [];
 
     for (final entry in eventsPerDay.entries) {
-      final date = entry.key;
       final eventsCount = entry.value;
 
       final savedCigarettes = cigarettesPerDay - eventsCount;
@@ -73,6 +72,12 @@ class SmokingEventDao extends DatabaseAccessor<AppDatabase>
 
       dailySavings.add(savedMoney);
     }
+
+    return dailySavings;
+  }
+
+  Future<double> getSavedMoneyValue() async {
+    final dailySavings = await getSavedMoney();
 
     final totalSavedMoney = dailySavings.fold(0.0, (sum, value) => sum + value);
 
