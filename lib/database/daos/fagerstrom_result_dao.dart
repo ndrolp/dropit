@@ -48,4 +48,11 @@ class FagerstromResultDao extends DatabaseAccessor<AppDatabase>
     final result = await query.getSingleOrNull();
     return result != null;
   }
+
+  Future<FagerstromResultData?> getLastFagerstromResult() async {
+    final query = select(fagerstromResult)
+      ..orderBy([(tbl) => OrderingTerm.desc(tbl.id)])
+      ..limit(1);
+    return await query.getSingleOrNull();
+  }
 }

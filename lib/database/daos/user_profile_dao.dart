@@ -27,4 +27,11 @@ class UserProfileDao extends DatabaseAccessor<AppDatabase>
   Future<void> deleteUserProfile(int id) async {
     await (delete(userProfile)..where((tbl) => tbl.id.equals(id))).go();
   }
+
+  Future<UserProfileData?> getLastUserProfile() async {
+    return await (select(userProfile)
+          ..orderBy([(tbl) => OrderingTerm.desc(tbl.createdAt)])
+          ..limit(1))
+        .getSingleOrNull();
+  }
 }

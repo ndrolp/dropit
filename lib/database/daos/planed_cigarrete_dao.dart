@@ -50,4 +50,9 @@ class PlanedCigarreteDao extends DatabaseAccessor<AppDatabase>
           ))
         .get();
   }
+
+  Future<List<PlanedCigarreteData>> getForToday(int planId) async {
+    final now = DateTime.now();
+    return await getForPlanIdAndDate(planId, now);
+  }
 }

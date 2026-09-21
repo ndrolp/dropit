@@ -7,5 +7,6 @@ class PlanedCigarrete extends Table {
   IntColumn get planId => integer()();
   DateTimeColumn get planedTime => dateTime()();
   TextColumn get status => textEnum<CigarreteStatus>()();
+  TextColumn get notes => text().nullable()();
   DateTimeColumn get actualTime => dateTime().nullable()();
 }

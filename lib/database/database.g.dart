@@ -1298,6 +1298,15 @@ class $PlanedCigarreteTable extends PlanedCigarrete
         type: DriftSqlType.string,
         requiredDuringInsert: true,
       ).withConverter<CigarreteStatus>($PlanedCigarreteTable.$converterstatus);
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _actualTimeMeta = const VerificationMeta(
     'actualTime',
   );
@@ -1315,6 +1324,7 @@ class $PlanedCigarreteTable extends PlanedCigarrete
     planId,
     planedTime,
     status,
+    notes,
     actualTime,
   ];
   @override
@@ -1347,6 +1357,12 @@ class $PlanedCigarreteTable extends PlanedCigarrete
       );
     } else if (isInserting) {
       context.missing(_planedTimeMeta);
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
     }
     if (data.containsKey('actual_time')) {
       context.handle(
@@ -1381,6 +1397,10 @@ class $PlanedCigarreteTable extends PlanedCigarrete
           data['${effectivePrefix}status'],
         )!,
       ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
       actualTime: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}actual_time'],
@@ -1403,12 +1423,14 @@ class PlanedCigarreteData extends DataClass
   final int planId;
   final DateTime planedTime;
   final CigarreteStatus status;
+  final String? notes;
   final DateTime? actualTime;
   const PlanedCigarreteData({
     required this.id,
     required this.planId,
     required this.planedTime,
     required this.status,
+    this.notes,
     this.actualTime,
   });
   @override
@@ -1422,6 +1444,9 @@ class PlanedCigarreteData extends DataClass
         $PlanedCigarreteTable.$converterstatus.toSql(status),
       );
     }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
     if (!nullToAbsent || actualTime != null) {
       map['actual_time'] = Variable<DateTime>(actualTime);
     }
@@ -1434,6 +1459,9 @@ class PlanedCigarreteData extends DataClass
       planId: Value(planId),
       planedTime: Value(planedTime),
       status: Value(status),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
       actualTime: actualTime == null && nullToAbsent
           ? const Value.absent()
           : Value(actualTime),
@@ -1452,6 +1480,7 @@ class PlanedCigarreteData extends DataClass
       status: $PlanedCigarreteTable.$converterstatus.fromJson(
         serializer.fromJson<String>(json['status']),
       ),
+      notes: serializer.fromJson<String?>(json['notes']),
       actualTime: serializer.fromJson<DateTime?>(json['actualTime']),
     );
   }
@@ -1465,6 +1494,7 @@ class PlanedCigarreteData extends DataClass
       'status': serializer.toJson<String>(
         $PlanedCigarreteTable.$converterstatus.toJson(status),
       ),
+      'notes': serializer.toJson<String?>(notes),
       'actualTime': serializer.toJson<DateTime?>(actualTime),
     };
   }
@@ -1474,12 +1504,14 @@ class PlanedCigarreteData extends DataClass
     int? planId,
     DateTime? planedTime,
     CigarreteStatus? status,
+    Value<String?> notes = const Value.absent(),
     Value<DateTime?> actualTime = const Value.absent(),
   }) => PlanedCigarreteData(
     id: id ?? this.id,
     planId: planId ?? this.planId,
     planedTime: planedTime ?? this.planedTime,
     status: status ?? this.status,
+    notes: notes.present ? notes.value : this.notes,
     actualTime: actualTime.present ? actualTime.value : this.actualTime,
   );
   PlanedCigarreteData copyWithCompanion(PlanedCigarreteCompanion data) {
@@ -1490,6 +1522,7 @@ class PlanedCigarreteData extends DataClass
           ? data.planedTime.value
           : this.planedTime,
       status: data.status.present ? data.status.value : this.status,
+      notes: data.notes.present ? data.notes.value : this.notes,
       actualTime: data.actualTime.present
           ? data.actualTime.value
           : this.actualTime,
@@ -1503,13 +1536,15 @@ class PlanedCigarreteData extends DataClass
           ..write('planId: $planId, ')
           ..write('planedTime: $planedTime, ')
           ..write('status: $status, ')
+          ..write('notes: $notes, ')
           ..write('actualTime: $actualTime')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, planId, planedTime, status, actualTime);
+  int get hashCode =>
+      Object.hash(id, planId, planedTime, status, notes, actualTime);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1518,6 +1553,7 @@ class PlanedCigarreteData extends DataClass
           other.planId == this.planId &&
           other.planedTime == this.planedTime &&
           other.status == this.status &&
+          other.notes == this.notes &&
           other.actualTime == this.actualTime);
 }
 
@@ -1526,12 +1562,14 @@ class PlanedCigarreteCompanion extends UpdateCompanion<PlanedCigarreteData> {
   final Value<int> planId;
   final Value<DateTime> planedTime;
   final Value<CigarreteStatus> status;
+  final Value<String?> notes;
   final Value<DateTime?> actualTime;
   const PlanedCigarreteCompanion({
     this.id = const Value.absent(),
     this.planId = const Value.absent(),
     this.planedTime = const Value.absent(),
     this.status = const Value.absent(),
+    this.notes = const Value.absent(),
     this.actualTime = const Value.absent(),
   });
   PlanedCigarreteCompanion.insert({
@@ -1539,6 +1577,7 @@ class PlanedCigarreteCompanion extends UpdateCompanion<PlanedCigarreteData> {
     required int planId,
     required DateTime planedTime,
     required CigarreteStatus status,
+    this.notes = const Value.absent(),
     this.actualTime = const Value.absent(),
   }) : planId = Value(planId),
        planedTime = Value(planedTime),
@@ -1548,6 +1587,7 @@ class PlanedCigarreteCompanion extends UpdateCompanion<PlanedCigarreteData> {
     Expression<int>? planId,
     Expression<DateTime>? planedTime,
     Expression<String>? status,
+    Expression<String>? notes,
     Expression<DateTime>? actualTime,
   }) {
     return RawValuesInsertable({
@@ -1555,6 +1595,7 @@ class PlanedCigarreteCompanion extends UpdateCompanion<PlanedCigarreteData> {
       if (planId != null) 'plan_id': planId,
       if (planedTime != null) 'planed_time': planedTime,
       if (status != null) 'status': status,
+      if (notes != null) 'notes': notes,
       if (actualTime != null) 'actual_time': actualTime,
     });
   }
@@ -1564,6 +1605,7 @@ class PlanedCigarreteCompanion extends UpdateCompanion<PlanedCigarreteData> {
     Value<int>? planId,
     Value<DateTime>? planedTime,
     Value<CigarreteStatus>? status,
+    Value<String?>? notes,
     Value<DateTime?>? actualTime,
   }) {
     return PlanedCigarreteCompanion(
@@ -1571,6 +1613,7 @@ class PlanedCigarreteCompanion extends UpdateCompanion<PlanedCigarreteData> {
       planId: planId ?? this.planId,
       planedTime: planedTime ?? this.planedTime,
       status: status ?? this.status,
+      notes: notes ?? this.notes,
       actualTime: actualTime ?? this.actualTime,
     );
   }
@@ -1592,6 +1635,9 @@ class PlanedCigarreteCompanion extends UpdateCompanion<PlanedCigarreteData> {
         $PlanedCigarreteTable.$converterstatus.toSql(status.value),
       );
     }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
     if (actualTime.present) {
       map['actual_time'] = Variable<DateTime>(actualTime.value);
     }
@@ -1605,6 +1651,7 @@ class PlanedCigarreteCompanion extends UpdateCompanion<PlanedCigarreteData> {
           ..write('planId: $planId, ')
           ..write('planedTime: $planedTime, ')
           ..write('status: $status, ')
+          ..write('notes: $notes, ')
           ..write('actualTime: $actualTime')
           ..write(')'))
         .toString();
@@ -3219,6 +3266,7 @@ typedef $$PlanedCigarreteTableCreateCompanionBuilder =
       required int planId,
       required DateTime planedTime,
       required CigarreteStatus status,
+      Value<String?> notes,
       Value<DateTime?> actualTime,
     });
 typedef $$PlanedCigarreteTableUpdateCompanionBuilder =
@@ -3227,6 +3275,7 @@ typedef $$PlanedCigarreteTableUpdateCompanionBuilder =
       Value<int> planId,
       Value<DateTime> planedTime,
       Value<CigarreteStatus> status,
+      Value<String?> notes,
       Value<DateTime?> actualTime,
     });
 
@@ -3258,6 +3307,11 @@ class $$PlanedCigarreteTableFilterComposer
   get status => $composableBuilder(
     column: $table.status,
     builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
   );
 
   ColumnFilters<DateTime> get actualTime => $composableBuilder(
@@ -3295,6 +3349,11 @@ class $$PlanedCigarreteTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get actualTime => $composableBuilder(
     column: $table.actualTime,
     builder: (column) => ColumnOrderings(column),
@@ -3323,6 +3382,9 @@ class $$PlanedCigarreteTableAnnotationComposer
 
   GeneratedColumnWithTypeConverter<CigarreteStatus, String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
 
   GeneratedColumn<DateTime> get actualTime => $composableBuilder(
     column: $table.actualTime,
@@ -3371,12 +3433,14 @@ class $$PlanedCigarreteTableTableManager
                 Value<int> planId = const Value.absent(),
                 Value<DateTime> planedTime = const Value.absent(),
                 Value<CigarreteStatus> status = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
                 Value<DateTime?> actualTime = const Value.absent(),
               }) => PlanedCigarreteCompanion(
                 id: id,
                 planId: planId,
                 planedTime: planedTime,
                 status: status,
+                notes: notes,
                 actualTime: actualTime,
               ),
           createCompanionCallback:
@@ -3385,12 +3449,14 @@ class $$PlanedCigarreteTableTableManager
                 required int planId,
                 required DateTime planedTime,
                 required CigarreteStatus status,
+                Value<String?> notes = const Value.absent(),
                 Value<DateTime?> actualTime = const Value.absent(),
               }) => PlanedCigarreteCompanion.insert(
                 id: id,
                 planId: planId,
                 planedTime: planedTime,
                 status: status,
+                notes: notes,
                 actualTime: actualTime,
               ),
           withReferenceMapper: (p0) => p0
