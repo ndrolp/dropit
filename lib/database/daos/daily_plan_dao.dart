@@ -18,6 +18,10 @@ class DailyPlanDao extends DatabaseAccessor<AppDatabase>
     await into(dailyPlan).insert(dailyPlanCompanion);
   }
 
+  Future<void> deleteAllDailyPlans() async {
+    await delete(dailyPlan).go();
+  }
+
   Future<void> updateDailyPlan(DailyPlanData dailyPlanData) async {
     await update(dailyPlan).replace(dailyPlanData);
   }

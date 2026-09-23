@@ -23,9 +23,7 @@ class PlanManager {
   }
 
   Future<void> createPlanCigarretes(AppDatabase db) async {
-    final DailyPlanData? todaysPlan = await db.dailyPlanDao.getTodayPlan();
-    final List<MealScheduleData> meals = await db.mealScheduleDao
-        .getAllMealSchedules();
+    DailyPlanData? todaysPlan = await db.dailyPlanDao.getTodayPlan();
     final UserProfileData? userData = await db.userProfileDao
         .getLastUserProfile();
     final FagerstromResultData? fagerstromResult = await db.fagerstromResultDao
@@ -71,9 +69,12 @@ class PlanManager {
         DailyPlanCompanion(
           date: Value(DateTime.now()),
           status: Value(Status.inProgress),
+          targetCigarettes: Value(cigarettesPlanned),
         ),
       );
     }
+    final List<MealScheduleData> meals = await db.mealScheduleDao
+        .getAllMealSchedules();
 
     for (final meal in meals) {
       final hours = meal.time.floor();
@@ -89,13 +90,15 @@ class PlanManager {
           ),
         ),
       );
+
+      todaysPlan = await db.dailyPlanDao.getTodayPlan();
     }
 
     final times = createTimesExcludingMeals(cigarettesPlanned, meals);
     for (final time in times) {
       await db.planedCigarreteDao.insertPlanedCigarrete(
         PlanedCigarreteCompanion(
-          planId: Value(todaysPlan?.id ?? 0),
+          planId: Value(todaysPlan!.id),
           status: Value(CigarreteStatus.planed),
           planedTime: Value(time),
         ),
