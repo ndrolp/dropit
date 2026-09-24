@@ -5,7 +5,7 @@ import 'package:dropit/database/tables/planed_cigarrete.dart';
 import 'package:dropit/features/plan/components/cigarette_list_item.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import 'package:drift/drift.dart' as drift;
 
 class PlanPage extends ConsumerStatefulWidget {
   const PlanPage({super.key});
@@ -15,20 +15,19 @@ class PlanPage extends ConsumerStatefulWidget {
 }
 
 class _PlanPageState extends ConsumerState<PlanPage> {
-  late Future<List<PlanedCigarreteData>> _plannedCigarettesFuture;
+  List<PlanedCigarreteData> _plannedCigarettes = [];
+  bool _loading = true;
 
   @override
   void initState() {
     super.initState();
-
-    final db = ref.read(databaseProvider);
-    _plannedCigarettesFuture = _getPlannedCigarettes(db);
+    _loadPlan();
   }
 
   Future<List<PlanedCigarreteData>> _getPlannedCigarettes(
     AppDatabase db,
   ) async {
-    DailyPlanData? plan = await db.dailyPlanDao.getTodayPlan();
+    var plan = await db.dailyPlanDao.getTodayPlan();
 
     if (plan == null) {
       final manager = PlanManager(db);
@@ -47,16 +46,89 @@ class _PlanPageState extends ConsumerState<PlanPage> {
     return db.planedCigarreteDao.getForPlanId(plan.id);
   }
 
-  Future<void> _refreshPlan() async {
+  Future<void> _loadPlan() async {
     final db = ref.read(databaseProvider);
 
-    final newFuture = _getPlannedCigarettes(db);
+    try {
+      final cigarettes = await _getPlannedCigarettes(db);
 
-    setState(() {
-      _plannedCigarettesFuture = newFuture;
-    });
+      if (!mounted) return;
 
-    await newFuture;
+      setState(() {
+        _plannedCigarettes = cigarettes;
+        _loading = false;
+      });
+    } catch (e, stackTrace) {
+      debugPrint('Error loading plan: $e');
+      debugPrintStack(stackTrace: stackTrace);
+
+      if (!mounted) return;
+
+      setState(() {
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _refreshPlan() async {
+    debugPrint('REFRESH START');
+
+    final db = ref.read(databaseProvider);
+
+    try {
+      final cigarettes = await _getPlannedCigarettes(db);
+
+      if (!mounted) return;
+
+      setState(() {
+        _plannedCigarettes = cigarettes;
+      });
+
+      debugPrint('REFRESHED: ${cigarettes.length} cigarettes');
+    } catch (e, stackTrace) {
+      debugPrint('Error refreshing plan: $e');
+      debugPrintStack(stackTrace: stackTrace);
+    }
+
+    debugPrint('REFRESH END');
+  }
+
+  Future<void> _handleCigaretteAction(
+    PlanedCigarreteData cigarette,
+    CigaretteAction action,
+  ) async {
+    final db = ref.read(databaseProvider);
+
+    debugPrint(
+      'Updating cigarette ${cigarette.id}: '
+      '${cigarette.status} -> $action',
+    );
+
+    switch (action) {
+      case CigaretteAction.smoked:
+        await db.planedCigarreteDao.updatePlanedCigarrete(
+          cigarette.copyWith(
+            status: CigarreteStatus.smoked,
+            actualTime: drift.Value(DateTime.now()),
+          ),
+        );
+        break;
+
+      case CigaretteAction.notSmoked:
+        await db.planedCigarreteDao.updatePlanedCigarrete(
+          cigarette.copyWith(status: CigarreteStatus.missed),
+        );
+        break;
+    }
+
+    // Verify that the database was actually updated.
+    final updated = await db.planedCigarreteDao.getForPlanId(cigarette.planId);
+
+    final updatedCigarette = updated.firstWhere((c) => c.id == cigarette.id);
+
+    debugPrint('DB STATUS AFTER UPDATE: ${updatedCigarette.status}');
+
+    await _refreshPlan();
   }
 
   @override
@@ -67,81 +139,53 @@ class _PlanPageState extends ConsumerState<PlanPage> {
         onRefresh: _refreshPlan,
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          child: Column(
-            spacing: 10,
-            children: [
-              Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8.0),
-                  color: AppColors.green.withAlpha(40),
-                  border: Border.all(color: AppColors.green, width: 1.0),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: MediaQuery.sizeOf(context).height,
+            ),
+            child: Column(
+              spacing: 10,
+              children: [
+                Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8.0),
+                    color: AppColors.green.withAlpha(40),
+                    border: Border.all(color: AppColors.green, width: 1.0),
+                  ),
+                  padding: const EdgeInsets.all(16.0),
+                  alignment: Alignment.center,
+                  child: const Text('Plan del día'),
                 ),
-                padding: const EdgeInsets.all(16.0),
-                alignment: Alignment.center,
-                child: const Text('Plan del día'),
-              ),
 
-              FutureBuilder<List<PlanedCigarreteData>>(
-                future: _plannedCigarettesFuture,
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Padding(
-                      padding: EdgeInsets.all(32),
-                      child: Center(child: CircularProgressIndicator()),
-                    );
-                  }
+                if (_loading)
+                  const Padding(
+                    padding: EdgeInsets.all(32),
+                    child: Center(child: CircularProgressIndicator()),
+                  )
+                else if (_plannedCigarettes.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.all(32),
+                    child: Center(child: Text('No hay plan disponible')),
+                  )
+                else
+                  Column(
+                    children: List.generate(_plannedCigarettes.length, (index) {
+                      final cigarette = _plannedCigarettes[index];
 
-                  if (snapshot.hasError) {
-                    return Center(child: Text('Error: ${snapshot.error}'));
-                  }
-
-                  if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                    return const Padding(
-                      padding: EdgeInsets.all(32),
-                      child: Center(child: Text('No hay plan disponible')),
-                    );
-                  }
-
-                  final plannedCigarettes = snapshot.data!;
-
-                  return Column(
-                    children: List.generate(plannedCigarettes.length, (index) {
-                      final cigarette = plannedCigarettes[index];
-                      final isLast = index == plannedCigarettes.length - 1;
+                      final isLast = index == _plannedCigarettes.length - 1;
 
                       return CigaretteListItem(
                         number: index + 1,
                         plannedTime: cigarette.planedTime,
                         status: cigarette.status,
                         isLast: isLast,
-                        onAction: (action) async {
-                          final db = ref.read(databaseProvider);
-
-                          switch (action) {
-                            case CigaretteAction.smoked:
-                              await db.planedCigarreteDao.updatePlanedCigarrete(
-                                cigarette.copyWith(
-                                  status: CigarreteStatus.smoked,
-                                ),
-                              );
-
-                              break;
-                            case CigaretteAction.notSmoked:
-                              await db.planedCigarreteDao.updatePlanedCigarrete(
-                                cigarette.copyWith(
-                                  status: CigarreteStatus.missed,
-                                ),
-                              );
-                          }
-
-                          await _refreshPlan();
-                        },
+                        onAction: (action) =>
+                            _handleCigaretteAction(cigarette, action),
                       );
                     }),
-                  );
-                },
-              ),
-            ],
+                  ),
+              ],
+            ),
           ),
         ),
       ),
