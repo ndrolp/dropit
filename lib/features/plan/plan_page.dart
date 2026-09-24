@@ -19,7 +19,7 @@ class _PlanPageState extends ConsumerState<PlanPage> {
     final db = ref.watch(databaseProvider);
 
     getPlanedCigarretes() async {
-      await db.dailyPlanDao.deleteAllDailyPlans();
+      //await db.dailyPlanDao.deleteAllDailyPlans();
       DailyPlanData? lastPlan = await db.dailyPlanDao.getTodayPlan();
       if (lastPlan == null) {
         final manager = PlanManager(db);

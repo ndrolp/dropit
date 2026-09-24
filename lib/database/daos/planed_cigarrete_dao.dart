@@ -31,9 +31,13 @@ class PlanedCigarreteDao extends DatabaseAccessor<AppDatabase>
   }
 
   Future<List<PlanedCigarreteData>> getForPlanId(int planId) async {
-    return await (select(
-      planedCigarrete,
-    )..where((tbl) => tbl.planId.equals(planId))).get();
+    return await (select(planedCigarrete)
+          ..where((tbl) => tbl.planId.equals(planId))
+          ..orderBy([
+            (u) =>
+                OrderingTerm(expression: u.planedTime, mode: OrderingMode.asc),
+          ]))
+        .get();
   }
 
   Future<List<PlanedCigarreteData>> getForPlanIdAndDate(
