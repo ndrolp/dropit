@@ -143,16 +143,18 @@ class CigaretteListItem extends StatelessWidget {
           // TIME
           Expanded(
             flex: 2,
-            child: Padding(
-              padding: const EdgeInsets.only(right: 12, top: 16),
-              child: Text(
-                _formatTime(),
-                textAlign: TextAlign.right,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: isPending
-                      ? Theme.of(context).colorScheme.onSurface
-                      : color,
-                  fontWeight: FontWeight.w600,
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.only(right: 12),
+                child: Text(
+                  _formatTime(),
+                  textAlign: TextAlign.right,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: isPending
+                        ? Theme.of(context).colorScheme.onSurface
+                        : color,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),
@@ -161,8 +163,18 @@ class CigaretteListItem extends StatelessWidget {
           // TIMELINE
           SizedBox(
             width: 32,
-            child: Column(
+            child: Stack(
+              alignment: Alignment.center,
               children: [
+                // LINE
+                if (!isLast)
+                  Positioned(
+                    top: 0,
+                    bottom: 0,
+                    child: Container(width: 2, color: color.withAlpha(100)),
+                  ),
+
+                // CIRCLE
                 Container(
                   width: 14,
                   height: 14,
@@ -172,11 +184,6 @@ class CigaretteListItem extends StatelessWidget {
                   ),
                   child: Icon(_statusIcon(), size: 10, color: Colors.white),
                 ),
-
-                if (!isLast)
-                  Expanded(
-                    child: Container(width: 2, color: color.withAlpha(100)),
-                  ),
               ],
             ),
           ),
@@ -238,6 +245,7 @@ class CigaretteListItem extends StatelessWidget {
                           ),
                         ),
 
+                        // CHEVRON
                         if (isPending)
                           Icon(
                             Icons.chevron_right,
