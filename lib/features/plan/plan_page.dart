@@ -148,12 +148,14 @@ class _PlanPageState extends ConsumerState<PlanPage> {
         break;
     }
 
+    // Verify that the database was actually updated.
     final updated = await db.planedCigarreteDao.getForPlanId(cigarette.planId);
 
     final updatedCigarette = updated.firstWhere((c) => c.id == cigarette.id);
 
     debugPrint('DB STATUS AFTER UPDATE: ${updatedCigarette.status}');
 
+    // Reload list and statistics.
     await _refreshPlan();
   }
 
@@ -161,28 +163,32 @@ class _PlanPageState extends ConsumerState<PlanPage> {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.all(8.0),
-      child: RefreshIndicator(
-        onRefresh: _refreshPlan,
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minHeight: MediaQuery.sizeOf(context).height,
-            ),
-            child: Column(
-              spacing: 10,
-              children: [
-                PlanSummaryCard(currentSmokes: _currentSmokes),
+      child: Column(
+        children: [
+          // ==========================================
+          // FIXED SUMMARY
+          // ==========================================
+          PlanSummaryCard(currentSmokes: _currentSmokes),
 
-                CigarettePlanList(
+          const SizedBox(height: 10),
+
+          // ==========================================
+          // SCROLLABLE CIGARETTE LIST
+          // ==========================================
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: _refreshPlan,
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                child: CigarettePlanList(
                   cigarettes: _plannedCigarettes,
                   loading: _loading,
                   onAction: _handleCigaretteAction,
                 ),
-              ],
+              ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
