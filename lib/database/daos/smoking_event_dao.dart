@@ -83,4 +83,17 @@ class SmokingEventDao extends DatabaseAccessor<AppDatabase>
 
     return totalSavedMoney;
   }
+
+  Future<int> getTodaySmokingEventsCount() async {
+    final now = DateTime.now();
+    final todayStart = DateTime(now.year, now.month, now.day);
+    final todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59);
+
+    final countQuery = select(smokingEvent)
+      ..where((tbl) => tbl.timestampt.isBetweenValues(todayStart, todayEnd));
+
+    final count = await countQuery.get();
+
+    return count.length;
+  }
 }
