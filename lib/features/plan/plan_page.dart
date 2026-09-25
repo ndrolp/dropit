@@ -17,16 +17,28 @@ class PlanPage extends ConsumerStatefulWidget {
 }
 
 class _PlanPageState extends ConsumerState<PlanPage> {
+  final ScrollController _scrollController = ScrollController();
+
   List<PlanedCigarreteData> _plannedCigarettes = [];
+
+  List<GlobalKey> _itemKeys = [];
 
   CurrentSmokes? _currentSmokes;
 
   bool _loading = true;
 
+  int? _nearestIndex;
+
   @override
   void initState() {
     super.initState();
     _loadPlan();
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
   }
 
   CurrentSmokes _getCurrentSmokes() {
@@ -63,6 +75,65 @@ class _PlanPageState extends ConsumerState<PlanPage> {
     return db.planedCigarreteDao.getForPlanId(plan.id);
   }
 
+  int? _getNearestCigaretteIndex(List<PlanedCigarreteData> cigarettes) {
+    if (cigarettes.isEmpty) {
+      return null;
+    }
+
+    final now = DateTime.now();
+
+    int nearestIndex = 0;
+
+    Duration nearestDifference = cigarettes[0].planedTime.difference(now).abs();
+
+    for (var i = 1; i < cigarettes.length; i++) {
+      final difference = cigarettes[i].planedTime.difference(now).abs();
+
+      if (difference < nearestDifference) {
+        nearestDifference = difference;
+        nearestIndex = i;
+      }
+    }
+
+    return nearestIndex;
+  }
+
+  void _createItemKeys() {
+    _itemKeys = List.generate(_plannedCigarettes.length, (_) => GlobalKey());
+  }
+
+  void _scrollToNearestCigarette() {
+    final index = _nearestIndex;
+
+    if (index == null) {
+      return;
+    }
+
+    if (index < 0 || index >= _itemKeys.length) {
+      return;
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+
+      final targetContext = _itemKeys[index].currentContext;
+
+      if (targetContext == null) {
+        debugPrint('Could not find context for cigarette $index');
+        return;
+      }
+
+      Scrollable.ensureVisible(
+        targetContext,
+        duration: const Duration(milliseconds: 600),
+        curve: Curves.easeInOut,
+        alignment: 0.5,
+      );
+    });
+  }
+
   Future<void> _loadPlan() async {
     final db = ref.read(databaseProvider);
 
@@ -73,18 +144,30 @@ class _PlanPageState extends ConsumerState<PlanPage> {
 
       await currentSmokes.getPieChartData();
 
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
+
+      final nearestIndex = _getNearestCigaretteIndex(cigarettes);
 
       setState(() {
         _plannedCigarettes = cigarettes;
         _currentSmokes = currentSmokes;
+        _nearestIndex = nearestIndex;
+
+        _itemKeys = List.generate(cigarettes.length, (_) => GlobalKey());
+
         _loading = false;
       });
+
+      _scrollToNearestCigarette();
     } catch (e, stackTrace) {
       debugPrint('Error loading plan: $e');
       debugPrintStack(stackTrace: stackTrace);
 
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
 
       setState(() {
         _loading = false;
@@ -104,14 +187,24 @@ class _PlanPageState extends ConsumerState<PlanPage> {
 
       await currentSmokes.getPieChartData();
 
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
+
+      final nearestIndex = _getNearestCigaretteIndex(cigarettes);
 
       setState(() {
         _plannedCigarettes = cigarettes;
         _currentSmokes = currentSmokes;
+        _nearestIndex = nearestIndex;
+
+        _itemKeys = List.generate(cigarettes.length, (_) => GlobalKey());
       });
 
       debugPrint('REFRESHED: ${cigarettes.length} cigarettes');
+
+      // Wait for the refreshed list to actually be built.
+      _scrollToNearestCigarette();
     } catch (e, stackTrace) {
       debugPrint('Error refreshing plan: $e');
       debugPrintStack(stackTrace: stackTrace);
@@ -148,14 +241,12 @@ class _PlanPageState extends ConsumerState<PlanPage> {
         break;
     }
 
-    // Verify that the database was actually updated.
     final updated = await db.planedCigarreteDao.getForPlanId(cigarette.planId);
 
     final updatedCigarette = updated.firstWhere((c) => c.id == cigarette.id);
 
     debugPrint('DB STATUS AFTER UPDATE: ${updatedCigarette.status}');
 
-    // Reload list and statistics.
     await _refreshPlan();
   }
 
@@ -179,10 +270,12 @@ class _PlanPageState extends ConsumerState<PlanPage> {
             child: RefreshIndicator(
               onRefresh: _refreshPlan,
               child: SingleChildScrollView(
+                controller: _scrollController,
                 physics: const AlwaysScrollableScrollPhysics(),
                 child: CigarettePlanList(
                   cigarettes: _plannedCigarettes,
                   loading: _loading,
+                  itemKeys: _itemKeys,
                   onAction: _handleCigaretteAction,
                 ),
               ),

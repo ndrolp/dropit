@@ -5,17 +5,21 @@ import 'package:flutter/material.dart';
 class CigarettePlanList extends StatelessWidget {
   final List<PlanedCigarreteData> cigarettes;
   final bool loading;
+
   final Future<void> Function(
     PlanedCigarreteData cigarette,
     CigaretteAction action,
   )
   onAction;
 
+  final List<GlobalKey> itemKeys;
+
   const CigarettePlanList({
     super.key,
     required this.cigarettes,
     required this.loading,
     required this.onAction,
+    required this.itemKeys,
   });
 
   @override
@@ -40,14 +44,17 @@ class CigarettePlanList extends StatelessWidget {
 
         final isLast = index == cigarettes.length - 1;
 
-        return CigaretteListItem(
-          number: index + 1,
-          plannedTime: cigarette.planedTime,
-          status: cigarette.status,
-          isLast: isLast,
-          onAction: (action) {
-            onAction(cigarette, action);
-          },
+        return KeyedSubtree(
+          key: itemKeys[index],
+          child: CigaretteListItem(
+            number: index + 1,
+            plannedTime: cigarette.planedTime,
+            status: cigarette.status,
+            isLast: isLast,
+            onAction: (action) {
+              onAction(cigarette, action);
+            },
+          ),
         );
       }),
     );
