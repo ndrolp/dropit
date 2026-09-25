@@ -59,4 +59,22 @@ class PlanedCigarreteDao extends DatabaseAccessor<AppDatabase>
     final now = DateTime.now();
     return await getForPlanIdAndDate(planId, now);
   }
+
+  Future<PlanedCigarreteData?> getNearestHourHighOrLow(int planId) async {
+    final now = DateTime.now();
+    final todayCigarettes = await getForPlanIdAndDate(planId, now);
+
+    if (todayCigarettes.isEmpty) {
+      return null;
+    }
+
+    todayCigarettes.sort(
+      (a, b) => a.planedTime
+          .difference(now)
+          .abs()
+          .compareTo(b.planedTime.difference(now).abs()),
+    );
+
+    return todayCigarettes.first;
+  }
 }
