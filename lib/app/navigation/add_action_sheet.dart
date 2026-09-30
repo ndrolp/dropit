@@ -1,0 +1,132 @@
+import 'package:flutter/material.dart';
+
+void showAddActionSheet(BuildContext context) {
+  showModalBottomSheet(
+    context: context,
+    useSafeArea: true,
+    showDragHandle: true,
+    backgroundColor: Theme.of(context).colorScheme.surface,
+    builder: (context) {
+      return const AddActionSheet();
+    },
+  );
+}
+
+class AddActionSheet extends StatelessWidget {
+  const AddActionSheet({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Add',
+            style: theme.textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+
+          const SizedBox(height: 16),
+
+          _AddActionTile(
+            icon: Icons.smoking_rooms,
+            iconColor: colorScheme.primary,
+            title: 'Cigarette',
+            subtitle: 'Log a cigarette you smoked',
+            onTap: () {
+              Navigator.pop(context);
+
+              // TODO:
+              // context.push('/add/cigarette');
+            },
+          ),
+
+          _AddActionTile(
+            icon: Icons.local_fire_department,
+            iconColor: Colors.deepOrange,
+            title: 'Craving',
+            subtitle: 'Record a craving',
+            onTap: () {
+              Navigator.pop(context);
+
+              // TODO:
+              // context.push('/add/craving');
+            },
+          ),
+
+          const SizedBox(height: 8),
+
+          const Divider(),
+
+          const SizedBox(height: 8),
+
+          SizedBox(
+            width: double.infinity,
+            child: TextButton.icon(
+              onPressed: () {
+                Navigator.pop(context);
+              },
+              icon: const Icon(Icons.close),
+              label: const Text('Cancel'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AddActionTile extends StatelessWidget {
+  const _AddActionTile({
+    required this.icon,
+    required this.iconColor,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final Color iconColor;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+
+      leading: Container(
+        width: 48,
+        height: 48,
+        decoration: BoxDecoration(
+          color: iconColor.withValues(alpha: 0.12),
+          shape: BoxShape.circle,
+        ),
+        child: Icon(icon, color: iconColor),
+      ),
+
+      title: Text(
+        title,
+        style: theme.textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+
+      subtitle: Text(subtitle, style: theme.textTheme.bodySmall),
+
+      trailing: const Icon(Icons.chevron_right),
+
+      onTap: onTap,
+    );
+  }
+}
