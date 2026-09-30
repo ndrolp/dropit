@@ -4,6 +4,7 @@ import 'package:dropit/features/dashboard/dashboard_page.dart';
 import 'package:dropit/features/more/more_page.dart';
 import 'package:dropit/features/onboarding/onboarding_page.dart';
 import 'package:dropit/features/plan/plan_page.dart';
+import 'package:dropit/features/smoking/register_cigarette_page.dart';
 import 'package:dropit/features/smoking/register_page.dart';
 import 'package:dropit/features/statistic/records_page.dart';
 import 'package:flutter/material.dart';
@@ -45,6 +46,12 @@ final router = GoRouter(
             GoRoute(
               path: Routes.register,
               builder: (context, state) => const RegisterPage(),
+              routes: [
+                GoRoute(
+                  path: Routes.registerCigarette,
+                  builder: (context, state) => const RegisterCigarettePage(),
+                ),
+              ],
             ),
           ],
         ),

@@ -13,7 +13,7 @@ class AppBottomNavigation extends StatelessWidget {
 
   void _onDestinationSelected(BuildContext context, int index) {
     if (index == addIndex) {
-      showAddActionSheet(context);
+      showAddActionSheet(context, navigationShell);
       return;
     }
 

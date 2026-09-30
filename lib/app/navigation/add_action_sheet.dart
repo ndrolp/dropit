@@ -1,19 +1,25 @@
+import 'package:dropit/app/router_destinations.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
-void showAddActionSheet(BuildContext context) {
+void showAddActionSheet(
+  BuildContext context,
+  StatefulNavigationShell routerShell,
+) {
   showModalBottomSheet(
     context: context,
     useSafeArea: true,
     showDragHandle: true,
     backgroundColor: Theme.of(context).colorScheme.surface,
     builder: (context) {
-      return const AddActionSheet();
+      return AddActionSheet(navigationShell: routerShell);
     },
   );
 }
 
 class AddActionSheet extends StatelessWidget {
-  const AddActionSheet({super.key});
+  final StatefulNavigationShell navigationShell;
+  const AddActionSheet({super.key, required this.navigationShell});
 
   @override
   Widget build(BuildContext context) {
@@ -42,9 +48,7 @@ class AddActionSheet extends StatelessWidget {
             subtitle: 'Log a cigarette you smoked',
             onTap: () {
               Navigator.pop(context);
-
-              // TODO:
-              // context.push('/add/cigarette');
+              context.push(Routes.nestedRegisterCigarette);
             },
           ),
 
