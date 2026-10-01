@@ -46,7 +46,23 @@ class FagerstromResultSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const Spacer(),
-
+        Align(
+          child: Container(
+            width: 64,
+            height: 64,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: theme.colorScheme.primaryContainer,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.celebration_outlined,
+              color: theme.colorScheme.onPrimaryContainer,
+              size: 30,
+            ),
+          ),
+        ),
+        const SizedBox(height: 20),
         Text(
           'Test completado',
           style: theme.textTheme.headlineMedium,

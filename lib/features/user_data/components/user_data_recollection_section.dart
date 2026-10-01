@@ -37,6 +37,11 @@ class _UserDataRecollectionSectionState
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.only(bottom: 24),
       children: [
+        _OnboardingStepIcon(
+          icon: Icons.person_outline,
+          color: Theme.of(context).colorScheme.primary,
+        ),
+        const SizedBox(height: 16),
         Text(
           'Crearemos tu perfil',
           style: Theme.of(context).textTheme.headlineSmall
@@ -130,6 +135,26 @@ class _UserDataRecollectionSectionState
           child: const Text('Continuar'),
         ),
       ],
+    );
+  }
+}
+
+class _OnboardingStepIcon extends StatelessWidget {
+  const _OnboardingStepIcon({required this.icon, required this.color});
+
+  final IconData icon;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 44,
+      height: 44,
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.primaryContainer,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Icon(icon, color: color),
     );
   }
 }

@@ -130,7 +130,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     return Scaffold(
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
           child: Column(
             children: [
               if (_currentPageIndex > 0) ...[

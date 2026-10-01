@@ -80,8 +80,23 @@ class _MealsRecollectionSectionState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: 24),
-
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Container(
+            width: 44,
+            height: 44,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: theme.colorScheme.tertiaryContainer,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Icon(
+              Icons.restaurant_outlined,
+              color: theme.colorScheme.onTertiaryContainer,
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
         Text(
           '¿Cuándo sueles comer?',
           style: theme.textTheme.headlineMedium?.copyWith(
@@ -98,7 +113,7 @@ class _MealsRecollectionSectionState
           ),
         ),
 
-        const SizedBox(height: 24),
+        const SizedBox(height: 20),
 
         Expanded(
           child: ListView(

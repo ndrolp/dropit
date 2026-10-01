@@ -86,6 +86,20 @@ class _FagerstromTestState extends State<FagerstromTest> {
       children: [
         Row(
           children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.primaryContainer,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                Icons.fact_check_outlined,
+                size: 20,
+                color: Theme.of(context).colorScheme.onPrimaryContainer,
+              ),
+            ),
+            const SizedBox(width: 10),
             Text(
               'Pregunta ${_currentPage + 1}',
               style: Theme.of(context).textTheme.titleMedium,
