@@ -59,9 +59,7 @@ class AddActionSheet extends StatelessWidget {
             subtitle: 'Record a craving',
             onTap: () {
               Navigator.pop(context);
-
-              // TODO:
-              // context.push('/add/craving');
+              context.push(Routes.nestedRegisterCraving);
             },
           ),
 

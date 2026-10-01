@@ -1,0 +1,336 @@
+import 'package:dropit/database/database.dart';
+import 'package:drift/drift.dart' as drift;
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+class RegisterCravingPage extends ConsumerStatefulWidget {
+  const RegisterCravingPage({super.key});
+
+  @override
+  ConsumerState<RegisterCravingPage> createState() =>
+      _RegisterCravingPageState();
+}
+
+class _RegisterCravingPageState extends ConsumerState<RegisterCravingPage> {
+  DateTime _selectedDateTime = DateTime.now();
+  double _intensity = 5;
+  String? _selectedTrigger;
+  bool _resolved = false;
+  bool _saving = false;
+
+  static const _triggers = <String>[
+    'Después de comer',
+    'Estrés',
+    'Aburrimiento',
+    'Situación social',
+    'Café',
+    'Alcohol',
+    'Trabajo',
+    'Hábito',
+    'Otro',
+  ];
+
+  Future<void> _selectDateTime() async {
+    final date = await showDatePicker(
+      context: context,
+      initialDate: _selectedDateTime,
+      firstDate: DateTime(2020),
+      lastDate: DateTime.now(),
+    );
+    if (date == null || !mounted) {
+      return;
+    }
+
+    final time = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(_selectedDateTime),
+    );
+    if (time == null || !mounted) {
+      return;
+    }
+
+    setState(() {
+      _selectedDateTime = DateTime(
+        date.year,
+        date.month,
+        date.day,
+        time.hour,
+        time.minute,
+      );
+    });
+  }
+
+  Future<void> _save() async {
+    if (_saving) {
+      return;
+    }
+    if (_selectedDateTime.isAfter(DateTime.now())) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('No puedes registrar un antojo en el futuro.'),
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      _saving = true;
+    });
+
+    try {
+      await ref
+          .read(databaseProvider)
+          .cravingEventsDao
+          .insertCravingEvent(
+            CravingEventCompanion(
+              timestamp: drift.Value(_selectedDateTime),
+              intensity: drift.Value(_intensity.round()),
+              trigger: drift.Value(_selectedTrigger ?? ''),
+              resolved: drift.Value(_resolved),
+            ),
+          );
+
+      if (mounted) {
+        Navigator.of(context).pop(true);
+      }
+    } on Exception catch (error, stackTrace) {
+      debugPrint('Error saving craving event: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('No se pudo guardar el antojo. Inténtalo de nuevo.'),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _saving = false;
+        });
+      }
+    }
+  }
+
+  String _formatDateTime(DateTime dateTime) {
+    final hour = dateTime.hour.toString().padLeft(2, '0');
+    final minute = dateTime.minute.toString().padLeft(2, '0');
+    final today = DateTime.now();
+    final isToday =
+        dateTime.year == today.year &&
+        dateTime.month == today.month &&
+        dateTime.day == today.day;
+    return isToday
+        ? 'Hoy, $hour:$minute'
+        : '${dateTime.day}/${dateTime.month}/${dateTime.year} · $hour:$minute';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Registrar antojo'), centerTitle: true),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Column(
+                  children: [
+                    CircleAvatar(
+                      radius: 44,
+                      backgroundColor: Colors.deepOrange.withValues(
+                        alpha: 0.12,
+                      ),
+                      child: const Icon(
+                        Icons.local_fire_department,
+                        size: 44,
+                        color: Colors.deepOrange,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Registrar un antojo',
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Identificar tus antojos ayuda a preparar tu próximo plan.',
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 32),
+              Text(
+                '¿Cuándo lo sentiste?',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 10),
+              _SettingsTile(
+                icon: Icons.schedule_rounded,
+                title: _formatDateTime(_selectedDateTime),
+                subtitle: 'Toca para cambiarlo',
+                onTap: _selectDateTime,
+              ),
+              const SizedBox(height: 28),
+              Text(
+                'Intensidad: ${_intensity.round()}/10',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              Slider(
+                value: _intensity,
+                min: 1,
+                max: 10,
+                divisions: 9,
+                label: _intensity.round().toString(),
+                onChanged: (value) {
+                  setState(() {
+                    _intensity = value;
+                  });
+                },
+              ),
+              const SizedBox(height: 20),
+              Text(
+                '¿Qué lo desencadenó?',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 10),
+              DropdownButtonFormField<String>(
+                initialValue: _selectedTrigger,
+                isExpanded: true,
+                decoration: const InputDecoration(
+                  hintText: 'Selecciona un desencadenante',
+                  prefixIcon: Icon(Icons.local_fire_department_outlined),
+                ),
+                items: _triggers
+                    .map(
+                      (trigger) => DropdownMenuItem(
+                        value: trigger,
+                        child: Text(trigger),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (value) {
+                  setState(() {
+                    _selectedTrigger = value;
+                  });
+                },
+              ),
+              const SizedBox(height: 28),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('¿Pudiste resolverlo?'),
+                subtitle: const Text(
+                  'Marca esta opción si el antojo ya pasó sin fumar.',
+                ),
+                value: _resolved,
+                onChanged: (value) {
+                  setState(() {
+                    _resolved = value;
+                  });
+                },
+              ),
+              const SizedBox(height: 32),
+              SizedBox(
+                width: double.infinity,
+                height: 54,
+                child: FilledButton.icon(
+                  onPressed: _saving ? null : _save,
+                  icon: _saving
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.check_rounded),
+                  label: Text(
+                    _saving ? 'Guardando...' : 'Guardar antojo',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SettingsTile extends StatelessWidget {
+  const _SettingsTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Material(
+      color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.45),
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: colorScheme.primary.withValues(alpha: 0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, color: colorScheme.primary),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      subtitle,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right_rounded),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

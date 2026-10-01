@@ -23,6 +23,7 @@ class Routes {
   static const String registerCigarette = 'cigarette';
   static const String nestedRegisterCigarette = '/register/cigarette';
   static const String registerCraving = 'craving';
+  static const String nestedRegisterCraving = '/register/craving';
   static const String records = '/records';
   static const String more = '/more';
   static const String onboarding = '/onboarding';

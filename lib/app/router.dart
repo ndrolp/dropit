@@ -1,6 +1,7 @@
 import 'package:dropit/app/router_destinations.dart';
 import 'package:dropit/app/scaffold_with_nav_bar.dart';
 import 'package:dropit/features/dashboard/dashboard_page.dart';
+import 'package:dropit/features/craving/register_craving_page.dart';
 import 'package:dropit/features/more/more_page.dart';
 import 'package:dropit/features/onboarding/onboarding_page.dart';
 import 'package:dropit/features/plan/plan_page.dart';
@@ -50,6 +51,10 @@ final router = GoRouter(
                 GoRoute(
                   path: Routes.registerCigarette,
                   builder: (context, state) => const RegisterCigarettePage(),
+                ),
+                GoRoute(
+                  path: Routes.registerCraving,
+                  builder: (context, state) => const RegisterCravingPage(),
                 ),
               ],
             ),
