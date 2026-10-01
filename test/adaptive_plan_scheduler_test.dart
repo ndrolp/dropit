@@ -56,19 +56,32 @@ void main() {
       cravings: [
         CravingPattern(timestamp: DateTime(2026, 9, 30, 10), intensity: 10),
       ],
-      smokingEvents: [DateTime(2026, 9, 29, 10)],
+      smokingEvents: [DateTime(2026, 9, 29, 10), DateTime(2026, 9, 30, 10)],
+      mealTimes: const [],
+    );
+
+    final advice = schedule.slots.map((slot) => slot.notes).join('\n');
+    expect(advice, contains('Antojo intenso'));
+    expect(advice, contains('Hora habitual para fumar'));
+    expect(advice, contains('esperar 10 minutos'));
+  });
+
+  test('leaves routine slots without advice', () {
+    final schedule = scheduler.createSchedule(
+      date: date,
+      baselineCigarettes: 4,
+      fagerstromScore: 8,
+      firstCigaretteMinutes: 0,
+      cravings: const [],
+      smokingEvents: const [],
       mealTimes: const [],
     );
 
     expect(
-      schedule.slots.any(
-        (slot) =>
-            slot.time.hour == 10 &&
-            slot.notes.contains('espera 10 minutos') &&
-            slot.notes.contains('antojo intenso') &&
-            slot.notes.contains('hora habitual para fumar'),
+      schedule.slots,
+      everyElement(
+        predicate<PlannedCigaretteSlot>((slot) => slot.notes.isEmpty),
       ),
-      isTrue,
     );
   });
 

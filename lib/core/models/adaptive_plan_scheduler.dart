@@ -186,18 +186,19 @@ class AdaptivePlanScheduler {
           }
           return highest;
         });
-    final notes = <String>[
-      'Intenta omitir este cigarrillo. Si el deseo continúa, espera 10 minutos antes de decidir.',
-    ];
+    final notes = <String>[];
 
     if (craving != null && craving >= 7) {
       notes.add(
-        'Es una franja de antojo intenso: toma agua y respira lentamente durante 2 minutos.',
+        'Antojo intenso habitual: intenta esperar 10 minutos, toma agua y respira lentamente durante 2 minutos.',
       );
     }
-    if (smokingEvents.any((event) => _isNear(candidate, event))) {
+    final matchingSmokingEvents = smokingEvents
+        .where((event) => _isNear(candidate, event))
+        .length;
+    if (matchingSmokingEvents >= 2) {
       notes.add(
-        'Es una hora habitual para fumar: cambia de actividad durante esos 10 minutos.',
+        'Hora habitual para fumar: cambia de actividad durante 10 minutos antes de decidir.',
       );
     }
     final mealOffset = _nearestMealOffset(candidate, mealTimes);
@@ -216,9 +217,7 @@ class AdaptivePlanScheduler {
       idealMinute,
     );
     if (_isInMealBuffer(ideal, mealTimes)) {
-      notes.add(
-        'La hora se movió para dejar 30 minutos de margen alrededor de la comida.',
-      );
+      notes.add('La hora se ajustó para dejar margen antes de la comida.');
     }
     return notes.join('\n');
   }

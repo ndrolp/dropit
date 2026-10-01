@@ -221,18 +221,22 @@ class CigaretteListItem extends StatelessWidget {
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(color: color.withAlpha(45)),
                     ),
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
                     child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         // STATUS ICON
                         Container(
-                          width: 40,
-                          height: 40,
+                          width: 32,
+                          height: 32,
                           decoration: BoxDecoration(
                             color: color.withAlpha(30),
                             shape: BoxShape.circle,
                           ),
-                          child: Icon(_statusIcon(), color: color),
+                          child: Icon(_statusIcon(), size: 18, color: color),
                         ),
 
                         const SizedBox(width: 12),
@@ -247,7 +251,7 @@ class CigaretteListItem extends StatelessWidget {
                                 style: Theme.of(context).textTheme.titleMedium
                                     ?.copyWith(fontWeight: FontWeight.w600),
                               ),
-                              const SizedBox(height: 4),
+                              const SizedBox(height: 2),
                               Text(
                                 _statusSubtitle(),
                                 style: Theme.of(context).textTheme.bodySmall
@@ -259,27 +263,34 @@ class CigaretteListItem extends StatelessWidget {
                                     ),
                               ),
                               if (_hasNotes) ...[
-                                const SizedBox(height: 6),
-                                Text(
-                                  'Sugerencia',
-                                  style: Theme.of(context).textTheme.labelMedium
-                                      ?.copyWith(
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .primary,
-                                        fontWeight: FontWeight.w600,
+                                const SizedBox(height: 4),
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Icon(
+                                      Icons.lightbulb_outline,
+                                      size: 14,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .primary,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Expanded(
+                                      child: Text(
+                                        notes!,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodySmall
+                                            ?.copyWith(
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .onSurfaceVariant,
+                                            ),
                                       ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  notes!,
-                                  style: Theme.of(context).textTheme.bodySmall
-                                      ?.copyWith(
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .onSurface
-                                            .withAlpha(180),
-                                      ),
+                                    ),
+                                  ],
                                 ),
                               ],
                             ],
@@ -411,17 +422,25 @@ class UnplannedSmokingEventListItem extends StatelessWidget {
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: color.withAlpha(45)),
                 ),
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
                 child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Container(
-                      width: 40,
-                      height: 40,
+                      width: 32,
+                      height: 32,
                       decoration: BoxDecoration(
                         color: color.withAlpha(30),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.smoking_rooms, color: color),
+                      child: const Icon(
+                        Icons.smoking_rooms,
+                        size: 18,
+                        color: color,
+                      ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -433,7 +452,7 @@ class UnplannedSmokingEventListItem extends StatelessWidget {
                             style: Theme.of(context).textTheme.titleMedium
                                 ?.copyWith(fontWeight: FontWeight.w600),
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 2),
                           Text(
                             hasTrigger
                                 ? 'Desencadenante: $trigger'
@@ -441,19 +460,17 @@ class UnplannedSmokingEventListItem extends StatelessWidget {
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
                           if (hasNotes) ...[
-                            const SizedBox(height: 6),
-                            Text(
-                              'Notas',
-                              style: Theme.of(context).textTheme.labelMedium
-                                  ?.copyWith(
-                                    color: Theme.of(context).colorScheme.error,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                            ),
-                            const SizedBox(height: 2),
+                            const SizedBox(height: 4),
                             Text(
                               notes,
-                              style: Theme.of(context).textTheme.bodySmall,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurfaceVariant,
+                                  ),
                             ),
                           ],
                         ],
