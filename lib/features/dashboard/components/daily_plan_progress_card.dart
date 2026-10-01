@@ -1,4 +1,3 @@
-import 'package:dropit/app/theme.dart';
 import 'package:dropit/features/dashboard/dashboard_metrics.dart';
 import 'package:flutter/material.dart';
 
@@ -9,95 +8,96 @@ class DailyPlanProgressCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.today_outlined, color: AppColors.green),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Progreso del plan de hoy',
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.today_outlined,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Progreso del plan de hoy',
+                    style: Theme.of(context).textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.bold),
+                  ),
+                ),
+                Text(
+                  '${metrics.progressPercent}%',
                   style: Theme.of(context).textTheme.titleMedium
                       ?.copyWith(fontWeight: FontWeight.bold),
                 ),
-              ),
-              Text(
-                '${metrics.progressPercent}%',
-                style: Theme.of(context).textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.bold),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: LinearProgressIndicator(
-              minHeight: 10,
-              value: metrics.progress,
-              backgroundColor: AppColors.cream,
-              color: AppColors.green,
+              ],
             ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            '${metrics.handled} de ${metrics.planned} cigarrillos resueltos',
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-          const SizedBox(height: 18),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final itemWidth = (constraints.maxWidth - 12) / 2;
-              return Wrap(
-                spacing: 12,
-                runSpacing: 12,
-                children: [
-                  SizedBox(
-                    width: itemWidth,
-                    child: _PlanStat(
-                      label: 'Fumados',
-                      value: metrics.smoked,
-                      color: AppColors.coral,
+            const SizedBox(height: 16),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: LinearProgressIndicator(
+                minHeight: 10,
+                value: metrics.progress,
+                backgroundColor: Theme.of(context)
+                    .colorScheme
+                    .surfaceContainerHighest,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '${metrics.handled} de ${metrics.planned} cigarrillos resueltos',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(height: 18),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final itemWidth = (constraints.maxWidth - 12) / 2;
+                return Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
+                  children: [
+                    SizedBox(
+                      width: itemWidth,
+                      child: _PlanStat(
+                        label: 'Fumados',
+                        value: metrics.smoked,
+                        color: Theme.of(context).colorScheme.error,
+                      ),
                     ),
-                  ),
-                  SizedBox(
-                    width: itemWidth,
-                    child: _PlanStat(
-                      label: 'Omitidos',
-                      value: metrics.missed,
-                      color: AppColors.green,
+                    SizedBox(
+                      width: itemWidth,
+                      child: _PlanStat(
+                        label: 'Omitidos',
+                        value: metrics.missed,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
                     ),
-                  ),
-                  SizedBox(
-                    width: itemWidth,
-                    child: _PlanStat(
-                      label: 'Extras',
-                      value: metrics.unplanned,
-                      color: AppColors.yellow,
+                    SizedBox(
+                      width: itemWidth,
+                      child: _PlanStat(
+                        label: 'Extras',
+                        value: metrics.unplanned,
+                        color: Theme.of(context).colorScheme.tertiary,
+                      ),
                     ),
-                  ),
-                  SizedBox(
-                    width: itemWidth,
-                    child: _PlanStat(
-                      label: 'Pendientes',
-                      value: metrics.remaining,
-                      color: AppColors.textSecondary,
+                    SizedBox(
+                      width: itemWidth,
+                      child: _PlanStat(
+                        label: 'Pendientes',
+                        value: metrics.remaining,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                     ),
-                  ),
-                ],
-              );
-            },
-          ),
-        ],
+                  ],
+                );
+              },
+            ),
+          ],
+        ),
       ),
     );
   }

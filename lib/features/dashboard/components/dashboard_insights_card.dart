@@ -1,4 +1,3 @@
-import 'package:dropit/app/theme.dart';
 import 'package:dropit/features/dashboard/dashboard_insights.dart';
 import 'package:flutter/material.dart';
 
@@ -23,73 +22,74 @@ class DashboardInsightsCard extends StatelessWidget {
     final pendingTime = insights.pendingTime;
     final isOverdue = pendingTime != null && pendingTime.isBefore(now);
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.insights_outlined, color: AppColors.green),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Más datos para hoy',
-                  style: Theme.of(context).textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.bold),
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.insights_outlined,
+                  color: Theme.of(context).colorScheme.primary,
                 ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Más datos para hoy',
+                    style: Theme.of(context).textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ],
+            ),
+            if (pendingTime != null) ...[
+              const SizedBox(height: 18),
+              _InsightRow(
+                icon: isOverdue
+                    ? Icons.priority_high_outlined
+                    : Icons.schedule_outlined,
+                title: isOverdue
+                    ? 'Cigarrillo pendiente desde ${_formatTime(pendingTime)}'
+                    : 'Próximo cigarrillo a las ${_formatTime(pendingTime)}',
+                subtitle: insights.pendingAdvice,
+                color: isOverdue
+                    ? Theme.of(context).colorScheme.error
+                    : Theme.of(context).colorScheme.primary,
               ),
             ],
-          ),
-          if (pendingTime != null) ...[
-            const SizedBox(height: 18),
-            _InsightRow(
-              icon: isOverdue
-                  ? Icons.priority_high_outlined
-                  : Icons.schedule_outlined,
-              title: isOverdue
-                  ? 'Cigarrillo pendiente desde ${_formatTime(pendingTime)}'
-                  : 'Próximo cigarrillo a las ${_formatTime(pendingTime)}',
-              subtitle: insights.pendingAdvice,
-              color: isOverdue ? AppColors.coral : AppColors.green,
-            ),
+            if (insights.topUnplannedTrigger != null) ...[
+              const SizedBox(height: 16),
+              _InsightRow(
+                icon: Icons.local_fire_department_outlined,
+                title: 'Desencadenante más frecuente',
+                subtitle: insights.topUnplannedTrigger,
+                color: Theme.of(context).colorScheme.error,
+              ),
+            ],
+            if (insights.totalUnplanned > 0) ...[
+              const SizedBox(height: 16),
+              _InsightRow(
+                icon: Icons.add_alert_outlined,
+                title: '${insights.totalUnplanned} cigarrillos no planificados',
+                subtitle: 'Registrados en total',
+                color: Theme.of(context).colorScheme.tertiary,
+              ),
+            ],
+            if (insights.daysUntilTarget != null) ...[
+              const SizedBox(height: 16),
+              _InsightRow(
+                icon: Icons.flag_outlined,
+                title: insights.daysUntilTarget == 0
+                    ? 'Tu fecha objetivo es hoy'
+                    : 'Faltan ${insights.daysUntilTarget} días para tu objetivo',
+                subtitle: 'Sigue construyendo tu progreso.',
+                color: Theme.of(context).colorScheme.primary,
+              ),
+            ],
           ],
-          if (insights.topUnplannedTrigger != null) ...[
-            const SizedBox(height: 16),
-            _InsightRow(
-              icon: Icons.local_fire_department_outlined,
-              title: 'Desencadenante más frecuente',
-              subtitle: insights.topUnplannedTrigger,
-              color: AppColors.coral,
-            ),
-          ],
-          if (insights.totalUnplanned > 0) ...[
-            const SizedBox(height: 16),
-            _InsightRow(
-              icon: Icons.add_alert_outlined,
-              title: '${insights.totalUnplanned} cigarrillos no planificados',
-              subtitle: 'Registrados en total',
-              color: AppColors.yellow,
-            ),
-          ],
-          if (insights.daysUntilTarget != null) ...[
-            const SizedBox(height: 16),
-            _InsightRow(
-              icon: Icons.flag_outlined,
-              title: insights.daysUntilTarget == 0
-                  ? 'Tu fecha objetivo es hoy'
-                  : 'Faltan ${insights.daysUntilTarget} días para tu objetivo',
-              subtitle: 'Sigue construyendo tu progreso.',
-              color: AppColors.green,
-            ),
-          ],
-        ],
+        ),
       ),
     );
   }

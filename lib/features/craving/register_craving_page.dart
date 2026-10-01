@@ -137,37 +137,33 @@ class _RegisterCravingPageState extends ConsumerState<RegisterCravingPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Center(
-                child: Column(
-                  children: [
-                    CircleAvatar(
-                      radius: 44,
-                      backgroundColor: Colors.deepOrange.withValues(
-                        alpha: 0.12,
-                      ),
-                      child: const Icon(
-                        Icons.local_fire_department,
-                        size: 44,
-                        color: Colors.deepOrange,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      'Registrar un antojo',
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Identificar tus antojos ayuda a preparar tu próximo plan.',
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.bodyMedium,
-                    ),
-                  ],
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.tertiaryContainer,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(
+                  Icons.local_fire_department_outlined,
+                  color: theme.colorScheme.onTertiaryContainer,
                 ),
               ),
-              const SizedBox(height: 32),
+              const SizedBox(height: 16),
+              Text(
+                'Registrar un antojo',
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Identificarlo ayuda a preparar tu próximo plan.',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 28),
               Text(
                 '¿Cuándo lo sentiste?',
                 style: theme.textTheme.titleMedium?.copyWith(

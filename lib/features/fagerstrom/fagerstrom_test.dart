@@ -84,10 +84,24 @@ class _FagerstromTestState extends State<FagerstromTest> {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Text('Pregunta ${_currentPage + 1} de ${widget.questions.length}'),
-
+        Row(
+          children: [
+            Text(
+              'Pregunta ${_currentPage + 1}',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const Spacer(),
+            Text(
+              'de ${widget.questions.length}',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
         LinearProgressIndicator(
           value: (_currentPage + 1) / widget.questions.length,
+          minHeight: 4,
+          borderRadius: BorderRadius.circular(4),
         ),
 
         Expanded(

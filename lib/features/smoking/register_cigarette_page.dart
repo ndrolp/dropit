@@ -276,54 +276,42 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
     final colorScheme = theme.colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Log a cigarette'), centerTitle: true),
+      appBar: AppBar(title: const Text('Registrar cigarrillo')),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header
-              Center(
-                child: Column(
-                  children: [
-                    Container(
-                      width: 88,
-                      height: 88,
-                      decoration: BoxDecoration(
-                        color: colorScheme.primary.withValues(alpha: 0.1),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        Icons.smoking_rooms_rounded,
-                        size: 44,
-                        color: colorScheme.primary,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      'Log a cigarette',
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Keep track of what you smoke and understand your patterns.',
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: colorScheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(
+                  Icons.smoking_rooms_outlined,
+                  color: colorScheme.primary,
                 ),
               ),
-
-              const SizedBox(height: 32),
-
-              // Date & time
+              const SizedBox(height: 16),
               Text(
-                'When did you smoke?',
+                'Registra lo que has fumado',
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Tus registros ayudan a ajustar el próximo plan.',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 28),
+              Text(
+                '¿Cuándo fumaste?',
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -340,9 +328,8 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
 
               const SizedBox(height: 28),
 
-              // Planned
               Text(
-                'Was it planned?',
+                '¿Estaba planificado?',
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -354,7 +341,7 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
                 children: [
                   Expanded(
                     child: _ChoiceButton(
-                      label: 'Yes',
+                      label: 'Sí',
                       selected: _planned,
                       onTap: () {
                         setState(() {
@@ -409,9 +396,8 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
 
               const SizedBox(height: 28),
 
-              // Trigger
               Text(
-                'What triggered it?',
+                '¿Qué lo desencadenó?',
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -422,7 +408,7 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
               DropdownButtonFormField<String>(
                 initialValue: _selectedTrigger,
                 decoration: const InputDecoration(
-                  hintText: 'Select a trigger',
+                  hintText: 'Selecciona un desencadenante',
                   prefixIcon: Icon(Icons.local_fire_department_outlined),
                 ),
                 items: _triggers.map((trigger) {
@@ -437,9 +423,8 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
 
               const SizedBox(height: 28),
 
-              // Notes
               Text(
-                'Notes',
+                'Notas',
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -452,7 +437,7 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
                 maxLines: 4,
                 textCapitalization: TextCapitalization.sentences,
                 decoration: const InputDecoration(
-                  hintText: 'How were you feeling? What happened?',
+                  hintText: '¿Cómo te sentías? ¿Qué ocurrió?',
                   prefixIcon: Padding(
                     padding: EdgeInsets.only(bottom: 56),
                     child: Icon(Icons.notes_rounded),
@@ -463,7 +448,6 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
 
               const SizedBox(height: 32),
 
-              // Save
               SizedBox(
                 width: double.infinity,
                 height: 54,
@@ -480,7 +464,7 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
                         )
                       : const Icon(Icons.check_rounded),
                   label: Text(
-                    _saving ? 'Guardando...' : 'Save cigarette',
+                    _saving ? 'Guardando...' : 'Guardar cigarrillo',
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,

@@ -114,20 +114,20 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
         padding: const EdgeInsets.all(20),
         children: [
           Text(
-            'Tu día sin humo',
-            style: Theme.of(context).textTheme.headlineSmall
-                ?.copyWith(fontWeight: FontWeight.bold),
+            'Hoy',
+            style: Theme.of(context).textTheme.displaySmall
+                ?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 4),
           Text(
-            'Cada cigarrillo omitido suma tiempo y ahorro.',
+            'Tu plan, progreso y ahorro en un solo lugar.',
             style: Theme.of(context).textTheme.bodyMedium,
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 28),
           DashboardSavingsCard(metrics: metrics),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
           DailyPlanProgressCard(metrics: metrics),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
           DashboardInsightsCard(insights: insights, now: DateTime.now()),
         ],
       ),
