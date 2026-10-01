@@ -9,6 +9,7 @@ class CigaretteListItem extends StatelessWidget {
   final bool isLast;
   final ValueChanged<CigaretteAction>? onAction;
   final CigarreteStatus status;
+  final String? notes;
 
   const CigaretteListItem({
     super.key,
@@ -16,8 +17,11 @@ class CigaretteListItem extends StatelessWidget {
     required this.plannedTime,
     required this.isLast,
     required this.status,
+    this.notes,
     this.onAction,
   });
+
+  bool get _hasNotes => notes?.trim().isNotEmpty ?? false;
 
   Color _statusColor(BuildContext context) {
     switch (status) {
@@ -99,6 +103,19 @@ class CigaretteListItem extends StatelessWidget {
                   'Estaba programado para las ${_formatTime()}',
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
+
+                if (_hasNotes) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    'Sugerencia',
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: Theme.of(context).colorScheme.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(notes!, style: Theme.of(context).textTheme.bodySmall),
+                ],
 
                 const SizedBox(height: 16),
 
@@ -241,6 +258,30 @@ class CigaretteListItem extends StatelessWidget {
                                           .withAlpha(160),
                                     ),
                               ),
+                              if (_hasNotes) ...[
+                                const SizedBox(height: 6),
+                                Text(
+                                  'Sugerencia',
+                                  style: Theme.of(context).textTheme.labelMedium
+                                      ?.copyWith(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .primary,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  notes!,
+                                  style: Theme.of(context).textTheme.bodySmall
+                                      ?.copyWith(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .onSurface
+                                            .withAlpha(180),
+                                      ),
+                                ),
+                              ],
                             ],
                           ),
                         ),
@@ -286,6 +327,145 @@ class _ActionTile extends StatelessWidget {
       title: Text(title),
       subtitle: Text(subtitle),
       onTap: onTap,
+    );
+  }
+}
+
+class UnplannedSmokingEventListItem extends StatelessWidget {
+  const UnplannedSmokingEventListItem({
+    super.key,
+    required this.smokedAt,
+    required this.trigger,
+    required this.notes,
+    required this.isLast,
+  });
+
+  final DateTime smokedAt;
+  final String trigger;
+  final String notes;
+  final bool isLast;
+
+  String _formatTime() {
+    return '${smokedAt.hour.toString().padLeft(2, '0')}:'
+        '${smokedAt.minute.toString().padLeft(2, '0')}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const color = Colors.deepOrange;
+    final hasTrigger = trigger.trim().isNotEmpty;
+    final hasNotes = notes.trim().isNotEmpty;
+
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            flex: 2,
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.only(right: 12),
+                child: Text(
+                  _formatTime(),
+                  textAlign: TextAlign.right,
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: color, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ),
+          ),
+          SizedBox(
+            width: 32,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                if (!isLast)
+                  Positioned(
+                    top: 0,
+                    bottom: 0,
+                    child: Container(width: 2, color: color.withAlpha(100)),
+                  ),
+                Container(
+                  width: 14,
+                  height: 14,
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: color,
+                  ),
+                  child: const Icon(
+                    Icons.priority_high,
+                    size: 10,
+                    color: Colors.white,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            flex: 8,
+            child: Padding(
+              padding: const EdgeInsets.only(left: 12, bottom: 16),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: color.withAlpha(15),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: color.withAlpha(45)),
+                ),
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: color.withAlpha(30),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.smoking_rooms, color: color),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Cigarrillo no planificado',
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(fontWeight: FontWeight.w600),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            hasTrigger
+                                ? 'Desencadenante: $trigger'
+                                : 'Registrado fuera del plan',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                          if (hasNotes) ...[
+                            const SizedBox(height: 6),
+                            Text(
+                              'Notas',
+                              style: Theme.of(context).textTheme.labelMedium
+                                  ?.copyWith(
+                                    color: Theme.of(context).colorScheme.error,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              notes,
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

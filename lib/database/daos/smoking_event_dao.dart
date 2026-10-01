@@ -14,6 +14,28 @@ class SmokingEventDao extends DatabaseAccessor<AppDatabase>
     return await select(smokingEvent).get();
   }
 
+  Future<List<SmokingEventData>> getUnplannedEventsForDate(
+    DateTime date,
+  ) async {
+    final start = DateTime(date.year, date.month, date.day);
+    final end = start.add(const Duration(days: 1));
+
+    return (select(smokingEvent)
+          ..where(
+            (event) =>
+                event.planned.equals(false) &
+                event.timestampt.isBiggerOrEqualValue(start) &
+                event.timestampt.isSmallerThanValue(end),
+          )
+          ..orderBy([
+            (event) => OrderingTerm(
+              expression: event.timestampt,
+              mode: OrderingMode.asc,
+            ),
+          ]))
+        .get();
+  }
+
   Future<void> insertSmokingEvent(
     SmokingEventCompanion smokingEventCompanion,
   ) async {
@@ -87,10 +109,15 @@ class SmokingEventDao extends DatabaseAccessor<AppDatabase>
   Future<int> getTodaySmokingEventsCount() async {
     final now = DateTime.now();
     final todayStart = DateTime(now.year, now.month, now.day);
-    final todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59);
+    final tomorrowStart = todayStart.add(const Duration(days: 1));
 
     final countQuery = select(smokingEvent)
-      ..where((tbl) => tbl.timestampt.isBetweenValues(todayStart, todayEnd));
+      ..where(
+        (event) =>
+            event.planned.equals(false) &
+            event.timestampt.isBiggerOrEqualValue(todayStart) &
+            event.timestampt.isSmallerThanValue(tomorrowStart),
+      );
 
     final count = await countQuery.get();
 

@@ -14,8 +14,8 @@ class DailyPlanDao extends DatabaseAccessor<AppDatabase>
     return await select(dailyPlan).get();
   }
 
-  Future<void> insertDailyPlan(DailyPlanCompanion dailyPlanCompanion) async {
-    await into(dailyPlan).insert(dailyPlanCompanion);
+  Future<int> insertDailyPlan(DailyPlanCompanion dailyPlanCompanion) {
+    return into(dailyPlan).insert(dailyPlanCompanion);
   }
 
   Future<void> deleteAllDailyPlans() async {

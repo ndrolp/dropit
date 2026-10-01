@@ -1,9 +1,10 @@
-import 'package:dropit/core/models/PlanManager.dart';
+import 'package:dropit/core/models/plan_manager.dart';
 import 'package:dropit/core/models/current_smokes.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/planed_cigarrete.dart';
 import 'package:dropit/features/plan/components/cigarette_list_item.dart';
 import 'package:dropit/features/plan/components/cigarette_plan_list.dart';
+import 'package:dropit/features/plan/components/plan_timeline_entry.dart';
 import 'package:dropit/features/plan/components/plan_summary_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,6 +21,7 @@ class _PlanPageState extends ConsumerState<PlanPage> {
   final ScrollController _scrollController = ScrollController();
 
   List<PlanedCigarreteData> _plannedCigarettes = [];
+  List<SmokingEventData> _unplannedSmokingEvents = [];
 
   List<GlobalKey> _itemKeys = [];
 
@@ -61,7 +63,7 @@ class _PlanPageState extends ConsumerState<PlanPage> {
     if (plan == null) {
       final manager = PlanManager(db);
 
-      await manager.createPlanCigarretes(db);
+      await manager.createPlanCigarretes();
 
       plan = await db.dailyPlanDao.getTodayPlan();
     }
@@ -75,8 +77,12 @@ class _PlanPageState extends ConsumerState<PlanPage> {
     return db.planedCigarreteDao.getForPlanId(plan.id);
   }
 
-  int? _getNearestCigaretteIndex(List<PlanedCigarreteData> cigarettes) {
-    if (cigarettes.isEmpty) {
+  Future<List<SmokingEventData>> _getUnplannedSmokingEvents(AppDatabase db) {
+    return db.smokingEventDao.getUnplannedEventsForDate(DateTime.now());
+  }
+
+  int? _getNearestCigaretteIndex(List<PlanTimelineEntry> entries) {
+    if (entries.isEmpty) {
       return null;
     }
 
@@ -84,10 +90,10 @@ class _PlanPageState extends ConsumerState<PlanPage> {
 
     int nearestIndex = 0;
 
-    Duration nearestDifference = cigarettes[0].planedTime.difference(now).abs();
+    Duration nearestDifference = entries[0].time.difference(now).abs();
 
-    for (var i = 1; i < cigarettes.length; i++) {
-      final difference = cigarettes[i].planedTime.difference(now).abs();
+    for (var i = 1; i < entries.length; i++) {
+      final difference = entries[i].time.difference(now).abs();
 
       if (difference < nearestDifference) {
         nearestDifference = difference;
@@ -139,6 +145,11 @@ class _PlanPageState extends ConsumerState<PlanPage> {
 
     try {
       final cigarettes = await _getPlannedCigarettes(db);
+      final unplannedEvents = await _getUnplannedSmokingEvents(db);
+      final entries = buildPlanTimelineEntries(
+        cigarettes: cigarettes,
+        unplannedEvents: unplannedEvents,
+      );
 
       final currentSmokes = _getCurrentSmokes();
 
@@ -148,14 +159,15 @@ class _PlanPageState extends ConsumerState<PlanPage> {
         return;
       }
 
-      final nearestIndex = _getNearestCigaretteIndex(cigarettes);
+      final nearestIndex = _getNearestCigaretteIndex(entries);
 
       setState(() {
         _plannedCigarettes = cigarettes;
+        _unplannedSmokingEvents = unplannedEvents;
         _currentSmokes = currentSmokes;
         _nearestIndex = nearestIndex;
 
-        _itemKeys = List.generate(cigarettes.length, (_) => GlobalKey());
+        _itemKeys = List.generate(entries.length, (_) => GlobalKey());
 
         _loading = false;
       });
@@ -182,6 +194,11 @@ class _PlanPageState extends ConsumerState<PlanPage> {
 
     try {
       final cigarettes = await _getPlannedCigarettes(db);
+      final unplannedEvents = await _getUnplannedSmokingEvents(db);
+      final entries = buildPlanTimelineEntries(
+        cigarettes: cigarettes,
+        unplannedEvents: unplannedEvents,
+      );
 
       final currentSmokes = _getCurrentSmokes();
 
@@ -191,14 +208,15 @@ class _PlanPageState extends ConsumerState<PlanPage> {
         return;
       }
 
-      final nearestIndex = _getNearestCigaretteIndex(cigarettes);
+      final nearestIndex = _getNearestCigaretteIndex(entries);
 
       setState(() {
         _plannedCigarettes = cigarettes;
+        _unplannedSmokingEvents = unplannedEvents;
         _currentSmokes = currentSmokes;
         _nearestIndex = nearestIndex;
 
-        _itemKeys = List.generate(cigarettes.length, (_) => GlobalKey());
+        _itemKeys = List.generate(entries.length, (_) => GlobalKey());
       });
 
       debugPrint('REFRESHED: ${cigarettes.length} cigarettes');
@@ -274,6 +292,7 @@ class _PlanPageState extends ConsumerState<PlanPage> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 child: CigarettePlanList(
                   cigarettes: _plannedCigarettes,
+                  unplannedEvents: _unplannedSmokingEvents,
                   loading: _loading,
                   itemKeys: _itemKeys,
                   onAction: _handleCigaretteAction,

@@ -1,16 +1,26 @@
+import 'package:dropit/database/database.dart';
+import 'package:dropit/database/tables/planed_cigarrete.dart';
+import 'package:dropit/features/smoking/planned_cigarette_selection.dart';
+import 'package:drift/drift.dart' as drift;
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class RegisterCigarettePage extends StatefulWidget {
+class RegisterCigarettePage extends ConsumerStatefulWidget {
   const RegisterCigarettePage({super.key});
 
   @override
-  State<RegisterCigarettePage> createState() => _RegisterCigarettePageState();
+  ConsumerState<RegisterCigarettePage> createState() =>
+      _RegisterCigarettePageState();
 }
 
-class _RegisterCigarettePageState extends State<RegisterCigarettePage> {
+class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
   DateTime _selectedDateTime = DateTime.now();
   bool _planned = true;
+  bool _saving = false;
+  bool _loadingPlannedCigarettes = true;
   String? _selectedTrigger;
+  List<PlanedCigarreteData> _pendingCigarettes = [];
+  PlanedCigarreteData? _selectedPlannedCigarette;
 
   final TextEditingController _notesController = TextEditingController();
 
@@ -26,6 +36,12 @@ class _RegisterCigarettePageState extends State<RegisterCigarettePage> {
     'Craving',
     'Other',
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPendingCigarettes();
+  }
 
   @override
   void dispose() {
@@ -50,28 +66,182 @@ class _RegisterCigarettePageState extends State<RegisterCigarettePage> {
 
     if (time == null || !mounted) return;
 
+    final selectedDateTime = DateTime(
+      date.year,
+      date.month,
+      date.day,
+      time.hour,
+      time.minute,
+    );
     setState(() {
-      _selectedDateTime = DateTime(
-        date.year,
-        date.month,
-        date.day,
-        time.hour,
-        time.minute,
+      _selectedDateTime = selectedDateTime;
+    });
+    await _loadPendingCigarettes(selectedDateTime);
+  }
+
+  bool _isToday(DateTime dateTime) {
+    final today = DateTime.now();
+    return dateTime.year == today.year &&
+        dateTime.month == today.month &&
+        dateTime.day == today.day;
+  }
+
+  Future<void> _loadPendingCigarettes([DateTime? selectedTime]) async {
+    final selectionTime = selectedTime ?? _selectedDateTime;
+    if (!_isToday(selectionTime)) {
+      if (mounted) {
+        setState(() {
+          _loadingPlannedCigarettes = false;
+          _pendingCigarettes = [];
+          _selectedPlannedCigarette = null;
+        });
+      }
+      return;
+    }
+
+    setState(() {
+      _loadingPlannedCigarettes = true;
+    });
+
+    final database = ref.read(databaseProvider);
+    final plan = await database.dailyPlanDao.getTodayPlan();
+    final cigarettes = plan == null
+        ? <PlanedCigarreteData>[]
+        : await database.planedCigarreteDao.getForPlanId(plan.id);
+    final pending = cigarettes
+        .where((cigarette) => cigarette.status == CigarreteStatus.planed)
+        .toList();
+
+    if (!mounted) {
+      return;
+    }
+
+    setState(() {
+      _loadingPlannedCigarettes = false;
+      _pendingCigarettes = pending;
+      _selectedPlannedCigarette = nearestPendingCigarette(
+        pending,
+        selectionTime,
       );
     });
   }
 
-  void _save() {
-    // TODO: Insert SmokingEventsCompanion into Drift.
-    //
-    // final event = SmokingEventsCompanion(
-    //   smokedAt: Value(_selectedDateTime),
-    //   planned: Value(_planned),
-    //   trigger: Value(_selectedTrigger ?? ''),
-    //   notes: Value(_notesController.text.trim()),
-    // );
+  Future<void> _selectPlannedCigarette() async {
+    final selected = await showModalBottomSheet<PlanedCigarreteData>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) {
+        return SafeArea(
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            children: [
+              Text(
+                'Selecciona el cigarrillo planificado',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 8),
+              for (var index = 0; index < _pendingCigarettes.length; index++)
+                ListTile(
+                  leading: const Icon(Icons.schedule),
+                  title: Text(
+                    'Cigarrillo ${index + 1} · ${_formatTime(_pendingCigarettes[index].planedTime)}',
+                  ),
+                  subtitle:
+                      _pendingCigarettes[index].notes?.trim().isNotEmpty ??
+                          false
+                      ? Text(_pendingCigarettes[index].notes!)
+                      : null,
+                  selected:
+                      _selectedPlannedCigarette?.id ==
+                      _pendingCigarettes[index].id,
+                  onTap: () {
+                    Navigator.of(context).pop(_pendingCigarettes[index]);
+                  },
+                ),
+            ],
+          ),
+        );
+      },
+    );
 
-    Navigator.of(context).pop();
+    if (selected != null && mounted) {
+      setState(() {
+        _selectedPlannedCigarette = selected;
+      });
+    }
+  }
+
+  Future<void> _save() async {
+    if (_saving) {
+      return;
+    }
+    if (_selectedDateTime.isAfter(DateTime.now())) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('No puedes registrar un cigarrillo en el futuro.'),
+        ),
+      );
+      return;
+    }
+    final selectedPlannedCigarette = _selectedPlannedCigarette;
+    if (_planned && selectedPlannedCigarette == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Selecciona un cigarrillo planificado primero.'),
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      _saving = true;
+    });
+
+    try {
+      final database = ref.read(databaseProvider);
+      await database.transaction(() async {
+        await database.smokingEventDao.insertSmokingEvent(
+          SmokingEventCompanion(
+            timestampt: drift.Value(_selectedDateTime),
+            planned: drift.Value(_planned),
+            trigger: drift.Value(_selectedTrigger ?? ''),
+            notes: drift.Value(_notesController.text.trim()),
+          ),
+        );
+        if (selectedPlannedCigarette != null) {
+          await database.planedCigarreteDao.updatePlanedCigarrete(
+            selectedPlannedCigarette.copyWith(
+              status: CigarreteStatus.smoked,
+              actualTime: drift.Value(_selectedDateTime),
+            ),
+          );
+        }
+      });
+
+      if (mounted) {
+        Navigator.of(context).pop(true);
+      }
+    } on Exception catch (error, stackTrace) {
+      debugPrint('Error saving smoking event: $error');
+      debugPrintStack(stackTrace: stackTrace);
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'No se pudo guardar el cigarrillo. Inténtalo de nuevo.',
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _saving = false;
+        });
+      }
+    }
   }
 
   String _formatDateTime(DateTime dateTime) {
@@ -90,6 +260,12 @@ class _RegisterCigarettePageState extends State<RegisterCigarettePage> {
     }
 
     return '${dateTime.day}/${dateTime.month}/${dateTime.year} • $hour:$minute';
+  }
+
+  String _formatTime(DateTime dateTime) {
+    final hour = dateTime.hour.toString().padLeft(2, '0');
+    final minute = dateTime.minute.toString().padLeft(2, '0');
+    return '$hour:$minute';
   }
 
   @override
@@ -182,6 +358,7 @@ class _RegisterCigarettePageState extends State<RegisterCigarettePage> {
                         setState(() {
                           _planned = true;
                         });
+                        _loadPendingCigarettes();
                       },
                     ),
                   ),
@@ -193,12 +370,40 @@ class _RegisterCigarettePageState extends State<RegisterCigarettePage> {
                       onTap: () {
                         setState(() {
                           _planned = false;
+                          _selectedPlannedCigarette = null;
                         });
                       },
                     ),
                   ),
                 ],
               ),
+
+              if (_planned) ...[
+                const SizedBox(height: 28),
+                Text(
+                  '¿Qué cigarrillo del plan fumaste?',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                if (!_isToday(_selectedDateTime))
+                  const Text(
+                    'Solo puedes asociar un cigarrillo planificado para hoy.',
+                  )
+                else if (_loadingPlannedCigarettes)
+                  const Center(child: CircularProgressIndicator())
+                else if (_selectedPlannedCigarette == null)
+                  const Text('No hay cigarrillos pendientes en el plan de hoy.')
+                else
+                  _SettingsTile(
+                    icon: Icons.schedule_rounded,
+                    title:
+                        'Programado para ${_formatTime(_selectedPlannedCigarette!.planedTime)}',
+                    subtitle: 'El más cercano; toca para cambiarlo',
+                    onTap: _selectPlannedCigarette,
+                  ),
+              ],
 
               const SizedBox(height: 28),
 
@@ -261,11 +466,23 @@ class _RegisterCigarettePageState extends State<RegisterCigarettePage> {
                 width: double.infinity,
                 height: 54,
                 child: FilledButton.icon(
-                  onPressed: _save,
-                  icon: const Icon(Icons.check_rounded),
-                  label: const Text(
-                    'Save cigarette',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                  onPressed:
+                      _saving || (_planned && _selectedPlannedCigarette == null)
+                      ? null
+                      : _save,
+                  icon: _saving
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.check_rounded),
+                  label: Text(
+                    _saving ? 'Guardando...' : 'Save cigarette',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
