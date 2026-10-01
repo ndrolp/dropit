@@ -1,4 +1,5 @@
 import 'package:dropit/database/database.dart';
+import 'package:dropit/app/theme.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -243,8 +244,7 @@ class _GoalsSettingsPageState extends ConsumerState<GoalsSettingsPage> {
 }
 
 class PreferencesSettingsPage extends ConsumerStatefulWidget {
-  const PreferencesSettingsPage({super.key, required this.notifications});
-  final bool notifications;
+  const PreferencesSettingsPage({super.key});
   @override
   ConsumerState<PreferencesSettingsPage> createState() =>
       _PreferencesSettingsPageState();
@@ -300,36 +300,25 @@ class _PreferencesSettingsPageState
       );
     }
     final settings = _settings;
-    if (widget.notifications) {
-      return Scaffold(
-        appBar: AppBar(title: const Text('Notificaciones')),
-        body: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            const Text('Controla las notificaciones dentro de la aplicación.'),
-            SwitchListTile(
-              title: const Text('Notificaciones activadas'),
-              value: settings?.notificationsEnabled ?? false,
-              onChanged: (value) => _save(notifications: value),
-            ),
-          ],
-        ),
-      );
-    }
     final minutes = settings?.reminderTimeMinutes ?? 20 * 60;
     final time = TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60);
     return Scaffold(
-      appBar: AppBar(title: const Text('Recordatorios')),
+      appBar: AppBar(title: const Text('Recordatorios y notificaciones')),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
           const Text(
-            'Guarda tu preferencia de recordatorio. Las notificaciones del sistema se configurarán más adelante.',
+            'Guarda tus preferencias. Las notificaciones del sistema se configurarán más adelante.',
           ),
           SwitchListTile(
             title: const Text('Recordatorios activados'),
             value: settings?.remindersEnabled ?? false,
             onChanged: (value) => _save(reminders: value),
+          ),
+          SwitchListTile(
+            title: const Text('Notificaciones activadas'),
+            value: settings?.notificationsEnabled ?? false,
+            onChanged: (value) => _save(notifications: value),
           ),
           ListTile(
             leading: const Icon(Icons.schedule_outlined),
@@ -344,6 +333,49 @@ class _PreferencesSettingsPageState
                 await _save(time: selected.hour * 60 + selected.minute);
               }
             },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class ThemeSettingsPage extends ConsumerWidget {
+  const ThemeSettingsPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final themeMode = ref.watch(themeProvider);
+    return Scaffold(
+      appBar: AppBar(title: const Text('Apariencia')),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          const Text('Elige cómo quieres ver Dropit.'),
+          const SizedBox(height: 20),
+          Card(
+            child: RadioGroup<ThemeMode>(
+              groupValue: themeMode,
+              onChanged: (value) {
+                if (value != null) {
+                  ref.read(themeProvider.notifier).state = value;
+                }
+              },
+              child: const Column(
+                children: [
+                  RadioListTile<ThemeMode>(
+                    value: ThemeMode.light,
+                    title: Text('Modo claro'),
+                    secondary: Icon(Icons.light_mode_outlined),
+                  ),
+                  RadioListTile<ThemeMode>(
+                    value: ThemeMode.dark,
+                    title: Text('Modo oscuro'),
+                    secondary: Icon(Icons.dark_mode_outlined),
+                  ),
+                ],
+              ),
+            ),
           ),
         ],
       ),

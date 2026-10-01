@@ -1,4 +1,3 @@
-import 'package:dropit/app/theme.dart';
 import 'package:dropit/features/more/more_section_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,139 +12,127 @@ class SettingsMenu extends ConsumerStatefulWidget {
 }
 
 class _SettingsMenuState extends ConsumerState<SettingsMenu> {
+  void _open(Widget page) {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+      children: [
+        Text(
+          'Configura tu experiencia',
+          style: Theme.of(context).textTheme.bodyLarge,
+        ),
+        const SizedBox(height: 20),
+        _SettingsSection(
+          title: 'Tu plan',
+          icon: Icons.track_changes_outlined,
+          children: [
+            SettingsTile(
+              title: 'Perfil',
+              subtitle: 'Consumo, precio y hábitos',
+              onTap: () => _open(const ProfileSettingsPage(title: 'Perfil')),
+            ),
+            SettingsTile(
+              title: 'Objetivos',
+              subtitle: 'Tu fecha objetivo',
+              onTap: () => _open(const GoalsSettingsPage()),
+            ),
+          ],
+        ),
+        const SizedBox(height: 20),
+        _SettingsSection(
+          title: 'Preferencias',
+          icon: Icons.tune_outlined,
+          children: [
+            SettingsTile(
+              title: 'Recordatorios y notificaciones',
+              subtitle: 'Elige cuándo recibir avisos',
+              onTap: () => _open(const PreferencesSettingsPage()),
+            ),
+            SettingsTile(
+              title: 'Apariencia',
+              subtitle: 'Modo claro u oscuro',
+              onTap: () => _open(const ThemeSettingsPage()),
+            ),
+          ],
+        ),
+        const SizedBox(height: 20),
+        _SettingsSection(
+          title: 'Soporte e información',
+          icon: Icons.support_agent_outlined,
+          children: [
+            SettingsTile(
+              title: 'Seguridad',
+              subtitle: 'Protección de tus datos',
+              onTap: () => _open(
+                const MoreInformationPage(kind: MoreInformationKind.security),
+              ),
+            ),
+            SettingsTile(
+              title: 'Ayuda y soporte',
+              subtitle: 'Resuelve tus dudas',
+              onTap: () => _open(
+                const MoreInformationPage(kind: MoreInformationKind.help),
+              ),
+            ),
+            SettingsTile(
+              title: 'Acerca de',
+              subtitle: 'Información de Dropit',
+              onTap: () => _open(
+                const MoreInformationPage(kind: MoreInformationKind.about),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _SettingsSection extends StatelessWidget {
+  const _SettingsSection({
+    required this.title,
+    required this.icon,
+    required this.children,
+  });
+
+  final String title;
+  final IconData icon;
+  final List<Widget> children;
+
   @override
   Widget build(BuildContext context) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SettingsTile(
-          icon: Icons.person_outline,
-          title: 'Perfil',
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const ProfileSettingsPage(title: 'Perfil'),
+        Row(
+          children: [
+            Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(10),
               ),
-            );
-          },
-        ),
-
-        SettingsTile(
-          icon: Icons.assignment_outlined,
-          title: 'Mi información',
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) =>
-                    const ProfileSettingsPage(title: 'Mi información'),
-              ),
-            );
-          },
-        ),
-
-        SettingsTile(
-          icon: Icons.track_changes,
-          title: 'Objetivos',
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const GoalsSettingsPage()),
-            );
-          },
-        ),
-
-        SettingsTile(
-          icon: Icons.notifications_none,
-          title: 'Recordatorios',
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) =>
-                    const PreferencesSettingsPage(notifications: false),
-              ),
-            );
-          },
-        ),
-
-        SettingsTile(
-          icon: Icons.notifications_none,
-          title: 'Notificaciones',
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) =>
-                    const PreferencesSettingsPage(notifications: true),
-              ),
-            );
-          },
-        ),
-
-        SettingsTile(
-          icon: Icons.lock_outline,
-          title: 'Seguridad',
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const MoreInformationPage(
-                  kind: MoreInformationKind.security,
-                ),
-              ),
-            );
-          },
-        ),
-
-        SettingsTile(
-          icon: Icons.help_outline,
-          title: 'Ayuda y soporte',
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) =>
-                    const MoreInformationPage(kind: MoreInformationKind.help),
-              ),
-            );
-          },
-        ),
-
-        SettingsTile(
-          icon: Icons.info_outline,
-          title: 'Acerca de',
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) =>
-                    const MoreInformationPage(kind: MoreInformationKind.about),
-              ),
-            );
-          },
-        ),
-        SizedBox(height: 20),
-        Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: () {
-                final currentTheme = ref.read(themeProvider);
-
-                ref
-                    .read(themeProvider.notifier)
-                    .state = currentTheme == ThemeMode.dark
-                    ? ThemeMode.light
-                    : ThemeMode.dark;
-              },
-              child: Text(
-                ref.watch(themeProvider) == ThemeMode.dark
-                    ? 'Modo claro'
-                    : 'Modo oscuro',
+              child: Icon(
+                icon,
+                size: 18,
+                color: Theme.of(context).colorScheme.primary,
               ),
             ),
+            const SizedBox(width: 10),
+            Text(title, style: Theme.of(context).textTheme.titleMedium),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Card(
+          clipBehavior: Clip.antiAlias,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Column(children: children),
           ),
         ),
       ],
