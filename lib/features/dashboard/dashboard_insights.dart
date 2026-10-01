@@ -1,0 +1,64 @@
+import 'package:dropit/database/database.dart';
+import 'package:dropit/database/tables/planed_cigarrete.dart';
+
+class DashboardInsights {
+  const DashboardInsights({
+    required this.pendingTime,
+    required this.pendingAdvice,
+    required this.topUnplannedTrigger,
+    required this.totalUnplanned,
+    required this.daysUntilTarget,
+  });
+
+  final DateTime? pendingTime;
+  final String? pendingAdvice;
+  final String? topUnplannedTrigger;
+  final int totalUnplanned;
+  final int? daysUntilTarget;
+
+  bool get hasPendingCigarette => pendingTime != null;
+}
+
+DashboardInsights buildDashboardInsights({
+  required DateTime now,
+  required List<PlanedCigarreteData> todayCigarettes,
+  required List<SmokingEventData> allSmokingEvents,
+  required DateTime? targetDate,
+}) {
+  final pending =
+      todayCigarettes
+          .where((cigarette) => cigarette.status == CigarreteStatus.planed)
+          .toList()
+        ..sort(
+          (first, second) => first.planedTime.compareTo(second.planedTime),
+        );
+  final triggerCounts = <String, int>{};
+  var totalUnplanned = 0;
+  for (final event in allSmokingEvents) {
+    if (event.planned) {
+      continue;
+    }
+    totalUnplanned++;
+    final trigger = event.trigger.trim();
+    if (trigger.isNotEmpty) {
+      triggerCounts[trigger] = (triggerCounts[trigger] ?? 0) + 1;
+    }
+  }
+  final topTrigger = triggerCounts.entries.fold<MapEntry<String, int>?>(
+    null,
+    (current, entry) =>
+        current == null || entry.value > current.value ? entry : current,
+  );
+  final today = DateTime(now.year, now.month, now.day);
+  final targetDay = targetDate == null
+      ? null
+      : DateTime(targetDate.year, targetDate.month, targetDate.day);
+
+  return DashboardInsights(
+    pendingTime: pending.isEmpty ? null : pending.first.planedTime,
+    pendingAdvice: pending.isEmpty ? null : pending.first.notes,
+    topUnplannedTrigger: topTrigger?.key,
+    totalUnplanned: totalUnplanned,
+    daysUntilTarget: targetDay?.difference(today).inDays.clamp(0, 99999),
+  );
+}

@@ -2,7 +2,9 @@ import 'package:dropit/core/models/plan_manager.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/planed_cigarrete.dart';
 import 'package:dropit/features/dashboard/components/dashboard_savings_card.dart';
+import 'package:dropit/features/dashboard/components/dashboard_insights_card.dart';
 import 'package:dropit/features/dashboard/components/daily_plan_progress_card.dart';
+import 'package:dropit/features/dashboard/dashboard_insights.dart';
 import 'package:dropit/features/dashboard/dashboard_metrics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,6 +18,7 @@ class DashboardPage extends ConsumerStatefulWidget {
 
 class _DashboardPageState extends ConsumerState<DashboardPage> {
   DashboardMetrics? _metrics;
+  DashboardInsights? _insights;
   bool _loading = true;
 
   @override
@@ -67,12 +70,19 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
         cumulativeMissed: cumulativeMissed,
         cumulativeUnplanned: cumulativeUnplanned,
       );
+      final insights = buildDashboardInsights(
+        now: DateTime.now(),
+        todayCigarettes: plannedCigarettes,
+        allSmokingEvents: allSmokingEvents,
+        targetDate: profile?.targetDate,
+      );
 
       if (!mounted) {
         return;
       }
       setState(() {
         _metrics = metrics;
+        _insights = insights;
         _loading = false;
       });
     } on Exception catch (error, stackTrace) {
@@ -89,10 +99,11 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
   @override
   Widget build(BuildContext context) {
     final metrics = _metrics;
+    final insights = _insights;
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
     }
-    if (metrics == null) {
+    if (metrics == null || insights == null) {
       return const Center(child: Text('No se pudo cargar el resumen de hoy.'));
     }
 
@@ -116,6 +127,8 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
           DashboardSavingsCard(metrics: metrics),
           const SizedBox(height: 20),
           DailyPlanProgressCard(metrics: metrics),
+          const SizedBox(height: 20),
+          DashboardInsightsCard(insights: insights, now: DateTime.now()),
         ],
       ),
     );
