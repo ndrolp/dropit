@@ -1,7 +1,8 @@
 import 'package:dropit/app/router.dart';
 import 'package:dropit/app/theme.dart';
-import "package:flutter_riverpod/flutter_riverpod.dart";
+import 'package:dropit/database/database.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 void main() {
   runApp(const ProviderScope(child: MyApp()));
@@ -15,7 +16,24 @@ class MyApp extends ConsumerStatefulWidget {
 }
 
 class _MyAppState extends ConsumerState<MyApp> {
-  // This widget is the root of your application.
+  @override
+  void initState() {
+    super.initState();
+    _markPreviousDaysCigarettesAsMissed();
+  }
+
+  Future<void> _markPreviousDaysCigarettesAsMissed() async {
+    try {
+      await ref
+          .read(databaseProvider)
+          .planedCigarreteDao
+          .markPreviousDaysPlannedCigarettesAsMissed(DateTime.now());
+    } on Exception catch (error, stackTrace) {
+      debugPrint('Error marking previous days cigarettes as missed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(

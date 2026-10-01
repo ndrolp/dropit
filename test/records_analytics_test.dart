@@ -1,0 +1,86 @@
+import 'package:dropit/database/database.dart';
+import 'package:dropit/database/tables/daily_plan.dart';
+import 'package:dropit/database/tables/planed_cigarrete.dart';
+import 'package:dropit/features/statistic/records_analytics.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  final now = DateTime(2026, 10, 7, 12);
+  final today = DateTime(2026, 10, 7);
+
+  test(
+    'compares planned and actual smoking without double-counting planned logs',
+    () {
+      final analytics = buildRecordsAnalytics(
+        now: now,
+        plans: [
+          DailyPlanData(
+            id: 1,
+            date: today,
+            status: Status.inProgress,
+            targetCigarettes: 3,
+          ),
+        ],
+        plannedCigarettes: [
+          PlanedCigarreteData(
+            id: 1,
+            planId: 1,
+            planedTime: today.add(const Duration(hours: 8)),
+            status: CigarreteStatus.smoked,
+          ),
+          PlanedCigarreteData(
+            id: 2,
+            planId: 1,
+            planedTime: today.add(const Duration(hours: 10)),
+            status: CigarreteStatus.missed,
+          ),
+        ],
+        smokingEvents: [
+          SmokingEventData(
+            id: 1,
+            timestampt: today.add(const Duration(hours: 8)),
+            planned: true,
+            trigger: 'Habit',
+            notes: '',
+          ),
+          SmokingEventData(
+            id: 2,
+            timestampt: today.add(const Duration(hours: 11)),
+            planned: false,
+            trigger: 'Stress',
+            notes: '',
+          ),
+        ],
+      );
+
+      expect(analytics.totalPlanned, 3);
+      expect(analytics.totalPlannedSmoked, 1);
+      expect(analytics.totalUnplanned, 1);
+      expect(analytics.totalActualSmoked, 2);
+      expect(analytics.totalMissed, 1);
+      expect(analytics.adherencePercent, 33);
+      expect(analytics.topUnplannedTrigger, 'Stress');
+    },
+  );
+
+  test('returns a complete seven-day window and ignores older records', () {
+    final analytics = buildRecordsAnalytics(
+      now: now,
+      plans: [
+        DailyPlanData(
+          id: 1,
+          date: today.subtract(const Duration(days: 7)),
+          status: Status.completed,
+          targetCigarettes: 10,
+        ),
+      ],
+      plannedCigarettes: const [],
+      smokingEvents: const [],
+    );
+
+    expect(analytics.records, hasLength(7));
+    expect(analytics.records.first.date, DateTime(2026, 10, 1));
+    expect(analytics.records.last.date, today);
+    expect(analytics.totalPlanned, 0);
+  });
+}

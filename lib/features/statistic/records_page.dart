@@ -1,10 +1,94 @@
+import 'package:dropit/database/database.dart';
+import 'package:dropit/features/statistic/components/records_daily_chart.dart';
+import 'package:dropit/features/statistic/components/records_insight_card.dart';
+import 'package:dropit/features/statistic/components/records_summary.dart';
+import 'package:dropit/features/statistic/records_analytics.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class RecordsPage extends StatelessWidget {
-  const new({super.key});
+class RecordsPage extends ConsumerStatefulWidget {
+  const RecordsPage({super.key});
+
+  @override
+  ConsumerState<RecordsPage> createState() => _RecordsPageState();
+}
+
+class _RecordsPageState extends ConsumerState<RecordsPage> {
+  RecordsAnalytics? _analytics;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadRecords();
+  }
+
+  Future<void> _loadRecords() async {
+    final database = ref.read(databaseProvider);
+    try {
+      final plans = await database.dailyPlanDao.getAllDailyPlans();
+      final plannedCigarettes = await database.planedCigarreteDao
+          .getAllPlanedCigarretes();
+      final smokingEvents = await database.smokingEventDao
+          .getAllSmokingEvents();
+      final analytics = buildRecordsAnalytics(
+        now: DateTime.now(),
+        plans: plans,
+        plannedCigarettes: plannedCigarettes,
+        smokingEvents: smokingEvents,
+      );
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _analytics = analytics;
+        _loading = false;
+      });
+    } on Exception catch (error, stackTrace) {
+      debugPrint('Error loading records: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      if (mounted) {
+        setState(() {
+          _loading = false;
+        });
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    return const Placeholder();
+    final analytics = _analytics;
+    if (_loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (analytics == null) {
+      return const Center(child: Text('No se pudieron cargar tus registros.'));
+    }
+
+    return RefreshIndicator(
+      onRefresh: _loadRecords,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(20),
+        children: [
+          Text(
+            'Tus registros',
+            style: Theme.of(context).textTheme.headlineSmall
+                ?.copyWith(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Compara tu plan con lo que realmente fumaste.',
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          const SizedBox(height: 24),
+          RecordsSummary(analytics: analytics),
+          const SizedBox(height: 24),
+          RecordsDailyChart(records: analytics.records),
+          const SizedBox(height: 24),
+          RecordsInsightCard(analytics: analytics),
+        ],
+      ),
+    );
   }
 }
