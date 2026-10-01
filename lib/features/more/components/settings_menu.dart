@@ -1,4 +1,5 @@
 import 'package:dropit/app/theme.dart';
+import 'package:dropit/features/more/more_section_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -20,7 +21,12 @@ class _SettingsMenuState extends ConsumerState<SettingsMenu> {
           icon: Icons.person_outline,
           title: 'Perfil',
           onTap: () {
-            // Navigator.push(...);
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const ProfileSettingsPage(title: 'Perfil'),
+              ),
+            );
           },
         ),
 
@@ -28,7 +34,13 @@ class _SettingsMenuState extends ConsumerState<SettingsMenu> {
           icon: Icons.assignment_outlined,
           title: 'Mi información',
           onTap: () {
-            // Navigator.push(...);
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) =>
+                    const ProfileSettingsPage(title: 'Mi información'),
+              ),
+            );
           },
         ),
 
@@ -36,7 +48,10 @@ class _SettingsMenuState extends ConsumerState<SettingsMenu> {
           icon: Icons.track_changes,
           title: 'Objetivos',
           onTap: () {
-            // Navigator.push(...);
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const GoalsSettingsPage()),
+            );
           },
         ),
 
@@ -44,7 +59,13 @@ class _SettingsMenuState extends ConsumerState<SettingsMenu> {
           icon: Icons.notifications_none,
           title: 'Recordatorios',
           onTap: () {
-            // Navigator.push(...);
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) =>
+                    const PreferencesSettingsPage(notifications: false),
+              ),
+            );
           },
         ),
 
@@ -52,7 +73,13 @@ class _SettingsMenuState extends ConsumerState<SettingsMenu> {
           icon: Icons.notifications_none,
           title: 'Notificaciones',
           onTap: () {
-            // Navigator.push(...);
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) =>
+                    const PreferencesSettingsPage(notifications: true),
+              ),
+            );
           },
         ),
 
@@ -60,7 +87,14 @@ class _SettingsMenuState extends ConsumerState<SettingsMenu> {
           icon: Icons.lock_outline,
           title: 'Seguridad',
           onTap: () {
-            // Navigator.push(...);
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const MoreInformationPage(
+                  kind: MoreInformationKind.security,
+                ),
+              ),
+            );
           },
         ),
 
@@ -68,7 +102,13 @@ class _SettingsMenuState extends ConsumerState<SettingsMenu> {
           icon: Icons.help_outline,
           title: 'Ayuda y soporte',
           onTap: () {
-            // Navigator.push(...);
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) =>
+                    const MoreInformationPage(kind: MoreInformationKind.help),
+              ),
+            );
           },
         ),
 
@@ -76,7 +116,13 @@ class _SettingsMenuState extends ConsumerState<SettingsMenu> {
           icon: Icons.info_outline,
           title: 'Acerca de',
           onTap: () {
-            // Navigator.push(...);
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) =>
+                    const MoreInformationPage(kind: MoreInformationKind.about),
+              ),
+            );
           },
         ),
         SizedBox(height: 20),

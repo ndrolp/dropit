@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
 import "daos/craving_events_dao.dart";
+import "daos/app_settings_dao.dart";
 import "daos/daily_plan_dao.dart";
 import "daos/fagerstrom_result_dao.dart";
 import "daos/meal_schedule_dao.dart";
@@ -11,6 +12,7 @@ import "daos/planed_cigarrete_dao.dart";
 import "daos/smoking_event_dao.dart";
 import "daos/user_profile_dao.dart";
 import "tables/craving_event.dart";
+import "tables/app_settings.dart";
 import "tables/daily_plan.dart";
 import "tables/fagerstrom_result.dart";
 import "tables/meal_schedule.dart";
@@ -27,6 +29,7 @@ final databaseProvider = Provider<AppDatabase>((ref) {
 @DriftDatabase(
   tables: [
     CravingEvent,
+    AppSettings,
     DailyPlan,
     FagerstromResult,
     MealSchedule,
@@ -36,6 +39,7 @@ final databaseProvider = Provider<AppDatabase>((ref) {
   ],
   daos: [
     CravingEventsDao,
+    AppSettingsDao,
     FagerstromResultDao,
     UserProfileDao,
     SmokingEventDao,
@@ -48,7 +52,17 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (migrator) => migrator.createAll(),
+    onUpgrade: (migrator, from, to) async {
+      if (from < 2) {
+        await migrator.createTable(appSettings);
+      }
+    },
+  );
 
   static QueryExecutor _openConnection() {
     return driftDatabase(
