@@ -9,6 +9,7 @@ import 'package:dropit/features/fagerstrom/components/fagerstrom_result_section.
 import 'package:dropit/features/fagerstrom/fagerstrom_test.dart';
 import 'package:dropit/features/fagerstrom/model/questions.dart';
 import 'package:dropit/features/onboarding/components/welcome_section.dart';
+import 'package:dropit/features/onboarding/components/onboarding_loading_view.dart';
 import 'package:dropit/features/user_data/components/user_data_recollection_section.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,6 +24,7 @@ class OnboardingPage extends ConsumerStatefulWidget {
 class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   int _currentPageIndex = 0;
   int _fagerstromScore = 0;
+  bool _checkingExistingData = true;
   @override
   void initState() {
     super.initState();
@@ -35,13 +37,24 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   Future<void> _checkDatabase() async {
     final db = ref.read(databaseProvider);
 
-    final exists = await db.fagerstromResultDao.existsFagerstromResult();
+    try {
+      final exists = await db.fagerstromResultDao.existsFagerstromResult();
+
+      if (!mounted) return;
+
+      if (exists) {
+        context.go(Routes.dashboard);
+        return;
+      }
+    } on Exception catch (error, stackTrace) {
+      debugPrint('Error checking onboarding completion: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    }
 
     if (!mounted) return;
-
-    if (exists) {
-      context.go(Routes.dashboard);
-    }
+    setState(() {
+      _checkingExistingData = false;
+    });
   }
 
   Widget _buildPageContent() {
@@ -110,6 +123,10 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (_checkingExistingData) {
+      return const Scaffold(body: SafeArea(child: OnboardingLoadingView()));
+    }
+
     return Scaffold(
       body: SafeArea(
         child: Padding(
