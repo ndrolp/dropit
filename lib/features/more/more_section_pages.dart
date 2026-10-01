@@ -1,5 +1,6 @@
 import 'package:dropit/database/database.dart';
 import 'package:dropit/app/theme.dart';
+import 'package:dropit/core/services/plan_notification_service.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -277,7 +278,7 @@ class _PreferencesSettingsPageState
     final current = _settings;
     final values = (
       reminders: reminders ?? current?.remindersEnabled ?? false,
-      notifications: notifications ?? current?.notificationsEnabled ?? false,
+      notifications: notifications ?? current?.notificationsEnabled ?? true,
       time: time ?? current?.reminderTimeMinutes ?? 20 * 60,
     );
     await ref
@@ -288,6 +289,9 @@ class _PreferencesSettingsPageState
           notificationsEnabled: values.notifications,
           reminderTimeMinutes: values.time,
         );
+    await PlanNotificationService.instance.syncPlanNotifications(
+      ref.read(databaseProvider),
+    );
     await _load();
   }
 
@@ -317,7 +321,7 @@ class _PreferencesSettingsPageState
           ),
           SwitchListTile(
             title: const Text('Notificaciones activadas'),
-            value: settings?.notificationsEnabled ?? false,
+            value: settings?.notificationsEnabled ?? true,
             onChanged: (value) => _save(notifications: value),
           ),
           ListTile(

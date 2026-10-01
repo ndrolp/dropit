@@ -1,4 +1,5 @@
 import 'package:dropit/database/database.dart';
+import 'package:dropit/core/services/plan_notification_service.dart';
 import 'package:dropit/database/tables/planed_cigarrete.dart';
 import 'package:dropit/features/smoking/planned_cigarette_selection.dart';
 import 'package:drift/drift.dart' as drift;
@@ -218,6 +219,7 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
           );
         }
       });
+      await PlanNotificationService.instance.syncPlanNotifications(database);
 
       if (mounted) {
         Navigator.of(context).pop(true);

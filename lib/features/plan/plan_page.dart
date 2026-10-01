@@ -1,5 +1,6 @@
 import 'package:dropit/core/models/plan_manager.dart';
 import 'package:dropit/core/models/current_smokes.dart';
+import 'package:dropit/core/services/plan_notification_service.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/planed_cigarrete.dart';
 import 'package:dropit/features/plan/components/cigarette_list_item.dart';
@@ -263,6 +264,7 @@ class _PlanPageState extends ConsumerState<PlanPage> {
     }
 
     final updated = await db.planedCigarreteDao.getForPlanId(cigarette.planId);
+    await PlanNotificationService.instance.syncPlanNotifications(db);
 
     final updatedCigarette = updated.firstWhere((c) => c.id == cigarette.id);
 

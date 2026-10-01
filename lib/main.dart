@@ -1,5 +1,6 @@
 import 'package:dropit/app/router.dart';
 import 'package:dropit/app/theme.dart';
+import 'package:dropit/core/services/plan_notification_service.dart';
 import 'package:dropit/database/database.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,17 +20,18 @@ class _MyAppState extends ConsumerState<MyApp> {
   @override
   void initState() {
     super.initState();
-    _markPreviousDaysCigarettesAsMissed();
+    _initializeApp();
   }
 
-  Future<void> _markPreviousDaysCigarettesAsMissed() async {
+  Future<void> _initializeApp() async {
     try {
-      await ref
-          .read(databaseProvider)
-          .planedCigarreteDao
+      final database = ref.read(databaseProvider);
+      await PlanNotificationService.instance.initializeAndRequestPermissions();
+      await database.planedCigarreteDao
           .markPreviousDaysPlannedCigarettesAsMissed(DateTime.now());
+      await PlanNotificationService.instance.syncPlanNotifications(database);
     } on Exception catch (error, stackTrace) {
-      debugPrint('Error marking previous days cigarettes as missed: $error');
+      debugPrint('Error initializing planned-cigarette notifications: $error');
       debugPrintStack(stackTrace: stackTrace);
     }
   }

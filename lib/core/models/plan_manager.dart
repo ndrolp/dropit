@@ -1,4 +1,5 @@
 import 'package:dropit/core/models/adaptive_plan_scheduler.dart';
+import 'package:dropit/core/services/plan_notification_service.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/daily_plan.dart';
 import 'package:dropit/database/tables/planed_cigarrete.dart';
@@ -60,6 +61,7 @@ class PlanManager {
         ),
       );
     }
+    await PlanNotificationService.instance.syncPlanNotifications(_db);
   }
 
   DateTime _mealDateTime(DateTime date, double mealTime) {
