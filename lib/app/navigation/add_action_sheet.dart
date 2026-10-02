@@ -48,7 +48,7 @@ class AddActionSheet extends StatelessWidget {
             subtitle: 'Log a cigarette you smoked',
             onTap: () {
               Navigator.pop(context);
-              context.push(Routes.nestedRegisterCigarette);
+              context.go(Routes.nestedRegisterCigarette);
             },
           ),
 
@@ -59,7 +59,7 @@ class AddActionSheet extends StatelessWidget {
             subtitle: 'Record a craving',
             onTap: () {
               Navigator.pop(context);
-              context.push(Routes.nestedRegisterCraving);
+              context.go(Routes.nestedRegisterCraving);
             },
           ),
 
