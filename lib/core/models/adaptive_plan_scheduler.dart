@@ -100,13 +100,13 @@ class AdaptivePlanScheduler {
     required int fagerstromScore,
     required List<DateTime> smokingEvents,
   }) {
-    final baseline = _clampInt(baselineCigarettes, 1, 100);
+    final baseline = _clampInt(baselineCigarettes, 0, 100);
     final reduction = switch (fagerstromScore) {
       <= 2 => 3,
       <= 5 => 2,
       _ => 1,
     };
-    var target = _clampInt(baseline - reduction, 1, baseline);
+    var target = _clampInt(baseline - reduction, 0, baseline);
     final periodStart = DateTime(
       date.year,
       date.month,
@@ -127,9 +127,9 @@ class AdaptivePlanScheduler {
     final recentDailyAverage = recentEvents.length / activeDays;
 
     if (recentDailyAverage > baseline) {
-      target = _clampInt(target + 1, 1, baseline);
+      target = _clampInt(target + 1, 0, baseline);
     } else if (recentDailyAverage <= target - 1) {
-      target = _clampInt(target - 1, 1, baseline);
+      target = _clampInt(target - 1, 0, baseline);
     }
 
     return target;

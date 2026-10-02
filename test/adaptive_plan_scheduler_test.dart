@@ -119,4 +119,19 @@ void main() {
 
     expect(schedule.targetCigarettes, 9);
   });
+
+  test('can create a smoke-free plan with no cigarette slots', () {
+    final schedule = scheduler.createSchedule(
+      date: date,
+      baselineCigarettes: 1,
+      fagerstromScore: 0,
+      firstCigaretteMinutes: 0,
+      cravings: const [],
+      smokingEvents: const [],
+      mealTimes: const [],
+    );
+
+    expect(schedule.targetCigarettes, 0);
+    expect(schedule.slots, isEmpty);
+  });
 }

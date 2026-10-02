@@ -724,6 +724,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planReasonRoutine => 'It does not fit my routine';
 
   @override
+  String get smokeFreePlanTitle => 'Today\'s plan is smoke-free';
+
+  @override
+  String get smokeFreePlanDescription =>
+      'Keep supporting your progress. If a craving appears, pause and choose a helpful action.';
+
+  @override
+  String get smokeFreeDashboardDescription =>
+      'No cigarettes are planned today. Keep building your smoke-free progress.';
+
+  @override
+  String get smokeFreeHydrate => 'Drink water';
+
+  @override
+  String get smokeFreeBreathe => 'Breathe slowly';
+
+  @override
+  String get smokeFreeWalk => 'Take a short walk';
+
+  @override
   String get achievements => 'Achievements';
 
   @override

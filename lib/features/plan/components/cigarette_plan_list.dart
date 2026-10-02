@@ -41,9 +41,7 @@ class CigarettePlanList extends StatelessWidget {
     if (entries.isEmpty) {
       return Padding(
         padding: EdgeInsets.all(32),
-        child: Center(
-          child: Text(AppLocalizations.of(context)!.noPlanAvailable),
-        ),
+        child: Center(child: _SmokeFreePlan()),
       );
     }
 
@@ -77,5 +75,74 @@ class CigarettePlanList extends StatelessWidget {
         );
       }),
     );
+  }
+}
+
+class _SmokeFreePlan extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final colorScheme = Theme.of(context).colorScheme;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 56,
+          height: 56,
+          decoration: BoxDecoration(
+            color: colorScheme.primaryContainer,
+            shape: BoxShape.circle,
+          ),
+          child: Icon(
+            Icons.emoji_events_outlined,
+            color: colorScheme.onPrimaryContainer,
+          ),
+        ),
+        const SizedBox(height: 16),
+        Text(
+          l10n.smokeFreePlanTitle,
+          style: Theme.of(context).textTheme.titleLarge,
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 8),
+        Text(
+          l10n.smokeFreePlanDescription,
+          style: Theme.of(context).textTheme.bodyMedium,
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 20),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            _SupportAction(
+              icon: Icons.water_drop_outlined,
+              label: l10n.smokeFreeHydrate,
+            ),
+            _SupportAction(
+              icon: Icons.air_outlined,
+              label: l10n.smokeFreeBreathe,
+            ),
+            _SupportAction(
+              icon: Icons.directions_walk_outlined,
+              label: l10n.smokeFreeWalk,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _SupportAction extends StatelessWidget {
+  const _SupportAction({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Chip(avatar: Icon(icon, size: 18), label: Text(label));
   }
 }

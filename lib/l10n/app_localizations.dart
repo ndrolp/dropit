@@ -1388,6 +1388,42 @@ abstract class AppLocalizations {
   /// **'It does not fit my routine'**
   String get planReasonRoutine;
 
+  /// No description provided for @smokeFreePlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s plan is smoke-free'**
+  String get smokeFreePlanTitle;
+
+  /// No description provided for @smokeFreePlanDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep supporting your progress. If a craving appears, pause and choose a helpful action.'**
+  String get smokeFreePlanDescription;
+
+  /// No description provided for @smokeFreeDashboardDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'No cigarettes are planned today. Keep building your smoke-free progress.'**
+  String get smokeFreeDashboardDescription;
+
+  /// No description provided for @smokeFreeHydrate.
+  ///
+  /// In en, this message translates to:
+  /// **'Drink water'**
+  String get smokeFreeHydrate;
+
+  /// No description provided for @smokeFreeBreathe.
+  ///
+  /// In en, this message translates to:
+  /// **'Breathe slowly'**
+  String get smokeFreeBreathe;
+
+  /// No description provided for @smokeFreeWalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a short walk'**
+  String get smokeFreeWalk;
+
   /// No description provided for @achievements.
   ///
   /// In en, this message translates to:
