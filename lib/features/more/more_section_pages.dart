@@ -367,6 +367,10 @@ class ThemeSettingsPage extends ConsumerWidget {
               onChanged: (value) {
                 if (value != null) {
                   ref.read(themeProvider.notifier).state = value;
+                  ref
+                      .read(databaseProvider)
+                      .appSettingsDao
+                      .saveThemeMode(value.name);
                 }
               },
               child: Column(

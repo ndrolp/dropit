@@ -52,7 +52,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -67,6 +67,11 @@ class AppDatabase extends _$AppDatabase {
       if (from < 4) {
         await customStatement(
           'ALTER TABLE planed_cigarrete ADD COLUMN action_reason TEXT',
+        );
+      }
+      if (from < 5) {
+        await customStatement(
+          'ALTER TABLE app_settings ADD COLUMN theme_mode TEXT',
         );
       }
     },

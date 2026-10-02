@@ -30,10 +30,16 @@ class _MyAppState extends ConsumerState<MyApp> {
   Future<void> _initializeApp() async {
     try {
       final database = ref.read(databaseProvider);
-      final localeCode =
-          (await database.appSettingsDao.getSettings())?.localeCode;
+      final settings = await database.appSettingsDao.getSettings();
+      final localeCode = settings?.localeCode;
       if (localeCode != null) {
         ref.read(localeProvider.notifier).state = Locale(localeCode);
+      }
+      final themeMode = ThemeMode.values
+          .where((mode) => mode.name == settings?.themeMode)
+          .firstOrNull;
+      if (themeMode != null) {
+        ref.read(themeProvider.notifier).state = themeMode;
       }
       await PlanNotificationService.instance.initializeAndRequestPermissions(
         database,

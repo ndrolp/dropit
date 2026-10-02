@@ -1,5 +1,7 @@
+import 'package:drift/native.dart';
 import 'package:dropit/app/locale.dart';
 import 'package:dropit/app/theme.dart';
+import 'package:dropit/database/database.dart';
 import 'package:dropit/features/more/components/settings_menu.dart';
 import 'package:dropit/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -11,8 +13,12 @@ void main() {
   testWidgets('consolidates More settings and changes theme in appearance', (
     tester,
   ) async {
-    final container = ProviderContainer();
+    final database = AppDatabase(NativeDatabase.memory());
+    final container = ProviderContainer(
+      overrides: [databaseProvider.overrideWithValue(database)],
+    );
     addTearDown(container.dispose);
+    addTearDown(database.close);
 
     await tester.pumpWidget(
       UncontrolledProviderScope(

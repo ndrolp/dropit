@@ -148,6 +148,7 @@ class LocalDataBackup {
         'notificationsEnabled',
         'reminderTimeMinutes',
         'localeCode',
+        'themeMode',
         'updatedAt',
       ]);
       _typed(
@@ -155,7 +156,7 @@ class LocalDataBackup {
         integers: ['id', 'reminderTimeMinutes'],
         bools: ['remindersEnabled', 'notificationsEnabled'],
         dates: ['updatedAt'],
-        nullableStrings: ['localeCode'],
+        nullableStrings: ['localeCode', 'themeMode'],
       );
     }
   }
@@ -298,6 +299,7 @@ class LocalDataTransfer {
               'notificationsEnabled': v.notificationsEnabled,
               'reminderTimeMinutes': v.reminderTimeMinutes,
               'localeCode': v.localeCode,
+              'themeMode': v.themeMode,
               'updatedAt': v.updatedAt.toIso8601String(),
             },
           )
@@ -424,6 +426,7 @@ class LocalDataTransfer {
               ),
               reminderTimeMinutes: drift.Value(v['reminderTimeMinutes'] as int),
               localeCode: drift.Value(v['localeCode'] as String?),
+              themeMode: drift.Value(v['themeMode'] as String?),
               updatedAt: drift.Value(_date(v['updatedAt'])!),
             ),
           );

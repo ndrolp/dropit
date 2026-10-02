@@ -38,6 +38,10 @@ void main() {
       await database.appSettingsDao.saveLocaleCode(null);
       settings = await database.appSettingsDao.getSettings();
       expect(settings?.localeCode, isNull);
+
+      await database.appSettingsDao.saveThemeMode('dark');
+      settings = await database.appSettingsDao.getSettings();
+      expect(settings?.themeMode, 'dark');
     },
   );
 }

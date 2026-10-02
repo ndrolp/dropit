@@ -57,4 +57,16 @@ class AppSettingsDao extends DatabaseAccessor<AppDatabase>
       ),
     );
   }
+
+  Future<void> saveThemeMode(String? themeMode) async {
+    final existing = await getSettings();
+    if (existing == null) {
+      await into(appSettings)
+          .insert(AppSettingsCompanion.insert(themeMode: Value(themeMode)));
+      return;
+    }
+    await update(appSettings).replace(
+      existing.copyWith(themeMode: Value(themeMode), updatedAt: DateTime.now()),
+    );
+  }
 }

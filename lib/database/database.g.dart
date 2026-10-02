@@ -422,6 +422,17 @@ class $AppSettingsTable extends AppSettings
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _themeModeMeta = const VerificationMeta(
+    'themeMode',
+  );
+  @override
+  late final GeneratedColumn<String> themeMode = GeneratedColumn<String>(
+    'theme_mode',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
   );
@@ -441,6 +452,7 @@ class $AppSettingsTable extends AppSettings
     notificationsEnabled,
     reminderTimeMinutes,
     localeCode,
+    themeMode,
     updatedAt,
   ];
   @override
@@ -491,6 +503,12 @@ class $AppSettingsTable extends AppSettings
         localeCode.isAcceptableOrUnknown(data['locale_code']!, _localeCodeMeta),
       );
     }
+    if (data.containsKey('theme_mode')) {
+      context.handle(
+        _themeModeMeta,
+        themeMode.isAcceptableOrUnknown(data['theme_mode']!, _themeModeMeta),
+      );
+    }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
@@ -526,6 +544,10 @@ class $AppSettingsTable extends AppSettings
         DriftSqlType.string,
         data['${effectivePrefix}locale_code'],
       ),
+      themeMode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}theme_mode'],
+      ),
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
@@ -545,6 +567,7 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
   final bool notificationsEnabled;
   final int reminderTimeMinutes;
   final String? localeCode;
+  final String? themeMode;
   final DateTime updatedAt;
   const AppSetting({
     required this.id,
@@ -552,6 +575,7 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     required this.notificationsEnabled,
     required this.reminderTimeMinutes,
     this.localeCode,
+    this.themeMode,
     required this.updatedAt,
   });
   @override
@@ -563,6 +587,9 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     map['reminder_time_minutes'] = Variable<int>(reminderTimeMinutes);
     if (!nullToAbsent || localeCode != null) {
       map['locale_code'] = Variable<String>(localeCode);
+    }
+    if (!nullToAbsent || themeMode != null) {
+      map['theme_mode'] = Variable<String>(themeMode);
     }
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
@@ -577,6 +604,9 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
       localeCode: localeCode == null && nullToAbsent
           ? const Value.absent()
           : Value(localeCode),
+      themeMode: themeMode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(themeMode),
       updatedAt: Value(updatedAt),
     );
   }
@@ -596,6 +626,7 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
         json['reminderTimeMinutes'],
       ),
       localeCode: serializer.fromJson<String?>(json['localeCode']),
+      themeMode: serializer.fromJson<String?>(json['themeMode']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
   }
@@ -608,6 +639,7 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
       'notificationsEnabled': serializer.toJson<bool>(notificationsEnabled),
       'reminderTimeMinutes': serializer.toJson<int>(reminderTimeMinutes),
       'localeCode': serializer.toJson<String?>(localeCode),
+      'themeMode': serializer.toJson<String?>(themeMode),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
   }
@@ -618,6 +650,7 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     bool? notificationsEnabled,
     int? reminderTimeMinutes,
     Value<String?> localeCode = const Value.absent(),
+    Value<String?> themeMode = const Value.absent(),
     DateTime? updatedAt,
   }) => AppSetting(
     id: id ?? this.id,
@@ -625,6 +658,7 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
     reminderTimeMinutes: reminderTimeMinutes ?? this.reminderTimeMinutes,
     localeCode: localeCode.present ? localeCode.value : this.localeCode,
+    themeMode: themeMode.present ? themeMode.value : this.themeMode,
     updatedAt: updatedAt ?? this.updatedAt,
   );
   AppSetting copyWithCompanion(AppSettingsCompanion data) {
@@ -642,6 +676,7 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
       localeCode: data.localeCode.present
           ? data.localeCode.value
           : this.localeCode,
+      themeMode: data.themeMode.present ? data.themeMode.value : this.themeMode,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
@@ -654,6 +689,7 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
           ..write('notificationsEnabled: $notificationsEnabled, ')
           ..write('reminderTimeMinutes: $reminderTimeMinutes, ')
           ..write('localeCode: $localeCode, ')
+          ..write('themeMode: $themeMode, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
@@ -666,6 +702,7 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     notificationsEnabled,
     reminderTimeMinutes,
     localeCode,
+    themeMode,
     updatedAt,
   );
   @override
@@ -677,6 +714,7 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
           other.notificationsEnabled == this.notificationsEnabled &&
           other.reminderTimeMinutes == this.reminderTimeMinutes &&
           other.localeCode == this.localeCode &&
+          other.themeMode == this.themeMode &&
           other.updatedAt == this.updatedAt);
 }
 
@@ -686,6 +724,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
   final Value<bool> notificationsEnabled;
   final Value<int> reminderTimeMinutes;
   final Value<String?> localeCode;
+  final Value<String?> themeMode;
   final Value<DateTime> updatedAt;
   const AppSettingsCompanion({
     this.id = const Value.absent(),
@@ -693,6 +732,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     this.notificationsEnabled = const Value.absent(),
     this.reminderTimeMinutes = const Value.absent(),
     this.localeCode = const Value.absent(),
+    this.themeMode = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
   AppSettingsCompanion.insert({
@@ -701,6 +741,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     this.notificationsEnabled = const Value.absent(),
     this.reminderTimeMinutes = const Value.absent(),
     this.localeCode = const Value.absent(),
+    this.themeMode = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
   static Insertable<AppSetting> custom({
@@ -709,6 +750,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     Expression<bool>? notificationsEnabled,
     Expression<int>? reminderTimeMinutes,
     Expression<String>? localeCode,
+    Expression<String>? themeMode,
     Expression<DateTime>? updatedAt,
   }) {
     return RawValuesInsertable({
@@ -719,6 +761,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
       if (reminderTimeMinutes != null)
         'reminder_time_minutes': reminderTimeMinutes,
       if (localeCode != null) 'locale_code': localeCode,
+      if (themeMode != null) 'theme_mode': themeMode,
       if (updatedAt != null) 'updated_at': updatedAt,
     });
   }
@@ -729,6 +772,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     Value<bool>? notificationsEnabled,
     Value<int>? reminderTimeMinutes,
     Value<String?>? localeCode,
+    Value<String?>? themeMode,
     Value<DateTime>? updatedAt,
   }) {
     return AppSettingsCompanion(
@@ -737,6 +781,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
       notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
       reminderTimeMinutes: reminderTimeMinutes ?? this.reminderTimeMinutes,
       localeCode: localeCode ?? this.localeCode,
+      themeMode: themeMode ?? this.themeMode,
       updatedAt: updatedAt ?? this.updatedAt,
     );
   }
@@ -759,6 +804,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     if (localeCode.present) {
       map['locale_code'] = Variable<String>(localeCode.value);
     }
+    if (themeMode.present) {
+      map['theme_mode'] = Variable<String>(themeMode.value);
+    }
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
@@ -773,6 +821,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
           ..write('notificationsEnabled: $notificationsEnabled, ')
           ..write('reminderTimeMinutes: $reminderTimeMinutes, ')
           ..write('localeCode: $localeCode, ')
+          ..write('themeMode: $themeMode, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
@@ -3221,6 +3270,7 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<bool> notificationsEnabled,
       Value<int> reminderTimeMinutes,
       Value<String?> localeCode,
+      Value<String?> themeMode,
       Value<DateTime> updatedAt,
     });
 typedef $$AppSettingsTableUpdateCompanionBuilder =
@@ -3230,6 +3280,7 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<bool> notificationsEnabled,
       Value<int> reminderTimeMinutes,
       Value<String?> localeCode,
+      Value<String?> themeMode,
       Value<DateTime> updatedAt,
     });
 
@@ -3264,6 +3315,11 @@ class $$AppSettingsTableFilterComposer
 
   ColumnFilters<String> get localeCode => $composableBuilder(
     column: $table.localeCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get themeMode => $composableBuilder(
+    column: $table.themeMode,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3307,6 +3363,11 @@ class $$AppSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get themeMode => $composableBuilder(
+    column: $table.themeMode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
@@ -3344,6 +3405,9 @@ class $$AppSettingsTableAnnotationComposer
     column: $table.localeCode,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get themeMode =>
+      $composableBuilder(column: $table.themeMode, builder: (column) => column);
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
@@ -3385,6 +3449,7 @@ class $$AppSettingsTableTableManager
                 Value<bool> notificationsEnabled = const Value.absent(),
                 Value<int> reminderTimeMinutes = const Value.absent(),
                 Value<String?> localeCode = const Value.absent(),
+                Value<String?> themeMode = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => AppSettingsCompanion(
                 id: id,
@@ -3392,6 +3457,7 @@ class $$AppSettingsTableTableManager
                 notificationsEnabled: notificationsEnabled,
                 reminderTimeMinutes: reminderTimeMinutes,
                 localeCode: localeCode,
+                themeMode: themeMode,
                 updatedAt: updatedAt,
               ),
           createCompanionCallback:
@@ -3401,6 +3467,7 @@ class $$AppSettingsTableTableManager
                 Value<bool> notificationsEnabled = const Value.absent(),
                 Value<int> reminderTimeMinutes = const Value.absent(),
                 Value<String?> localeCode = const Value.absent(),
+                Value<String?> themeMode = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => AppSettingsCompanion.insert(
                 id: id,
@@ -3408,6 +3475,7 @@ class $$AppSettingsTableTableManager
                 notificationsEnabled: notificationsEnabled,
                 reminderTimeMinutes: reminderTimeMinutes,
                 localeCode: localeCode,
+                themeMode: themeMode,
                 updatedAt: updatedAt,
               ),
           withReferenceMapper: (p0) => p0
