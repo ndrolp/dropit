@@ -1316,6 +1316,78 @@ abstract class AppLocalizations {
   /// **'Other'**
   String get other;
 
+  /// No description provided for @delay15Minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Delay 15 minutes'**
+  String get delay15Minutes;
+
+  /// No description provided for @delay30Minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Delay 30 minutes'**
+  String get delay30Minutes;
+
+  /// No description provided for @chooseNewTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a new time'**
+  String get chooseNewTime;
+
+  /// No description provided for @delayPlanItemDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it in your plan for later.'**
+  String get delayPlanItemDescription;
+
+  /// No description provided for @reschedulePlanItemDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose when it fits your day.'**
+  String get reschedulePlanItemDescription;
+
+  /// No description provided for @whyChangePlanItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Why are you changing this?'**
+  String get whyChangePlanItem;
+
+  /// No description provided for @reasonOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. This helps improve your next plans.'**
+  String get reasonOptional;
+
+  /// No description provided for @continueWithoutReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue without a reason'**
+  String get continueWithoutReason;
+
+  /// No description provided for @planReasonBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'I am busy'**
+  String get planReasonBusy;
+
+  /// No description provided for @planReasonCraving.
+  ///
+  /// In en, this message translates to:
+  /// **'The craving is strong'**
+  String get planReasonCraving;
+
+  /// No description provided for @planReasonSocial.
+  ///
+  /// In en, this message translates to:
+  /// **'I am in a social situation'**
+  String get planReasonSocial;
+
+  /// No description provided for @planReasonRoutine.
+  ///
+  /// In en, this message translates to:
+  /// **'It does not fit my routine'**
+  String get planReasonRoutine;
+
   /// No description provided for @plannerHighCraving.
   ///
   /// In en, this message translates to:

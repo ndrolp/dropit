@@ -688,6 +688,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get other => 'Other';
 
   @override
+  String get delay15Minutes => 'Delay 15 minutes';
+
+  @override
+  String get delay30Minutes => 'Delay 30 minutes';
+
+  @override
+  String get chooseNewTime => 'Choose a new time';
+
+  @override
+  String get delayPlanItemDescription => 'Keep it in your plan for later.';
+
+  @override
+  String get reschedulePlanItemDescription => 'Choose when it fits your day.';
+
+  @override
+  String get whyChangePlanItem => 'Why are you changing this?';
+
+  @override
+  String get reasonOptional => 'Optional. This helps improve your next plans.';
+
+  @override
+  String get continueWithoutReason => 'Continue without a reason';
+
+  @override
+  String get planReasonBusy => 'I am busy';
+
+  @override
+  String get planReasonCraving => 'The craving is strong';
+
+  @override
+  String get planReasonSocial => 'I am in a social situation';
+
+  @override
+  String get planReasonRoutine => 'It does not fit my routine';
+
+  @override
   String get plannerHighCraving =>
       'A strong craving is usual at this time: wait 10 minutes, drink water, and breathe slowly for 2 minutes.';
 

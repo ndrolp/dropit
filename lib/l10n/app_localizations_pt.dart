@@ -688,6 +688,45 @@ class AppLocalizationsPt extends AppLocalizations {
   String get other => 'Outro';
 
   @override
+  String get delay15Minutes => 'Adiar 15 minutos';
+
+  @override
+  String get delay30Minutes => 'Adiar 30 minutos';
+
+  @override
+  String get chooseNewTime => 'Escolher outro horário';
+
+  @override
+  String get delayPlanItemDescription =>
+      'Mantenha-o no seu plano para mais tarde.';
+
+  @override
+  String get reschedulePlanItemDescription =>
+      'Escolha quando ele se encaixa no seu dia.';
+
+  @override
+  String get whyChangePlanItem => 'Por que você está alterando isto?';
+
+  @override
+  String get reasonOptional =>
+      'Opcional. Isso ajuda a melhorar seus próximos planos.';
+
+  @override
+  String get continueWithoutReason => 'Continuar sem motivo';
+
+  @override
+  String get planReasonBusy => 'Estou ocupado';
+
+  @override
+  String get planReasonCraving => 'A vontade está forte';
+
+  @override
+  String get planReasonSocial => 'Estou em uma situação social';
+
+  @override
+  String get planReasonRoutine => 'Não se encaixa na minha rotina';
+
+  @override
   String get plannerHighCraving =>
       'É comum ter uma vontade forte neste horário: espere 10 minutos, beba água e respire lentamente por 2 minutos.';
 

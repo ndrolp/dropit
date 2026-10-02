@@ -4,10 +4,10 @@ import 'package:dropit/core/models/current_smokes.dart';
 import 'package:dropit/core/services/plan_notification_service.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/planed_cigarrete.dart';
-import 'package:dropit/features/plan/components/cigarette_list_item.dart';
 import 'package:dropit/features/plan/components/cigarette_plan_list.dart';
 import 'package:dropit/features/plan/components/plan_timeline_entry.dart';
 import 'package:dropit/features/plan/components/plan_summary_card.dart';
+import 'package:dropit/features/plan/plan_edit_action.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:drift/drift.dart' as drift;
@@ -250,17 +250,17 @@ class _PlanPageState extends ConsumerState<PlanPage> {
 
   Future<void> _handleCigaretteAction(
     PlanedCigarreteData cigarette,
-    CigaretteAction action,
+    PlanEditResult result,
   ) async {
     final db = ref.read(databaseProvider);
 
     debugPrint(
       'Updating cigarette ${cigarette.id}: '
-      '${cigarette.status} -> $action',
+      '${cigarette.status} -> ${result.action}',
     );
 
-    switch (action) {
-      case CigaretteAction.smoked:
+    switch (result.action) {
+      case PlanEditAction.smoked:
         await db.planedCigarreteDao.updatePlanedCigarrete(
           cigarette.copyWith(
             status: CigarreteStatus.smoked,
@@ -269,9 +269,32 @@ class _PlanPageState extends ConsumerState<PlanPage> {
         );
         break;
 
-      case CigaretteAction.notSmoked:
+      case PlanEditAction.skipped:
         await db.planedCigarreteDao.updatePlanedCigarrete(
-          cigarette.copyWith(status: CigarreteStatus.missed),
+          cigarette.copyWith(
+            status: CigarreteStatus.missed,
+            actionReason: drift.Value(result.reason),
+          ),
+        );
+        break;
+
+      case PlanEditAction.delay15:
+      case PlanEditAction.delay30:
+      case PlanEditAction.chooseTime:
+        final delayBase = cigarette.planedTime.isAfter(DateTime.now())
+            ? cigarette.planedTime
+            : DateTime.now();
+        final plannedTime = switch (result.action) {
+          PlanEditAction.delay15 => delayBase.add(const Duration(minutes: 15)),
+          PlanEditAction.delay30 => delayBase.add(const Duration(minutes: 30)),
+          PlanEditAction.chooseTime => result.plannedTime!,
+          _ => cigarette.planedTime,
+        };
+        await db.planedCigarreteDao.updatePlanedCigarrete(
+          cigarette.copyWith(
+            planedTime: plannedTime,
+            actionReason: drift.Value(result.reason),
+          ),
         );
         break;
     }

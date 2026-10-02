@@ -1,4 +1,5 @@
 import 'package:dropit/database/database.dart';
+import 'package:dropit/features/plan/plan_edit_action.dart';
 import 'package:dropit/features/plan/components/cigarette_list_item.dart';
 import 'package:dropit/features/plan/components/plan_timeline_entry.dart';
 import 'package:dropit/l10n/app_localizations.dart';
@@ -19,7 +20,7 @@ class CigarettePlanList extends StatelessWidget {
   final bool loading;
   final Future<void> Function(
     PlanedCigarreteData cigarette,
-    CigaretteAction action,
+    PlanEditResult action,
   )
   onAction;
   final List<GlobalKey> itemKeys;

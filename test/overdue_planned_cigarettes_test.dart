@@ -70,4 +70,38 @@ void main() {
       );
     },
   );
+
+  test('persists a postponed time and optional reason', () async {
+    final database = AppDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
+    final planId = await database.dailyPlanDao.insertDailyPlan(
+      DailyPlanCompanion(
+        date: drift.Value(DateTime(2026, 10, 2)),
+        status: const drift.Value(Status.inProgress),
+        targetCigarettes: const drift.Value(1),
+      ),
+    );
+    await database.planedCigarreteDao.insertPlanedCigarrete(
+      PlanedCigarreteCompanion(
+        planId: drift.Value(planId),
+        planedTime: drift.Value(DateTime(2026, 10, 2, 10)),
+        status: const drift.Value(CigarreteStatus.planed),
+      ),
+    );
+
+    final cigarette = (await database.planedCigarreteDao.getForPlanId(planId))
+        .single;
+    await database.planedCigarreteDao.updatePlanedCigarrete(
+      cigarette.copyWith(
+        planedTime: DateTime(2026, 10, 2, 10, 30),
+        actionReason: const drift.Value('busy'),
+      ),
+    );
+
+    final updated = (await database.planedCigarreteDao.getForPlanId(planId))
+        .single;
+    expect(updated.planedTime, DateTime(2026, 10, 2, 10, 30));
+    expect(updated.actionReason, 'busy');
+    expect(updated.status, CigarreteStatus.planed);
+  });
 }

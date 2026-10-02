@@ -1,15 +1,14 @@
 import 'package:dropit/core/models/planner_advice.dart';
 import 'package:dropit/database/tables/planed_cigarrete.dart';
+import 'package:dropit/features/plan/plan_edit_action.dart';
 import 'package:dropit/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
-
-enum CigaretteAction { smoked, notSmoked }
 
 class CigaretteListItem extends StatelessWidget {
   final int number;
   final DateTime plannedTime;
   final bool isLast;
-  final ValueChanged<CigaretteAction>? onAction;
+  final ValueChanged<PlanEditResult>? onAction;
   final CigarreteStatus status;
   final String? notes;
 
@@ -93,7 +92,7 @@ class CigaretteListItem extends StatelessWidget {
   Future<void> _showActionModal(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
     final localizedNotes = PlannerAdvice.localize(l10n, notes);
-    final action = await showModalBottomSheet<CigaretteAction>(
+    final action = await showModalBottomSheet<PlanEditAction>(
       context: context,
       showDragHandle: true,
       builder: (context) {
@@ -139,7 +138,7 @@ class CigaretteListItem extends StatelessWidget {
                   title: l10n.smokedIt,
                   subtitle: l10n.smokedThisCigarette,
                   onTap: () {
-                    Navigator.pop(context, CigaretteAction.smoked);
+                    Navigator.pop(context, PlanEditAction.smoked);
                   },
                 ),
 
@@ -148,8 +147,27 @@ class CigaretteListItem extends StatelessWidget {
                   title: l10n.didNotSmoke,
                   subtitle: l10n.choseNotToSmoke,
                   onTap: () {
-                    Navigator.pop(context, CigaretteAction.notSmoked);
+                    Navigator.pop(context, PlanEditAction.skipped);
                   },
+                ),
+                _ActionTile(
+                  icon: Icons.schedule_outlined,
+                  title: l10n.delay15Minutes,
+                  subtitle: l10n.delayPlanItemDescription,
+                  onTap: () => Navigator.pop(context, PlanEditAction.delay15),
+                ),
+                _ActionTile(
+                  icon: Icons.schedule_outlined,
+                  title: l10n.delay30Minutes,
+                  subtitle: l10n.delayPlanItemDescription,
+                  onTap: () => Navigator.pop(context, PlanEditAction.delay30),
+                ),
+                _ActionTile(
+                  icon: Icons.edit_calendar_outlined,
+                  title: l10n.chooseNewTime,
+                  subtitle: l10n.reschedulePlanItemDescription,
+                  onTap: () =>
+                      Navigator.pop(context, PlanEditAction.chooseTime),
                 ),
               ],
             ),
@@ -158,9 +176,99 @@ class CigaretteListItem extends StatelessWidget {
       },
     );
 
-    if (action != null) {
-      onAction?.call(action);
+    if (action == null) {
+      return;
     }
+    if (!context.mounted) {
+      return;
+    }
+    DateTime? updatedTime;
+    if (action == PlanEditAction.chooseTime) {
+      final navigator = Navigator.of(context);
+      final time = await showTimePicker(
+        context: context,
+        initialTime: TimeOfDay.fromDateTime(plannedTime),
+      );
+      if (time == null || !navigator.mounted) {
+        return;
+      }
+      updatedTime = DateTime(
+        plannedTime.year,
+        plannedTime.month,
+        plannedTime.day,
+        time.hour,
+        time.minute,
+      );
+    }
+    if (!context.mounted) {
+      return;
+    }
+    final reason = action == PlanEditAction.smoked
+        ? null
+        : await _selectReason(context);
+    if (!context.mounted) {
+      return;
+    }
+    onAction?.call(
+      PlanEditResult(action: action, reason: reason, plannedTime: updatedTime),
+    );
+  }
+
+  Future<String?> _selectReason(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return showModalBottomSheet<String?>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.whyChangePlanItem,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                l10n.reasonOptional,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+              const SizedBox(height: 12),
+              for (final reason in const [
+                'busy',
+                'craving',
+                'social',
+                'routine',
+                'other',
+              ])
+                ListTile(
+                  title: Text(_reasonLabel(l10n, reason)),
+                  onTap: () => Navigator.pop(context, reason),
+                ),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: Text(l10n.continueWithoutReason),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _reasonLabel(AppLocalizations l10n, String reason) {
+    return switch (reason) {
+      'busy' => l10n.planReasonBusy,
+      'craving' => l10n.planReasonCraving,
+      'social' => l10n.planReasonSocial,
+      'routine' => l10n.planReasonRoutine,
+      _ => l10n.other,
+    };
   }
 
   @override
