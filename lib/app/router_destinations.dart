@@ -18,6 +18,8 @@ const destinations = <Destination>[
 class Routes {
   Routes._();
   static const String dashboard = '/dashboard';
+  static const String pendingConfirmations = 'review';
+  static const String nestedPendingConfirmations = '/dashboard/review';
   static const String plan = '/plan';
   static const String register = '/register';
   static const String registerCigarette = 'cigarette';

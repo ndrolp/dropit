@@ -1,25 +1,14 @@
-import 'package:dropit/database/database.dart';
 import 'package:flutter/material.dart';
 
 class PendingConfirmationsCard extends StatelessWidget {
   const PendingConfirmationsCard({
     super.key,
-    required this.cigarettes,
-    required this.onSmoked,
-    required this.onMissed,
+    required this.count,
+    required this.onReview,
   });
 
-  final List<PlanedCigarreteData> cigarettes;
-  final ValueChanged<PlanedCigarreteData> onSmoked;
-  final ValueChanged<PlanedCigarreteData> onMissed;
-
-  String _formatDateTime(DateTime value) {
-    final day = value.day.toString().padLeft(2, '0');
-    final month = value.month.toString().padLeft(2, '0');
-    final hour = value.hour.toString().padLeft(2, '0');
-    final minute = value.minute.toString().padLeft(2, '0');
-    return '$day/$month · $hour:$minute';
-  }
+  final int count;
+  final VoidCallback onReview;
 
   @override
   Widget build(BuildContext context) {
@@ -55,32 +44,12 @@ class PendingConfirmationsCard extends StatelessWidget {
                 color: Theme.of(context).colorScheme.onSecondaryContainer,
               ),
             ),
-            for (final cigarette in cigarettes) ...[
-              const SizedBox(height: 16),
-              Text(
-                _formatDateTime(cigarette.planedTime),
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: Theme.of(context).colorScheme.onSecondaryContainer,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  OutlinedButton.icon(
-                    onPressed: () => onSmoked(cigarette),
-                    icon: const Icon(Icons.smoking_rooms_outlined, size: 18),
-                    label: const Text('Lo fumé'),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: () => onMissed(cigarette),
-                    icon: const Icon(Icons.check_outlined, size: 18),
-                    label: const Text('No lo fumé'),
-                  ),
-                ],
-              ),
-            ],
+            const SizedBox(height: 16),
+            FilledButton.tonalIcon(
+              onPressed: onReview,
+              icon: const Icon(Icons.fact_check_outlined),
+              label: Text('Revisar $count cigarrillo${count == 1 ? '' : 's'}'),
+            ),
           ],
         ),
       ),

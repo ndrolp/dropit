@@ -1,6 +1,7 @@
 import 'package:dropit/app/router_destinations.dart';
 import 'package:dropit/app/scaffold_with_nav_bar.dart';
 import 'package:dropit/features/dashboard/dashboard_page.dart';
+import 'package:dropit/features/dashboard/pending_confirmations_page.dart';
 import 'package:dropit/features/craving/register_craving_page.dart';
 import 'package:dropit/features/more/more_page.dart';
 import 'package:dropit/features/onboarding/onboarding_page.dart';
@@ -31,6 +32,12 @@ final router = GoRouter(
             GoRoute(
               path: Routes.dashboard,
               builder: (context, state) => const DashboardPage(),
+              routes: [
+                GoRoute(
+                  path: Routes.pendingConfirmations,
+                  builder: (context, state) => const PendingConfirmationsPage(),
+                ),
+              ],
             ),
           ],
         ),

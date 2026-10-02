@@ -1,0 +1,230 @@
+import 'package:dropit/database/database.dart';
+import 'package:dropit/database/tables/planed_cigarrete.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+class PendingConfirmationsPage extends ConsumerStatefulWidget {
+  const PendingConfirmationsPage({super.key});
+
+  @override
+  ConsumerState<PendingConfirmationsPage> createState() =>
+      _PendingConfirmationsPageState();
+}
+
+class _PendingConfirmationsPageState
+    extends ConsumerState<PendingConfirmationsPage> {
+  List<PlanedCigarreteData> _cigarettes = [];
+  bool _loading = true;
+  bool _resolving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final cigarettes = await ref
+        .read(databaseProvider)
+        .planedCigarreteDao
+        .getPendingConfirmations();
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _cigarettes = cigarettes;
+      _loading = false;
+    });
+  }
+
+  Future<void> _resolve(
+    Iterable<PlanedCigarreteData> cigarettes,
+    CigarreteStatus status,
+  ) async {
+    if (_resolving) {
+      return;
+    }
+    setState(() => _resolving = true);
+    try {
+      final database = ref.read(databaseProvider);
+      await database.transaction(() async {
+        for (final cigarette in cigarettes) {
+          await database.planedCigarreteDao.updatePlanedCigarrete(
+            cigarette.copyWith(status: status),
+          );
+        }
+      });
+      await _load();
+    } on Exception catch (error, stackTrace) {
+      debugPrint('Error resolving pending cigarette confirmations: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('No se pudo guardar la revisión.')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _resolving = false);
+      }
+    }
+  }
+
+  Future<void> _confirmBulk(CigarreteStatus status) async {
+    final action = status == CigarreteStatus.smoked ? 'fumados' : 'omitidos';
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Confirmar todos'),
+        content: Text(
+          'Marcarás ${_cigarettes.length} cigarrillos como $action. Esta acción actualizará tus métricas.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Confirmar'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      await _resolve(_cigarettes, status);
+    }
+  }
+
+  String _formatDateTime(DateTime value) {
+    final day = value.day.toString().padLeft(2, '0');
+    final month = value.month.toString().padLeft(2, '0');
+    final hour = value.hour.toString().padLeft(2, '0');
+    final minute = value.minute.toString().padLeft(2, '0');
+    return '$day/$month · $hour:$minute';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_loading) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Revisar días anteriores')),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.secondaryContainer,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Icon(
+              Icons.history_toggle_off_outlined,
+              color: Theme.of(context).colorScheme.onSecondaryContainer,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'Completa tu historial',
+            style: Theme.of(context).textTheme.headlineSmall
+                ?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Confirma qué ocurrió con los cigarrillos que no registraste. Hasta entonces no afectan a tu ahorro ni a tu adherencia.',
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          if (_cigarettes.isEmpty) ...[
+            const SizedBox(height: 48),
+            const Center(child: Text('No quedan cigarrillos por revisar.')),
+          ] else ...[
+            const SizedBox(height: 24),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: _resolving
+                      ? null
+                      : () => _confirmBulk(CigarreteStatus.smoked),
+                  icon: const Icon(Icons.smoking_rooms_outlined, size: 18),
+                  label: const Text('Marcar todos fumados'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: _resolving
+                      ? null
+                      : () => _confirmBulk(CigarreteStatus.missed),
+                  icon: const Icon(Icons.check_outlined, size: 18),
+                  label: const Text('Marcar todos omitidos'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            for (final cigarette in _cigarettes)
+              _ConfirmationItem(
+                cigarette: cigarette,
+                formatDateTime: _formatDateTime,
+                resolving: _resolving,
+                onSmoked: () => _resolve([cigarette], CigarreteStatus.smoked),
+                onMissed: () => _resolve([cigarette], CigarreteStatus.missed),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _ConfirmationItem extends StatelessWidget {
+  const _ConfirmationItem({
+    required this.cigarette,
+    required this.formatDateTime,
+    required this.resolving,
+    required this.onSmoked,
+    required this.onMissed,
+  });
+
+  final PlanedCigarreteData cigarette;
+  final String Function(DateTime) formatDateTime;
+  final bool resolving;
+  final VoidCallback onSmoked;
+  final VoidCallback onMissed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              formatDateTime(cigarette.planedTime),
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              children: [
+                TextButton(
+                  onPressed: resolving ? null : onSmoked,
+                  child: const Text('Lo fumé'),
+                ),
+                FilledButton(
+                  onPressed: resolving ? null : onMissed,
+                  child: const Text('No lo fumé'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

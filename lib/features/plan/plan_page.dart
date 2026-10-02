@@ -1,3 +1,4 @@
+import 'package:dropit/app/route_activation.dart';
 import 'package:dropit/core/models/plan_manager.dart';
 import 'package:dropit/core/models/current_smokes.dart';
 import 'package:dropit/core/services/plan_notification_service.dart';
@@ -29,12 +30,18 @@ class _PlanPageState extends ConsumerState<PlanPage> {
   CurrentSmokes? _currentSmokes;
 
   bool _loading = true;
+  bool _loadingPlan = false;
 
   int? _nearestIndex;
 
   @override
   void initState() {
     super.initState();
+    ref.listenManual(routeActivationProvider, (_, activation) {
+      if (activation?.branchIndex == 1) {
+        _refreshPlan();
+      }
+    });
     _loadPlan();
   }
 
@@ -59,9 +66,8 @@ class _PlanPageState extends ConsumerState<PlanPage> {
   Future<List<PlanedCigarreteData>> _getPlannedCigarettes(
     AppDatabase db,
   ) async {
-    await db.planedCigarreteDao.markPreviousDaysPlannedCigarettesForConfirmation(
-      DateTime.now(),
-    );
+    await db.planedCigarreteDao
+        .markPreviousDaysPlannedCigarettesForConfirmation(DateTime.now());
     var plan = await db.dailyPlanDao.getTodayPlan();
 
     if (plan == null) {
@@ -145,6 +151,10 @@ class _PlanPageState extends ConsumerState<PlanPage> {
   }
 
   Future<void> _loadPlan() async {
+    if (_loadingPlan) {
+      return;
+    }
+    _loadingPlan = true;
     final db = ref.read(databaseProvider);
 
     try {
@@ -188,10 +198,16 @@ class _PlanPageState extends ConsumerState<PlanPage> {
       setState(() {
         _loading = false;
       });
+    } finally {
+      _loadingPlan = false;
     }
   }
 
   Future<void> _refreshPlan() async {
+    if (_loadingPlan) {
+      return;
+    }
+    _loadingPlan = true;
     debugPrint('REFRESH START');
 
     final db = ref.read(databaseProvider);
@@ -233,6 +249,7 @@ class _PlanPageState extends ConsumerState<PlanPage> {
     }
 
     debugPrint('REFRESH END');
+    _loadingPlan = false;
   }
 
   Future<void> _handleCigaretteAction(

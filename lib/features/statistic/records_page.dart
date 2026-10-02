@@ -1,3 +1,4 @@
+import 'package:dropit/app/route_activation.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/features/statistic/components/records_daily_chart.dart';
 import 'package:dropit/features/statistic/components/records_insight_card.dart';
@@ -16,14 +17,24 @@ class RecordsPage extends ConsumerStatefulWidget {
 class _RecordsPageState extends ConsumerState<RecordsPage> {
   RecordsAnalytics? _analytics;
   bool _loading = true;
+  bool _loadingRecords = false;
 
   @override
   void initState() {
     super.initState();
+    ref.listenManual(routeActivationProvider, (_, activation) {
+      if (activation?.branchIndex == 3) {
+        _loadRecords();
+      }
+    });
     _loadRecords();
   }
 
   Future<void> _loadRecords() async {
+    if (_loadingRecords) {
+      return;
+    }
+    _loadingRecords = true;
     final database = ref.read(databaseProvider);
     try {
       final plans = await database.dailyPlanDao.getAllDailyPlans();
@@ -52,6 +63,8 @@ class _RecordsPageState extends ConsumerState<RecordsPage> {
           _loading = false;
         });
       }
+    } finally {
+      _loadingRecords = false;
     }
   }
 
