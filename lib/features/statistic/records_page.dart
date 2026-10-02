@@ -1,9 +1,11 @@
 import 'package:dropit/app/route_activation.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/features/statistic/components/records_daily_chart.dart';
+import 'package:dropit/features/statistic/components/records_achievements_card.dart';
 import 'package:dropit/features/statistic/components/records_insight_card.dart';
 import 'package:dropit/features/statistic/components/records_summary.dart';
 import 'package:dropit/features/statistic/records_analytics.dart';
+import 'package:dropit/features/statistic/records_achievements.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dropit/l10n/app_localizations.dart';
@@ -17,6 +19,7 @@ class RecordsPage extends ConsumerStatefulWidget {
 
 class _RecordsPageState extends ConsumerState<RecordsPage> {
   RecordsAnalytics? _analytics;
+  List<Achievement> _achievements = [];
   bool _loading = true;
   bool _loadingRecords = false;
 
@@ -43,17 +46,26 @@ class _RecordsPageState extends ConsumerState<RecordsPage> {
           .getAllPlanedCigarretes();
       final smokingEvents = await database.smokingEventDao
           .getAllSmokingEvents();
+      final cravings = await database.cravingEventsDao.getAllCravingEvents();
       final analytics = buildRecordsAnalytics(
         now: DateTime.now(),
         plans: plans,
         plannedCigarettes: plannedCigarettes,
         smokingEvents: smokingEvents,
       );
+      final achievements = buildRecordsAchievements(
+        now: DateTime.now(),
+        plans: plans,
+        plannedCigarettes: plannedCigarettes,
+        smokingEvents: smokingEvents,
+        cravings: cravings,
+      );
       if (!mounted) {
         return;
       }
       setState(() {
         _analytics = analytics;
+        _achievements = achievements;
         _loading = false;
       });
     } on Exception catch (error, stackTrace) {
@@ -102,6 +114,8 @@ class _RecordsPageState extends ConsumerState<RecordsPage> {
           RecordsDailyChart(records: analytics.records),
           const SizedBox(height: 24),
           RecordsInsightCard(analytics: analytics),
+          const SizedBox(height: 24),
+          RecordsAchievementsCard(achievements: _achievements),
         ],
       ),
     );

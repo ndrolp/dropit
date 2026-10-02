@@ -724,6 +724,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planReasonRoutine => 'It does not fit my routine';
 
   @override
+  String get achievements => 'Achievements';
+
+  @override
+  String get achievementsDescription => 'Celebrate each step of your progress.';
+
+  @override
+  String get achievementFirstLog => 'First log';
+
+  @override
+  String get achievementFirstPlanResolution => 'Plan action';
+
+  @override
+  String get achievementFirstSkip => 'First skip';
+
+  @override
+  String get achievementNoExtrasDay => 'Day without extras';
+
+  @override
+  String achievementSkips(int count) {
+    return '$count skips';
+  }
+
+  @override
+  String achievementSmokeFree(int days) {
+    return '$days-day smoke-free streak';
+  }
+
+  @override
+  String get achievementFirstCraving => 'First craving logged';
+
+  @override
+  String achievementCravings(int count) {
+    return '$count cravings logged';
+  }
+
+  @override
   String get plannerHighCraving =>
       'A strong craving is usual at this time: wait 10 minutes, drink water, and breathe slowly for 2 minutes.';
 

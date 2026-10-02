@@ -728,6 +728,42 @@ class AppLocalizationsEs extends AppLocalizations {
   String get planReasonRoutine => 'No encaja con mi rutina';
 
   @override
+  String get achievements => 'Logros';
+
+  @override
+  String get achievementsDescription => 'Celebra cada paso de tu progreso.';
+
+  @override
+  String get achievementFirstLog => 'Primer registro';
+
+  @override
+  String get achievementFirstPlanResolution => 'Acción del plan';
+
+  @override
+  String get achievementFirstSkip => 'Primera omisión';
+
+  @override
+  String get achievementNoExtrasDay => 'Día sin extras';
+
+  @override
+  String achievementSkips(int count) {
+    return '$count omisiones';
+  }
+
+  @override
+  String achievementSmokeFree(int days) {
+    return 'Racha de $days días sin fumar';
+  }
+
+  @override
+  String get achievementFirstCraving => 'Primer antojo registrado';
+
+  @override
+  String achievementCravings(int count) {
+    return '$count antojos registrados';
+  }
+
+  @override
   String get plannerHighCraving =>
       'A esta hora suele haber un antojo intenso: espera 10 minutos, toma agua y respira lentamente durante 2 minutos.';
 

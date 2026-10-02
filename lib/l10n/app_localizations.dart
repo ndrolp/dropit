@@ -1388,6 +1388,66 @@ abstract class AppLocalizations {
   /// **'It does not fit my routine'**
   String get planReasonRoutine;
 
+  /// No description provided for @achievements.
+  ///
+  /// In en, this message translates to:
+  /// **'Achievements'**
+  String get achievements;
+
+  /// No description provided for @achievementsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Celebrate each step of your progress.'**
+  String get achievementsDescription;
+
+  /// No description provided for @achievementFirstLog.
+  ///
+  /// In en, this message translates to:
+  /// **'First log'**
+  String get achievementFirstLog;
+
+  /// No description provided for @achievementFirstPlanResolution.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan action'**
+  String get achievementFirstPlanResolution;
+
+  /// No description provided for @achievementFirstSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'First skip'**
+  String get achievementFirstSkip;
+
+  /// No description provided for @achievementNoExtrasDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day without extras'**
+  String get achievementNoExtrasDay;
+
+  /// No description provided for @achievementSkips.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} skips'**
+  String achievementSkips(int count);
+
+  /// No description provided for @achievementSmokeFree.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}-day smoke-free streak'**
+  String achievementSmokeFree(int days);
+
+  /// No description provided for @achievementFirstCraving.
+  ///
+  /// In en, this message translates to:
+  /// **'First craving logged'**
+  String get achievementFirstCraving;
+
+  /// No description provided for @achievementCravings.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} cravings logged'**
+  String achievementCravings(int count);
+
   /// No description provided for @plannerHighCraving.
   ///
   /// In en, this message translates to:
