@@ -40,4 +40,19 @@ class AppSettingsDao extends DatabaseAccessor<AppDatabase>
       ),
     );
   }
+
+  Future<void> saveLocaleCode(String? localeCode) async {
+    final existing = await getSettings();
+    if (existing == null) {
+      await into(appSettings)
+          .insert(AppSettingsCompanion.insert(localeCode: Value(localeCode)));
+      return;
+    }
+    await update(appSettings).replace(
+      existing.copyWith(
+        localeCode: Value(localeCode),
+        updatedAt: DateTime.now(),
+      ),
+    );
+  }
 }

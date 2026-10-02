@@ -1,4 +1,5 @@
 import 'package:dropit/core/models/adaptive_plan_scheduler.dart';
+import 'package:dropit/core/models/planner_advice.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -61,9 +62,8 @@ void main() {
     );
 
     final advice = schedule.slots.map((slot) => slot.notes).join('\n');
-    expect(advice, contains('Antojo intenso'));
-    expect(advice, contains('Hora habitual para fumar'));
-    expect(advice, contains('esperar 10 minutos'));
+    expect(advice, contains(PlannerAdvice.highCraving));
+    expect(advice, contains(PlannerAdvice.usualSmokingTime));
   });
 
   test('leaves routine slots without advice', () {
@@ -99,10 +99,7 @@ void main() {
       );
 
       expect(schedule.slots, hasLength(1));
-      expect(
-        schedule.slots.single.notes,
-        contains('Después de comer, cepíllate los dientes'),
-      );
+      expect(schedule.slots.single.notes, contains(PlannerAdvice.afterMeal));
     },
   );
 

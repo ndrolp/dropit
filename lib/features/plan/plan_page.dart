@@ -114,10 +114,6 @@ class _PlanPageState extends ConsumerState<PlanPage> {
     return nearestIndex;
   }
 
-  void _createItemKeys() {
-    _itemKeys = List.generate(_plannedCigarettes.length, (_) => GlobalKey());
-  }
-
   void _scrollToNearestCigarette() {
     final index = _nearestIndex;
 

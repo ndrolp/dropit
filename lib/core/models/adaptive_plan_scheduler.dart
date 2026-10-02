@@ -1,3 +1,5 @@
+import 'package:dropit/core/models/planner_advice.dart';
+
 class CravingPattern {
   const CravingPattern({required this.timestamp, required this.intensity});
 
@@ -189,25 +191,19 @@ class AdaptivePlanScheduler {
     final notes = <String>[];
 
     if (craving != null && craving >= 7) {
-      notes.add(
-        'Antojo intenso habitual: intenta esperar 10 minutos, toma agua y respira lentamente durante 2 minutos.',
-      );
+      notes.add(PlannerAdvice.highCraving);
     }
     final matchingSmokingEvents = smokingEvents
         .where((event) => _isNear(candidate, event))
         .length;
     if (matchingSmokingEvents >= 2) {
-      notes.add(
-        'Hora habitual para fumar: cambia de actividad durante 10 minutos antes de decidir.',
-      );
+      notes.add(PlannerAdvice.usualSmokingTime);
     }
     final mealOffset = _nearestMealOffset(candidate, mealTimes);
     if (mealOffset != null && mealOffset >= 31 && mealOffset <= 90) {
-      notes.add('Después de comer, cepíllate los dientes o da un paseo corto.');
+      notes.add(PlannerAdvice.afterMeal);
     } else if (mealOffset != null && mealOffset <= -31 && mealOffset >= -90) {
-      notes.add(
-        'Antes de comer, intenta retrasarlo hasta después de la comida.',
-      );
+      notes.add(PlannerAdvice.beforeMeal);
     }
     final ideal = DateTime(
       candidate.year,
@@ -217,7 +213,7 @@ class AdaptivePlanScheduler {
       idealMinute,
     );
     if (_isInMealBuffer(ideal, mealTimes)) {
-      notes.add('La hora se ajustó para dejar margen antes de la comida.');
+      notes.add(PlannerAdvice.mealBuffer);
     }
     return notes.join('\n');
   }

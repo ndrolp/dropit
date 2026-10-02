@@ -30,6 +30,14 @@ void main() {
       expect(settings?.remindersEnabled, isFalse);
       expect(settings?.notificationsEnabled, isTrue);
       expect(settings?.reminderTimeMinutes, 18 * 60 + 30);
+
+      await database.appSettingsDao.saveLocaleCode('fr');
+      settings = await database.appSettingsDao.getSettings();
+      expect(settings?.localeCode, 'fr');
+
+      await database.appSettingsDao.saveLocaleCode(null);
+      settings = await database.appSettingsDao.getSettings();
+      expect(settings?.localeCode, isNull);
     },
   );
 }

@@ -1,4 +1,6 @@
+import 'package:dropit/core/models/planner_advice.dart';
 import 'package:dropit/database/tables/planed_cigarrete.dart';
+import 'package:dropit/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 enum CigaretteAction { smoked, notSmoked }
@@ -53,33 +55,33 @@ class CigaretteListItem extends StatelessWidget {
     }
   }
 
-  String _statusTitle() {
+  String _statusTitle(AppLocalizations l10n) {
     switch (status) {
       case CigarreteStatus.smoked:
-        return 'Cigarrillo fumado';
+        return l10n.cigaretteSmoked;
 
       case CigarreteStatus.missed:
-        return 'Cigarrillo omitido';
+        return l10n.cigaretteSkipped;
       case CigarreteStatus.pendingConfirmation:
-        return 'Sin confirmar';
+        return l10n.unconfirmed;
 
       case CigarreteStatus.planed:
-        return 'Cigarrillo $number';
+        return l10n.cigaretteNumber(number);
     }
   }
 
-  String _statusSubtitle() {
+  String _statusSubtitle(AppLocalizations l10n) {
     switch (status) {
       case CigarreteStatus.smoked:
-        return 'Lo fumaste';
+        return l10n.youSmokedIt;
 
       case CigarreteStatus.missed:
-        return 'No lo fumaste';
+        return l10n.youDidNotSmoke;
       case CigarreteStatus.pendingConfirmation:
-        return 'Revisa este cigarrillo anterior';
+        return l10n.reviewPastCigarette;
 
       case CigarreteStatus.planed:
-        return 'Programado para las ${_formatTime()}';
+        return l10n.scheduledFor(_formatTime());
     }
   }
 
@@ -89,6 +91,8 @@ class CigaretteListItem extends StatelessWidget {
   }
 
   Future<void> _showActionModal(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
+    final localizedNotes = PlannerAdvice.localize(l10n, notes);
     final action = await showModalBottomSheet<CigaretteAction>(
       context: context,
       showDragHandle: true,
@@ -101,36 +105,39 @@ class CigaretteListItem extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '¿Qué pasó con este cigarrillo?',
+                  l10n.whatHappened,
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
 
                 const SizedBox(height: 8),
 
                 Text(
-                  'Estaba programado para las ${_formatTime()}',
+                  l10n.scheduledFor(_formatTime()),
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
 
                 if (_hasNotes) ...[
                   const SizedBox(height: 8),
                   Text(
-                    'Sugerencia',
+                    l10n.suggestion,
                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
                       color: Theme.of(context).colorScheme.primary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(notes!, style: Theme.of(context).textTheme.bodySmall),
+                  Text(
+                    localizedNotes,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
                 ],
 
                 const SizedBox(height: 16),
 
                 _ActionTile(
                   icon: Icons.smoking_rooms,
-                  title: 'Lo fumé',
-                  subtitle: 'Fumé este cigarrillo',
+                  title: l10n.smokedIt,
+                  subtitle: l10n.smokedThisCigarette,
                   onTap: () {
                     Navigator.pop(context, CigaretteAction.smoked);
                   },
@@ -138,8 +145,8 @@ class CigaretteListItem extends StatelessWidget {
 
                 _ActionTile(
                   icon: Icons.close,
-                  title: 'No lo fumé',
-                  subtitle: 'Decidí no fumarlo',
+                  title: l10n.didNotSmoke,
+                  subtitle: l10n.choseNotToSmoke,
                   onTap: () {
                     Navigator.pop(context, CigaretteAction.notSmoked);
                   },
@@ -158,6 +165,8 @@ class CigaretteListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final localizedNotes = PlannerAdvice.localize(l10n, notes);
     final color = _statusColor(context);
     final isPending = status == CigarreteStatus.planed;
 
@@ -255,13 +264,13 @@ class CigaretteListItem extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                _statusTitle(),
+                                _statusTitle(l10n),
                                 style: Theme.of(context).textTheme.titleMedium
                                     ?.copyWith(fontWeight: FontWeight.w600),
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                _statusSubtitle(),
+                                _statusSubtitle(l10n),
                                 style: Theme.of(context).textTheme.bodySmall
                                     ?.copyWith(
                                       color: Theme.of(context)
@@ -285,7 +294,7 @@ class CigaretteListItem extends StatelessWidget {
                                     const SizedBox(width: 4),
                                     Expanded(
                                       child: Text(
-                                        notes!,
+                                        localizedNotes,
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                         style: Theme.of(context)
@@ -372,6 +381,7 @@ class UnplannedSmokingEventListItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const color = Colors.deepOrange;
+    final l10n = AppLocalizations.of(context)!;
     final hasTrigger = trigger.trim().isNotEmpty;
     final hasNotes = notes.trim().isNotEmpty;
 
@@ -456,15 +466,15 @@ class UnplannedSmokingEventListItem extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Cigarrillo no planificado',
+                            l10n.unplannedCigarette,
                             style: Theme.of(context).textTheme.titleMedium
                                 ?.copyWith(fontWeight: FontWeight.w600),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             hasTrigger
-                                ? 'Desencadenante: $trigger'
-                                : 'Registrado fuera del plan',
+                                ? l10n.triggerLabel(trigger)
+                                : l10n.recordedOutsidePlan,
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
                           if (hasNotes) ...[

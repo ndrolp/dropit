@@ -1,3 +1,5 @@
+import 'package:dropit/l10n/app_localizations.dart';
+
 class FagerstromQuestion {
   final String question;
   final List<FagerstromAnswer> answers;
@@ -12,57 +14,56 @@ class FagerstromAnswer {
   const FagerstromAnswer({required this.text, required this.score});
 }
 
-const fagerstromQuestions = [
+List<FagerstromQuestion> fagerstromQuestions(AppLocalizations l10n) => [
   FagerstromQuestion(
-    question:
-        '¿Cuánto tiempo después de despertarse fuma su primer cigarrillo?',
+    question: 'How soon after waking do you smoke your first cigarette?',
     answers: [
-      FagerstromAnswer(text: 'Dentro de los 5 minutos', score: 3),
-      FagerstromAnswer(text: 'Entre 6 y 30 minutos', score: 2),
-      FagerstromAnswer(text: 'Entre 31 y 60 minutos', score: 1),
-      FagerstromAnswer(text: 'Después de 60 minutos', score: 0),
+      FagerstromAnswer(text: 'Within 5 minutes', score: 3),
+      FagerstromAnswer(text: '6–30 minutes', score: 2),
+      FagerstromAnswer(text: '31–60 minutes', score: 1),
+      FagerstromAnswer(text: 'After 60 minutes', score: 0),
     ],
   ),
 
   FagerstromQuestion(
-    question: '¿Le resulta difícil abstenerse de fumar en lugares donde está prohibido?',
+    question: 'Is it difficult not to smoke where smoking is forbidden?',
     answers: [
-      FagerstromAnswer(text: 'Sí', score: 1),
-      FagerstromAnswer(text: 'No', score: 0),
+      FagerstromAnswer(text: l10n.yes, score: 1),
+      FagerstromAnswer(text: l10n.no, score: 0),
     ],
   ),
 
   FagerstromQuestion(
-    question: '¿A qué cigarrillo le costaría más renunciar?',
+    question: 'Which cigarette would be hardest to give up?',
     answers: [
-      FagerstromAnswer(text: 'Al primero de la mañana', score: 1),
-      FagerstromAnswer(text: 'A cualquier otro', score: 0),
+      FagerstromAnswer(text: 'The first one in the morning', score: 1),
+      FagerstromAnswer(text: 'Any other', score: 0),
     ],
   ),
 
   FagerstromQuestion(
-    question: '¿Cuántos cigarrillos fuma al día?',
+    question: 'How many cigarettes do you smoke a day?',
     answers: [
-      FagerstromAnswer(text: '10 o menos', score: 0),
+      FagerstromAnswer(text: '10 or fewer', score: 0),
       FagerstromAnswer(text: '11–20', score: 1),
       FagerstromAnswer(text: '21–30', score: 2),
-      FagerstromAnswer(text: '31 o más', score: 3),
+      FagerstromAnswer(text: '31 or more', score: 3),
     ],
   ),
 
   FagerstromQuestion(
-    question: '¿Fuma con más frecuencia durante las primeras horas después de despertarse que durante el resto del día?',
+    question: 'Do you smoke more often in the first hours after waking than during the rest of the day?',
     answers: [
-      FagerstromAnswer(text: 'Sí', score: 1),
-      FagerstromAnswer(text: 'No', score: 0),
+      FagerstromAnswer(text: l10n.yes, score: 1),
+      FagerstromAnswer(text: l10n.no, score: 0),
     ],
   ),
 
   FagerstromQuestion(
-    question: '¿Fuma incluso cuando está tan enfermo que pasa la mayor parte del día en cama?',
+    question: 'Do you smoke even when you are so ill that you stay in bed?',
     answers: [
-      FagerstromAnswer(text: 'Sí', score: 1),
-      FagerstromAnswer(text: 'No', score: 0),
+      FagerstromAnswer(text: l10n.yes, score: 1),
+      FagerstromAnswer(text: l10n.no, score: 0),
     ],
   ),
 ];

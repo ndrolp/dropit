@@ -1,6 +1,9 @@
+import 'package:dropit/app/locale.dart';
 import 'package:dropit/app/theme.dart';
 import 'package:dropit/features/more/components/settings_menu.dart';
+import 'package:dropit/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -17,6 +20,14 @@ void main() {
         child: MaterialApp(
           theme: lightTheme,
           darkTheme: darkTheme,
+          locale: const Locale('es'),
+          supportedLocales: supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           home: const Scaffold(body: SettingsMenu()),
         ),
       ),

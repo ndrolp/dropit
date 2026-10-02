@@ -1,6 +1,8 @@
+import 'package:dropit/app/locale.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/app/theme.dart';
 import 'package:dropit/core/services/plan_notification_service.dart';
+import 'package:dropit/l10n/app_localizations.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -349,13 +351,15 @@ class ThemeSettingsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     final themeMode = ref.watch(themeProvider);
+    final locale = ref.watch(localeProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Apariencia')),
+      appBar: AppBar(title: Text(l10n.appearance)),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          const Text('Elige cómo quieres ver Dropit.'),
+          Text(l10n.appearanceDescription),
           const SizedBox(height: 20),
           Card(
             child: RadioGroup<ThemeMode>(
@@ -365,18 +369,41 @@ class ThemeSettingsPage extends ConsumerWidget {
                   ref.read(themeProvider.notifier).state = value;
                 }
               },
-              child: const Column(
+              child: Column(
                 children: [
                   RadioListTile<ThemeMode>(
                     value: ThemeMode.light,
-                    title: Text('Modo claro'),
-                    secondary: Icon(Icons.light_mode_outlined),
+                    title: Text(l10n.lightMode),
+                    secondary: const Icon(Icons.light_mode_outlined),
                   ),
                   RadioListTile<ThemeMode>(
                     value: ThemeMode.dark,
-                    title: Text('Modo oscuro'),
-                    secondary: Icon(Icons.dark_mode_outlined),
+                    title: Text(l10n.darkMode),
+                    secondary: const Icon(Icons.dark_mode_outlined),
                   ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
+          Text(l10n.language, style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 8),
+          Card(
+            child: RadioGroup<String?>(
+              groupValue: locale?.languageCode,
+              onChanged: (value) => _setLocale(ref, value),
+              child: Column(
+                children: [
+                  RadioListTile<String?>(
+                    value: null,
+                    title: Text(l10n.systemLanguage),
+                    secondary: const Icon(Icons.language_outlined),
+                  ),
+                  for (final supportedLocale in supportedLocales)
+                    RadioListTile<String?>(
+                      value: supportedLocale.languageCode,
+                      title: Text(_languageLabel(l10n, supportedLocale)),
+                    ),
                 ],
               ),
             ),
@@ -384,6 +411,24 @@ class ThemeSettingsPage extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _setLocale(WidgetRef ref, String? localeCode) async {
+    ref.read(localeProvider.notifier).state = localeCode == null
+        ? null
+        : Locale(localeCode);
+    await ref.read(databaseProvider).appSettingsDao.saveLocaleCode(localeCode);
+  }
+
+  String _languageLabel(AppLocalizations l10n, Locale locale) {
+    return switch (locale.languageCode) {
+      'es' => l10n.spanish,
+      'en' => l10n.english,
+      'pt' => l10n.portuguese,
+      'fr' => l10n.french,
+      'de' => l10n.german,
+      _ => locale.languageCode,
+    };
   }
 }
 

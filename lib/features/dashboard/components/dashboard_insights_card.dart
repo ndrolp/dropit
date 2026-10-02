@@ -1,4 +1,6 @@
+import 'package:dropit/core/models/planner_advice.dart';
 import 'package:dropit/features/dashboard/dashboard_insights.dart';
+import 'package:dropit/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 class DashboardInsightsCard extends StatelessWidget {
@@ -19,6 +21,7 @@ class DashboardInsightsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final pendingTime = insights.pendingTime;
     final isOverdue = pendingTime != null && pendingTime.isBefore(now);
 
@@ -37,7 +40,7 @@ class DashboardInsightsCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Más datos para hoy',
+                    l10n.moreDataToday,
                     style: Theme.of(context).textTheme.titleMedium
                         ?.copyWith(fontWeight: FontWeight.bold),
                   ),
@@ -51,9 +54,9 @@ class DashboardInsightsCard extends StatelessWidget {
                     ? Icons.priority_high_outlined
                     : Icons.schedule_outlined,
                 title: isOverdue
-                    ? 'Cigarrillo pendiente desde ${_formatTime(pendingTime)}'
-                    : 'Próximo cigarrillo a las ${_formatTime(pendingTime)}',
-                subtitle: insights.pendingAdvice,
+                    ? l10n.pendingSince(_formatTime(pendingTime))
+                    : l10n.nextCigaretteAt(_formatTime(pendingTime)),
+                subtitle: PlannerAdvice.localize(l10n, insights.pendingAdvice),
                 color: isOverdue
                     ? Theme.of(context).colorScheme.error
                     : Theme.of(context).colorScheme.primary,
@@ -63,7 +66,7 @@ class DashboardInsightsCard extends StatelessWidget {
               const SizedBox(height: 16),
               _InsightRow(
                 icon: Icons.local_fire_department_outlined,
-                title: 'Desencadenante más frecuente',
+                title: l10n.mostFrequentTrigger,
                 subtitle: insights.topUnplannedTrigger,
                 color: Theme.of(context).colorScheme.error,
               ),
@@ -72,8 +75,8 @@ class DashboardInsightsCard extends StatelessWidget {
               const SizedBox(height: 16),
               _InsightRow(
                 icon: Icons.add_alert_outlined,
-                title: '${insights.totalUnplanned} cigarrillos no planificados',
-                subtitle: 'Registrados en total',
+                title: l10n.unplannedCigarettes(insights.totalUnplanned),
+                subtitle: l10n.recordedTotal,
                 color: Theme.of(context).colorScheme.tertiary,
               ),
             ],
@@ -82,9 +85,9 @@ class DashboardInsightsCard extends StatelessWidget {
               _InsightRow(
                 icon: Icons.flag_outlined,
                 title: insights.daysUntilTarget == 0
-                    ? 'Tu fecha objetivo es hoy'
-                    : 'Faltan ${insights.daysUntilTarget} días para tu objetivo',
-                subtitle: 'Sigue construyendo tu progreso.',
+                    ? l10n.targetToday
+                    : l10n.daysUntilTarget(insights.daysUntilTarget!),
+                subtitle: l10n.keepProgress,
                 color: Theme.of(context).colorScheme.primary,
               ),
             ],

@@ -1,6 +1,7 @@
 import 'package:dropit/app/navigation/add_action_sheet.dart';
 import 'package:dropit/app/navigation/add_navigation_button.dart';
 import 'package:dropit/app/router_destinations.dart';
+import 'package:dropit/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -23,6 +24,7 @@ class AppBottomNavigation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
 
     return NavigationBar(
       height: 72,
@@ -59,7 +61,14 @@ class AppBottomNavigation extends StatelessWidget {
             size: 24,
             color: colorScheme.primary,
           ),
-          label: destination.label,
+          label: switch (destination.labelKey) {
+            'home' => l10n.home,
+            'plan' => l10n.plan,
+            'add' => l10n.add,
+            'records' => l10n.records,
+            'more' => l10n.more,
+            _ => destination.labelKey,
+          },
         );
       }),
     );

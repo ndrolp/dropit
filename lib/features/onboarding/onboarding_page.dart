@@ -13,6 +13,7 @@ import 'package:dropit/features/onboarding/components/onboarding_loading_view.da
 import 'package:dropit/features/user_data/components/user_data_recollection_section.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:dropit/l10n/app_localizations.dart';
 
 class OnboardingPage extends ConsumerStatefulWidget {
   const new({super.key});
@@ -92,7 +93,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
 
         return FagerstromTest(
           key: const ValueKey(3),
-          questions: fagerstromQuestions,
+          questions: fagerstromQuestions(AppLocalizations.of(context)!),
           onCompleted: (score, answers) async {
             await db.fagerstromResultDao.insertFagerstromResult(
               FagerstromResultCompanion.insert(
@@ -123,6 +124,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     if (_checkingExistingData) {
       return const Scaffold(body: SafeArea(child: OnboardingLoadingView()));
     }
@@ -137,12 +139,12 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                 Row(
                   children: [
                     Text(
-                      'Tu plan',
+                      l10n.onboardingPlan,
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     const Spacer(),
                     Text(
-                      '$_currentPageIndex de 4',
+                      l10n.stepOf(_currentPageIndex, 4),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],

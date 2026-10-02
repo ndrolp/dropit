@@ -9,6 +9,7 @@ import 'package:dropit/features/dashboard/components/daily_plan_progress_card.da
 import 'package:dropit/features/dashboard/components/pending_confirmations_card.dart';
 import 'package:dropit/features/dashboard/dashboard_insights.dart';
 import 'package:dropit/features/dashboard/dashboard_metrics.dart';
+import 'package:dropit/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -120,13 +121,14 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final metrics = _metrics;
     final insights = _insights;
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
     }
     if (metrics == null || insights == null) {
-      return const Center(child: Text('No se pudo cargar el resumen de hoy.'));
+      return Center(child: Text(l10n.todaySummaryError));
     }
 
     return RefreshIndicator(
@@ -136,13 +138,13 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
         padding: const EdgeInsets.all(20),
         children: [
           Text(
-            'Hoy',
+            l10n.today,
             style: Theme.of(context).textTheme.displaySmall
                 ?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 4),
           Text(
-            'Tu plan, progreso y ahorro en un solo lugar.',
+            l10n.todaySubtitle,
             style: Theme.of(context).textTheme.bodyMedium,
           ),
           const SizedBox(height: 28),

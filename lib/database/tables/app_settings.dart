@@ -8,5 +8,6 @@ class AppSettings extends Table {
       boolean().withDefault(const Constant(false))();
   IntColumn get reminderTimeMinutes =>
       integer().withDefault(const Constant(20 * 60))();
+  TextColumn get localeCode => text().nullable()();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:dropit/l10n/app_localizations.dart';
 
 class FagerstromResultSection extends StatelessWidget {
   final int score;
@@ -10,37 +11,24 @@ class FagerstromResultSection extends StatelessWidget {
     required this.onFinish,
   });
 
-  String get dependencyLevel {
+  String dependencyLevel(AppLocalizations l10n) {
     if (score <= 2) {
-      return 'Muy baja';
+      return l10n.dependencyVeryLow;
     } else if (score <= 4) {
-      return 'Baja';
+      return l10n.dependencyLow;
     } else if (score == 5) {
-      return 'Moderada';
+      return l10n.dependencyModerate;
     } else if (score <= 7) {
-      return 'Alta';
+      return l10n.dependencyHigh;
     } else {
-      return 'Muy alta';
-    }
-  }
-
-  String get description {
-    if (score <= 2) {
-      return 'Tu nivel de dependencia a la nicotina es muy bajo.';
-    } else if (score <= 4) {
-      return 'Tu nivel de dependencia a la nicotina es bajo.';
-    } else if (score == 5) {
-      return 'Tu nivel de dependencia a la nicotina es moderado.';
-    } else if (score <= 7) {
-      return 'Tu nivel de dependencia a la nicotina es alto.';
-    } else {
-      return 'Tu nivel de dependencia a la nicotina es muy alto.';
+      return l10n.dependencyVeryHigh;
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -64,7 +52,7 @@ class FagerstromResultSection extends StatelessWidget {
         ),
         const SizedBox(height: 20),
         Text(
-          'Test completado',
+          l10n.testCompleted,
           style: theme.textTheme.headlineMedium,
           textAlign: TextAlign.center,
         ),
@@ -78,7 +66,7 @@ class FagerstromResultSection extends StatelessWidget {
         ),
 
         Text(
-          'de 10 puntos',
+          l10n.pointsOutOfTen,
           style: theme.textTheme.bodyLarge,
           textAlign: TextAlign.center,
         ),
@@ -86,7 +74,7 @@ class FagerstromResultSection extends StatelessWidget {
         const SizedBox(height: 24),
 
         Text(
-          dependencyLevel,
+          dependencyLevel(l10n),
           style: theme.textTheme.headlineSmall,
           textAlign: TextAlign.center,
         ),
@@ -94,14 +82,14 @@ class FagerstromResultSection extends StatelessWidget {
         const SizedBox(height: 16),
 
         Text(
-          description,
+          l10n.dependencyDescription(dependencyLevel(l10n).toLowerCase()),
           style: theme.textTheme.bodyLarge,
           textAlign: TextAlign.center,
         ),
 
         const Spacer(),
 
-        FilledButton(onPressed: onFinish, child: const Text('Finalizar')),
+        FilledButton(onPressed: onFinish, child: Text(l10n.finish)),
       ],
     );
   }

@@ -1,6 +1,7 @@
 import 'package:dropit/database/database.dart';
 import 'package:dropit/features/plan/components/cigarette_list_item.dart';
 import 'package:dropit/features/plan/components/plan_timeline_entry.dart';
+import 'package:dropit/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 class CigarettePlanList extends StatelessWidget {
@@ -26,7 +27,7 @@ class CigarettePlanList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (loading) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.all(32),
         child: Center(child: CircularProgressIndicator()),
       );
@@ -37,9 +38,11 @@ class CigarettePlanList extends StatelessWidget {
       unplannedEvents: unplannedEvents,
     );
     if (entries.isEmpty) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.all(32),
-        child: Center(child: Text('No hay plan disponible')),
+        child: Center(
+          child: Text(AppLocalizations.of(context)!.noPlanAvailable),
+        ),
       );
     }
 

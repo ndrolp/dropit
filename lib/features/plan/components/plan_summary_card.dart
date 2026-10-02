@@ -3,6 +3,7 @@ import 'package:dropit/core/models/current_smokes.dart';
 import 'package:dropit/features/plan/components/plan_stat_row.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:dropit/l10n/app_localizations.dart';
 
 class PlanSummaryCard extends StatelessWidget {
   final CurrentSmokes? currentSmokes;
@@ -11,6 +12,7 @@ class PlanSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     if (currentSmokes == null) {
       return const SizedBox.shrink();
     }
@@ -35,8 +37,8 @@ class PlanSummaryCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Plan del día',
+          Text(
+            l10n.dayPlan,
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
 
@@ -51,6 +53,7 @@ class PlanSummaryCard extends StatelessWidget {
                 missed: missed,
                 extras: extras,
                 percentage: percentage,
+                completed: l10n.completed,
               ),
 
               const SizedBox(width: 20),
@@ -61,7 +64,7 @@ class PlanSummaryCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     PlanStatRow(
-                      label: 'Planeados',
+                      label: l10n.planned,
                       value: '$total',
                       icon: Icons.event_note,
                     ),
@@ -69,7 +72,7 @@ class PlanSummaryCard extends StatelessWidget {
                     const SizedBox(height: 8),
 
                     PlanStatRow(
-                      label: 'Fumados',
+                      label: l10n.smoked,
                       value: '$smoked',
                       icon: Icons.smoking_rooms,
                     ),
@@ -77,7 +80,7 @@ class PlanSummaryCard extends StatelessWidget {
                     const SizedBox(height: 8),
 
                     PlanStatRow(
-                      label: 'Pendientes',
+                      label: l10n.pending,
                       value: '$remaining',
                       icon: Icons.schedule,
                     ),
@@ -85,7 +88,7 @@ class PlanSummaryCard extends StatelessWidget {
                     const SizedBox(height: 8),
 
                     PlanStatRow(
-                      label: 'No fumados',
+                      label: l10n.notSmoked,
                       value: '$missed',
                       icon: Icons.check_circle_outline,
                     ),
@@ -94,7 +97,7 @@ class PlanSummaryCard extends StatelessWidget {
                       const SizedBox(height: 8),
 
                       PlanStatRow(
-                        label: 'Extras',
+                        label: l10n.extras,
                         value: '$extras',
                         icon: Icons.add_circle_outline,
                       ),
@@ -115,6 +118,7 @@ class PlanSummaryCard extends StatelessWidget {
     required int missed,
     required int extras,
     required int percentage,
+    required String completed,
   }) {
     return SizedBox(
       width: 150,
@@ -176,7 +180,7 @@ class PlanSummaryCard extends StatelessWidget {
                 ),
               ),
 
-              const Text('completado', style: TextStyle(fontSize: 11)),
+              Text(completed, style: const TextStyle(fontSize: 11)),
             ],
           ),
         ],

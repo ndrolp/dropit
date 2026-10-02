@@ -1,11 +1,13 @@
 import 'package:dropit/app/theme.dart';
 import 'package:flutter/material.dart';
+import 'package:dropit/l10n/app_localizations.dart';
 
 class OnboardingLoadingView extends StatelessWidget {
   const OnboardingLoadingView({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -27,14 +29,14 @@ class OnboardingLoadingView extends StatelessWidget {
             ),
             const SizedBox(height: 24),
             Text(
-              'Preparando tu progreso',
+              l10n.loadingProgress,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.headlineSmall
                   ?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Text(
-              'Estamos comprobando tu plan y tus registros.',
+              l10n.loadingDescription,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium
                   ?.copyWith(color: AppColors.textSecondary),

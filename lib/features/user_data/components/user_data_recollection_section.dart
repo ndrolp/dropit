@@ -3,6 +3,7 @@ import 'package:dropit/core/components/custom_text_field.dart';
 import 'package:dropit/database/database.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:dropit/l10n/app_localizations.dart';
 
 class UserDataRecollectionSection extends ConsumerStatefulWidget {
   const new({super.key, required this.onNextPressed});
@@ -33,6 +34,7 @@ class _UserDataRecollectionSectionState
   @override
   Widget build(BuildContext context) {
     final db = ref.read(databaseProvider);
+    final l10n = AppLocalizations.of(context)!;
     return ListView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.only(bottom: 24),
@@ -43,37 +45,37 @@ class _UserDataRecollectionSectionState
         ),
         const SizedBox(height: 16),
         Text(
-          'Crearemos tu perfil',
+          l10n.profileTitle,
           style: Theme.of(context).textTheme.headlineSmall
               ?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
         Text(
-          'Usaremos estos datos para adaptar tu plan y calcular tu ahorro.',
+          l10n.profileDescription,
           style: Theme.of(context).textTheme.bodyMedium,
         ),
         const SizedBox(height: 28),
         CustomTextField(
           controller: cigarettesPerDayController,
-          label: 'Cigarrillos al día',
+          label: l10n.cigarettesPerDay,
           keyboardType: TextInputType.number,
         ),
         const SizedBox(height: 16),
         CustomTextField(
           controller: pricePerPackController,
-          label: 'Precio por paquete',
+          label: l10n.pricePerPack,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
         ),
         const SizedBox(height: 16),
         CustomTextField(
           controller: cigarettesPerPackController,
-          label: 'Cigarrillos por paquete',
+          label: l10n.cigarettesPerPack,
           keyboardType: TextInputType.number,
         ),
         const SizedBox(height: 16),
         CustomTextField(
           controller: minutesToFirstCigaretteController,
-          label: 'Minutos hasta el primer cigarrillo',
+          label: l10n.minutesToFirstCigarette,
           keyboardType: TextInputType.number,
         ),
         const SizedBox(height: 28),
@@ -102,7 +104,7 @@ class _UserDataRecollectionSectionState
                 cigarettesPerPack == null ||
                 firstCigaretteMinutes == null) {
               messenger.showSnackBar(
-                const SnackBar(content: Text('Introduce valores válidos')),
+                SnackBar(content: Text(l10n.enterValidValues)),
               );
 
               return;
@@ -128,11 +130,11 @@ class _UserDataRecollectionSectionState
               if (!mounted) return;
 
               messenger.showSnackBar(
-                const SnackBar(content: Text('No se pudo guardar el perfil')),
+                SnackBar(content: Text(l10n.saveProfileError)),
               );
             }
           },
-          child: const Text('Continuar'),
+          child: Text(l10n.continueLabel),
         ),
       ],
     );

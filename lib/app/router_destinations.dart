@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 
 class Destination {
-  const Destination({required this.label, required this.icon});
+  const Destination({required this.labelKey, required this.icon});
 
-  final String label;
+  final String labelKey;
   final IconData icon;
 }
 
 const destinations = <Destination>[
-  Destination(label: 'Inicio', icon: Icons.home_outlined),
-  Destination(label: 'Plan', icon: Icons.calendar_month_outlined),
-  Destination(label: 'Añadir', icon: Icons.plus_one),
-  Destination(label: 'Registro', icon: Icons.bar_chart),
-  Destination(label: 'Más', icon: Icons.menu_outlined),
+  Destination(labelKey: 'home', icon: Icons.home_outlined),
+  Destination(labelKey: 'plan', icon: Icons.calendar_month_outlined),
+  Destination(labelKey: 'add', icon: Icons.plus_one),
+  Destination(labelKey: 'records', icon: Icons.bar_chart),
+  Destination(labelKey: 'more', icon: Icons.menu_outlined),
 ];
 
 class Routes {

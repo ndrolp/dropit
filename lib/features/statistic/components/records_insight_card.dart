@@ -1,6 +1,7 @@
 import 'package:dropit/app/theme.dart';
 import 'package:dropit/features/statistic/records_analytics.dart';
 import 'package:flutter/material.dart';
+import 'package:dropit/l10n/app_localizations.dart';
 
 class RecordsInsightCard extends StatelessWidget {
   const RecordsInsightCard({super.key, required this.analytics});
@@ -9,6 +10,7 @@ class RecordsInsightCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final bestDay = analytics.bestAdherenceDay;
     final hasData = analytics.totalPlanned > 0 || analytics.totalUnplanned > 0;
     if (!hasData) {
@@ -30,7 +32,7 @@ class RecordsInsightCard extends StatelessWidget {
               const Icon(Icons.lightbulb_outline, color: AppColors.greenDark),
               const SizedBox(width: 8),
               Text(
-                'Datos útiles',
+                l10n.usefulData,
                 style: Theme.of(context).textTheme.titleMedium
                     ?.copyWith(fontWeight: FontWeight.bold),
               ),
@@ -39,20 +41,19 @@ class RecordsInsightCard extends StatelessWidget {
           if (bestDay != null) ...[
             const SizedBox(height: 12),
             Text(
-              'Mejor adherencia: ${bestDay.adherencePercent}% el ${bestDay.date.day}/${bestDay.date.month}.',
+              l10n.bestAdherence(
+                bestDay.adherencePercent,
+                '${bestDay.date.day}/${bestDay.date.month}',
+              ),
             ),
           ],
           if (analytics.topUnplannedTrigger != null) ...[
             const SizedBox(height: 8),
-            Text(
-              'Desencadenante no planificado más frecuente: ${analytics.topUnplannedTrigger}.',
-            ),
+            Text(l10n.frequentUnplannedTrigger(analytics.topUnplannedTrigger!)),
           ],
           if (analytics.totalMissed > 0) ...[
             const SizedBox(height: 8),
-            Text(
-              'Cigarrillos omitidos: ${analytics.totalMissed}. Cada omisión cuenta.',
-            ),
+            Text(l10n.skippedInsight(analytics.totalMissed)),
           ],
         ],
       ),

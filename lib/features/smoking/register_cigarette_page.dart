@@ -1,4 +1,5 @@
 import 'package:dropit/app/router_destinations.dart';
+import 'package:dropit/core/models/planner_advice.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/core/services/plan_notification_service.dart';
 import 'package:dropit/database/tables/planed_cigarrete.dart';
@@ -7,6 +8,7 @@ import 'package:drift/drift.dart' as drift;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:dropit/l10n/app_localizations.dart';
 
 class RegisterCigarettePage extends ConsumerStatefulWidget {
   const RegisterCigarettePage({super.key});
@@ -145,6 +147,7 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
   }
 
   Future<void> _selectPlannedCigarette() async {
+    final l10n = AppLocalizations.of(context)!;
     final selected = await showModalBottomSheet<PlanedCigarreteData>(
       context: context,
       showDragHandle: true,
@@ -155,7 +158,7 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             children: [
               Text(
-                'Selecciona el cigarrillo planificado',
+                l10n.selectPlanned,
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const SizedBox(height: 8),
@@ -163,12 +166,17 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
                 ListTile(
                   leading: const Icon(Icons.schedule),
                   title: Text(
-                    'Cigarrillo ${index + 1} · ${_formatTime(_pendingCigarettes[index].planedTime)}',
+                    '${l10n.cigaretteNumber(index + 1)} · ${_formatTime(_pendingCigarettes[index].planedTime)}',
                   ),
                   subtitle:
                       _pendingCigarettes[index].notes?.trim().isNotEmpty ??
                           false
-                      ? Text(_pendingCigarettes[index].notes!)
+                      ? Text(
+                          PlannerAdvice.localize(
+                            l10n,
+                            _pendingCigarettes[index].notes,
+                          ),
+                        )
                       : null,
                   selected:
                       _selectedPlannedCigarette?.id ==
@@ -196,8 +204,8 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
     }
     if (_selectedDateTime.isAfter(DateTime.now())) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('No puedes registrar un cigarrillo en el futuro.'),
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.futureCigaretteError),
         ),
       );
       return;
@@ -205,8 +213,8 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
     final selectedPlannedCigarette = _selectedPlannedCigarette;
     if (_planned && selectedPlannedCigarette == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Selecciona un cigarrillo planificado primero.'),
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.selectPlannedFirst),
         ),
       );
       return;
@@ -247,10 +255,8 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'No se pudo guardar el cigarrillo. Inténtalo de nuevo.',
-            ),
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.saveCigaretteError),
           ),
         );
       }
@@ -275,7 +281,7 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
         dateTime.day == today.day;
 
     if (isToday) {
-      return 'Today, $hour:$minute';
+      return AppLocalizations.of(context)!.todayAt('$hour:$minute');
     }
 
     return '${dateTime.day}/${dateTime.month}/${dateTime.year} • $hour:$minute';
@@ -291,6 +297,7 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = AppLocalizations.of(context)!;
 
     return PopScope(
       canPop: false,
@@ -300,7 +307,7 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
         }
       },
       child: Scaffold(
-        appBar: AppBar(title: const Text('Registrar cigarrillo')),
+        appBar: AppBar(title: Text(l10n.registerCigarette)),
         body: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
@@ -321,21 +328,21 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Registra lo que has fumado',
+                  l10n.registerCigaretteHeading,
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Tus registros ayudan a ajustar el próximo plan.',
+                  l10n.registerCigaretteDescription,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),
                 ),
                 const SizedBox(height: 28),
                 Text(
-                  '¿Cuándo fumaste?',
+                  l10n.whenDidYouSmoke,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -346,14 +353,14 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
                 _SettingsTile(
                   icon: Icons.schedule_rounded,
                   title: _formatDateTime(_selectedDateTime),
-                  subtitle: 'Tap to change',
+                  subtitle: l10n.tapToChange,
                   onTap: _selectDateTime,
                 ),
 
                 const SizedBox(height: 28),
 
                 Text(
-                  '¿Estaba planificado?',
+                  l10n.wasPlanned,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -365,7 +372,7 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
                   children: [
                     Expanded(
                       child: _ChoiceButton(
-                        label: 'Sí',
+                        label: l10n.yes,
                         selected: _planned,
                         onTap: () {
                           setState(() {
@@ -378,7 +385,7 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: _ChoiceButton(
-                        label: 'No',
+                        label: l10n.no,
                         selected: !_planned,
                         onTap: () {
                           setState(() {
@@ -394,28 +401,25 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
                 if (_planned) ...[
                   const SizedBox(height: 28),
                   Text(
-                    '¿Qué cigarrillo del plan fumaste?',
+                    l10n.whichPlannedCigarette,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   const SizedBox(height: 10),
                   if (!_isToday(_selectedDateTime))
-                    const Text(
-                      'Solo puedes asociar un cigarrillo planificado para hoy.',
-                    )
+                    Text(l10n.onlyTodayAssociation)
                   else if (_loadingPlannedCigarettes)
                     const Center(child: CircularProgressIndicator())
                   else if (_selectedPlannedCigarette == null)
-                    const Text(
-                      'No hay cigarrillos pendientes en el plan de hoy.',
-                    )
+                    Text(l10n.noPendingToday)
                   else
                     _SettingsTile(
                       icon: Icons.schedule_rounded,
-                      title:
-                          'Programado para ${_formatTime(_selectedPlannedCigarette!.planedTime)}',
-                      subtitle: 'El más cercano; toca para cambiarlo',
+                      title: l10n.scheduledFor(
+                        _formatTime(_selectedPlannedCigarette!.planedTime),
+                      ),
+                      subtitle: l10n.tapToChange,
                       onTap: _selectPlannedCigarette,
                     ),
                 ],
@@ -423,7 +427,7 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
                 const SizedBox(height: 28),
 
                 Text(
-                  '¿Qué lo desencadenó?',
+                  l10n.whatTriggeredIt,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -433,9 +437,11 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
 
                 DropdownButtonFormField<String>(
                   initialValue: _selectedTrigger,
-                  decoration: const InputDecoration(
-                    hintText: 'Selecciona un desencadenante',
-                    prefixIcon: Icon(Icons.local_fire_department_outlined),
+                  decoration: InputDecoration(
+                    hintText: l10n.selectTrigger,
+                    prefixIcon: const Icon(
+                      Icons.local_fire_department_outlined,
+                    ),
                   ),
                   items: _triggers.map((trigger) {
                     return DropdownMenuItem(
@@ -453,7 +459,7 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
                 const SizedBox(height: 28),
 
                 Text(
-                  'Notas',
+                  l10n.notes,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -465,9 +471,9 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
                   controller: _notesController,
                   maxLines: 4,
                   textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(
-                    hintText: '¿Cómo te sentías? ¿Qué ocurrió?',
-                    prefixIcon: Padding(
+                  decoration: InputDecoration(
+                    hintText: l10n.howDidYouFeel,
+                    prefixIcon: const Padding(
                       padding: EdgeInsets.only(bottom: 56),
                       child: Icon(Icons.notes_rounded),
                     ),
@@ -494,7 +500,7 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
                           )
                         : const Icon(Icons.check_rounded),
                     label: Text(
-                      _saving ? 'Guardando...' : 'Guardar cigarrillo',
+                      _saving ? l10n.saving : l10n.saveCigarette,
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,

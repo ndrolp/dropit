@@ -1,4 +1,5 @@
 import 'package:dropit/features/dashboard/dashboard_metrics.dart';
+import 'package:dropit/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 class DashboardSavingsCard extends StatelessWidget {
@@ -8,6 +9,7 @@ class DashboardSavingsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Card(
       color: Theme.of(context).colorScheme.primaryContainer,
       child: Padding(
@@ -24,7 +26,7 @@ class DashboardSavingsCard extends StatelessWidget {
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Ahorro confirmado acumulado',
+                    l10n.cumulativeSavings,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       color: Theme.of(context).colorScheme.onPrimaryContainer,
                       fontWeight: FontWeight.w600,
@@ -39,7 +41,7 @@ class DashboardSavingsCard extends StatelessWidget {
                 Expanded(
                   child: _SavingsValue(
                     value: '${metrics.timeSavedMinutes} min',
-                    label: 'tiempo ahorrado',
+                    label: l10n.timeSaved,
                     icon: Icons.timer_outlined,
                     color: Theme.of(context).colorScheme.onPrimaryContainer,
                   ),
@@ -52,7 +54,7 @@ class DashboardSavingsCard extends StatelessWidget {
                 Expanded(
                   child: _SavingsValue(
                     value: metrics.moneySaved.toStringAsFixed(2),
-                    label: 'ahorro estimado',
+                    label: l10n.estimatedSavings,
                     icon: Icons.account_balance_wallet_outlined,
                     color: Theme.of(context).colorScheme.onPrimaryContainer,
                   ),
@@ -61,7 +63,7 @@ class DashboardSavingsCard extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'Basado en ${metrics.netSkipped} cigarrillo${metrics.netSkipped == 1 ? '' : 's'} omitido${metrics.netSkipped == 1 ? '' : 's'} sin reemplazar.',
+              l10n.savingsBasedOn(metrics.netSkipped),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.onPrimaryContainer,
               ),

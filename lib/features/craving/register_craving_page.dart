@@ -4,6 +4,7 @@ import 'package:drift/drift.dart' as drift;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:dropit/l10n/app_localizations.dart';
 
 class RegisterCravingPage extends ConsumerStatefulWidget {
   const RegisterCravingPage({super.key});
@@ -83,8 +84,8 @@ class _RegisterCravingPageState extends ConsumerState<RegisterCravingPage> {
     }
     if (_selectedDateTime.isAfter(DateTime.now())) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('No puedes registrar un antojo en el futuro.'),
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.futureCravingError),
         ),
       );
       return;
@@ -115,8 +116,8 @@ class _RegisterCravingPageState extends ConsumerState<RegisterCravingPage> {
       debugPrintStack(stackTrace: stackTrace);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('No se pudo guardar el antojo. Inténtalo de nuevo.'),
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.saveCravingError),
           ),
         );
       }
@@ -138,13 +139,14 @@ class _RegisterCravingPageState extends ConsumerState<RegisterCravingPage> {
         dateTime.month == today.month &&
         dateTime.day == today.day;
     return isToday
-        ? 'Hoy, $hour:$minute'
+        ? AppLocalizations.of(context)!.todayAt('$hour:$minute')
         : '${dateTime.day}/${dateTime.month}/${dateTime.year} · $hour:$minute';
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
 
     return PopScope(
       canPop: false,
@@ -154,10 +156,7 @@ class _RegisterCravingPageState extends ConsumerState<RegisterCravingPage> {
         }
       },
       child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Registrar antojo'),
-          centerTitle: true,
-        ),
+        appBar: AppBar(title: Text(l10n.registerCraving), centerTitle: true),
         body: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
@@ -178,21 +177,21 @@ class _RegisterCravingPageState extends ConsumerState<RegisterCravingPage> {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Registrar un antojo',
+                  l10n.registerCraving,
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Identificarlo ayuda a preparar tu próximo plan.',
+                  l10n.registerCravingDescription,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
                 const SizedBox(height: 28),
                 Text(
-                  '¿Cuándo lo sentiste?',
+                  l10n.whenDidYouFeelIt,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -201,12 +200,12 @@ class _RegisterCravingPageState extends ConsumerState<RegisterCravingPage> {
                 _SettingsTile(
                   icon: Icons.schedule_rounded,
                   title: _formatDateTime(_selectedDateTime),
-                  subtitle: 'Toca para cambiarlo',
+                  subtitle: l10n.tapToChange,
                   onTap: _selectDateTime,
                 ),
                 const SizedBox(height: 28),
                 Text(
-                  'Intensidad: ${_intensity.round()}/10',
+                  l10n.intensity(_intensity.round()),
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -225,7 +224,7 @@ class _RegisterCravingPageState extends ConsumerState<RegisterCravingPage> {
                 ),
                 const SizedBox(height: 20),
                 Text(
-                  '¿Qué lo desencadenó?',
+                  l10n.whatTriggeredIt,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -234,9 +233,11 @@ class _RegisterCravingPageState extends ConsumerState<RegisterCravingPage> {
                 DropdownButtonFormField<String>(
                   initialValue: _selectedTrigger,
                   isExpanded: true,
-                  decoration: const InputDecoration(
-                    hintText: 'Selecciona un desencadenante',
-                    prefixIcon: Icon(Icons.local_fire_department_outlined),
+                  decoration: InputDecoration(
+                    hintText: l10n.selectTrigger,
+                    prefixIcon: const Icon(
+                      Icons.local_fire_department_outlined,
+                    ),
                   ),
                   items: _triggers
                       .map(
@@ -255,10 +256,8 @@ class _RegisterCravingPageState extends ConsumerState<RegisterCravingPage> {
                 const SizedBox(height: 28),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('¿Pudiste resolverlo?'),
-                  subtitle: const Text(
-                    'Marca esta opción si el antojo ya pasó sin fumar.',
-                  ),
+                  title: Text(l10n.resolvedCraving),
+                  subtitle: Text(l10n.resolvedCravingDescription),
                   value: _resolved,
                   onChanged: (value) {
                     setState(() {
@@ -280,7 +279,7 @@ class _RegisterCravingPageState extends ConsumerState<RegisterCravingPage> {
                           )
                         : const Icon(Icons.check_rounded),
                     label: Text(
-                      _saving ? 'Guardando...' : 'Guardar antojo',
+                      _saving ? l10n.saving : l10n.saveCraving,
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,

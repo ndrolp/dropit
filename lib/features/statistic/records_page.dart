@@ -6,6 +6,7 @@ import 'package:dropit/features/statistic/components/records_summary.dart';
 import 'package:dropit/features/statistic/records_analytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:dropit/l10n/app_localizations.dart';
 
 class RecordsPage extends ConsumerStatefulWidget {
   const RecordsPage({super.key});
@@ -70,12 +71,13 @@ class _RecordsPageState extends ConsumerState<RecordsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final analytics = _analytics;
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
     }
     if (analytics == null) {
-      return const Center(child: Text('No se pudieron cargar tus registros.'));
+      return Center(child: Text(l10n.recordsLoadError));
     }
 
     return RefreshIndicator(
@@ -85,13 +87,13 @@ class _RecordsPageState extends ConsumerState<RecordsPage> {
         padding: const EdgeInsets.all(20),
         children: [
           Text(
-            'Tus registros',
+            l10n.yourRecords,
             style: Theme.of(context).textTheme.headlineSmall
                 ?.copyWith(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 4),
           Text(
-            'Compara tu plan con lo que realmente fumaste.',
+            l10n.recordsDescription,
             style: Theme.of(context).textTheme.bodyMedium,
           ),
           const SizedBox(height: 24),

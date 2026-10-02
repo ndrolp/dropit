@@ -1,6 +1,7 @@
 import 'package:dropit/features/fagerstrom/components/question_page.dart';
 import 'package:dropit/features/fagerstrom/model/questions.dart';
 import 'package:flutter/material.dart';
+import 'package:dropit/l10n/app_localizations.dart';
 
 class FagerstromTest extends StatefulWidget {
   final List<FagerstromQuestion> questions;
@@ -82,6 +83,7 @@ class _FagerstromTestState extends State<FagerstromTest> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       children: [
         Row(
@@ -101,12 +103,12 @@ class _FagerstromTestState extends State<FagerstromTest> {
             ),
             const SizedBox(width: 10),
             Text(
-              'Pregunta ${_currentPage + 1}',
+              l10n.questionNumber(_currentPage + 1),
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const Spacer(),
             Text(
-              'de ${widget.questions.length}',
+              l10n.ofTotal(widget.questions.length),
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
@@ -144,7 +146,7 @@ class _FagerstromTestState extends State<FagerstromTest> {
               Expanded(
                 child: OutlinedButton(
                   onPressed: _previous,
-                  child: const Text('Anterior'),
+                  child: Text(l10n.previous),
                 ),
               ),
 
@@ -155,8 +157,8 @@ class _FagerstromTestState extends State<FagerstromTest> {
                 onPressed: _answers[_currentPage] != null ? _next : null,
                 child: Text(
                   _currentPage == widget.questions.length - 1
-                      ? 'Finalizar'
-                      : 'Siguiente',
+                      ? l10n.finish
+                      : l10n.next,
                 ),
               ),
             ),

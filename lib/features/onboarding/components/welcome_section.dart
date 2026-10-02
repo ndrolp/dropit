@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:dropit/l10n/app_localizations.dart';
 
 class WelcomeSection extends StatelessWidget {
   const WelcomeSection({super.key, required this.onStartPressed});
@@ -8,6 +9,7 @@ class WelcomeSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -28,18 +30,18 @@ class WelcomeSection extends StatelessWidget {
         ),
         const SizedBox(height: 24),
         Text(
-          'Dejar de fumar,\nun día a la vez.',
+          l10n.welcomeTitle,
           style: Theme.of(context).textTheme.displayMedium
               ?.copyWith(fontWeight: FontWeight.w700, height: 1.1),
         ),
         const SizedBox(height: 16),
         Text(
-          'Crearemos un plan que se adapta a tus hábitos, comidas y antojos.',
+          l10n.welcomeDescription,
           style: Theme.of(context).textTheme.bodyLarge,
         ),
         const Spacer(),
         Text(
-          'Te llevará menos de 3 minutos.',
+          l10n.welcomeDuration,
           style: Theme.of(context).textTheme.bodySmall,
         ),
         const SizedBox(height: 12),
@@ -47,13 +49,13 @@ class WelcomeSection extends StatelessWidget {
           width: double.infinity,
           child: FilledButton(
             onPressed: onStartPressed,
-            child: const Text('Crear mi plan'),
+            child: Text(l10n.welcomeCta),
           ),
         ),
         const SizedBox(height: 8),
         Center(
           child: Text(
-            'Sin juicios. A tu ritmo.',
+            l10n.welcomeSupport,
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ),

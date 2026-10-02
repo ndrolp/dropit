@@ -1,6 +1,7 @@
 import 'package:dropit/app/theme.dart';
 import 'package:dropit/features/statistic/records_analytics.dart';
 import 'package:flutter/material.dart';
+import 'package:dropit/l10n/app_localizations.dart';
 
 class RecordsSummary extends StatelessWidget {
   const RecordsSummary({super.key, required this.analytics});
@@ -9,11 +10,12 @@ class RecordsSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Últimos 7 días',
+          l10n.lastSevenDays,
           style: Theme.of(context).textTheme.titleLarge
               ?.copyWith(fontWeight: FontWeight.bold),
         ),
@@ -22,7 +24,7 @@ class RecordsSummary extends StatelessWidget {
           children: [
             Expanded(
               child: _SummaryTile(
-                label: 'Planeados',
+                label: l10n.planned,
                 value: analytics.totalPlanned.toString(),
                 icon: Icons.event_note_outlined,
                 color: AppColors.green,
@@ -31,7 +33,7 @@ class RecordsSummary extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: _SummaryTile(
-                label: 'Fumados',
+                label: l10n.smoked,
                 value: analytics.totalActualSmoked.toString(),
                 icon: Icons.smoking_rooms_outlined,
                 color: AppColors.coral,
@@ -44,7 +46,7 @@ class RecordsSummary extends StatelessWidget {
           children: [
             Expanded(
               child: _SummaryTile(
-                label: 'Adherencia',
+                label: l10n.adherence,
                 value: '${analytics.adherencePercent}%',
                 icon: Icons.track_changes_outlined,
                 color: AppColors.greenDark,
@@ -53,7 +55,7 @@ class RecordsSummary extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: _SummaryTile(
-                label: 'No planificados',
+                label: l10n.unplanned,
                 value: analytics.totalUnplanned.toString(),
                 icon: Icons.add_alert_outlined,
                 color: AppColors.coral,

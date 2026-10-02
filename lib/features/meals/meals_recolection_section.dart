@@ -1,9 +1,9 @@
 import 'package:drift/drift.dart' as drift;
 import 'package:dropit/core/components/custom_time_field.dart';
 import 'package:dropit/database/database.dart';
-import 'package:dropit/database/tables/meal_schedule.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:dropit/l10n/app_localizations.dart';
 
 class MealsRecollectionSection extends ConsumerStatefulWidget {
   final VoidCallback onNextPressed;
@@ -66,16 +66,10 @@ class _MealsRecollectionSectionState
     }
   }
 
-  String _formatTime(TimeOfDay time) {
-    final hour = time.hour.toString().padLeft(2, '0');
-    final minute = time.minute.toString().padLeft(2, '0');
-
-    return '$hour:$minute';
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -98,7 +92,7 @@ class _MealsRecollectionSectionState
         ),
         const SizedBox(height: 16),
         Text(
-          '¿Cuándo sueles comer?',
+          l10n.mealsTitle,
           style: theme.textTheme.headlineMedium?.copyWith(
             fontWeight: FontWeight.bold,
           ),
@@ -107,7 +101,7 @@ class _MealsRecollectionSectionState
         const SizedBox(height: 8),
 
         Text(
-          'Indica aproximadamente a qué hora haces cada comida.',
+          l10n.mealsDescription,
           style: theme.textTheme.bodyLarge?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
@@ -121,7 +115,14 @@ class _MealsRecollectionSectionState
               return Padding(
                 padding: const EdgeInsets.only(bottom: 16),
                 child: CustomTimeField(
-                  label: entry.key,
+                  label: switch (entry.key) {
+                    'Desayuno' => l10n.breakfast,
+                    'Media mañana' => l10n.midMorning,
+                    'Almuerzo' => l10n.lunch,
+                    'Merienda' => l10n.afternoonSnack,
+                    'Cena' => l10n.dinner,
+                    _ => entry.key,
+                  },
                   selectedTime: entry.value,
                   onChanged: (time) {
                     setState(() {
@@ -144,7 +145,7 @@ class _MealsRecollectionSectionState
                   height: 20,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-              : const Text('Continuar'),
+              : Text(l10n.continueLabel),
         ),
 
         const SizedBox(height: 16),

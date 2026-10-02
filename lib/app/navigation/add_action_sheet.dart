@@ -1,4 +1,5 @@
 import 'package:dropit/app/router_destinations.dart';
+import 'package:dropit/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -39,6 +40,7 @@ class AddActionSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = AppLocalizations.of(context)!;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
@@ -47,7 +49,7 @@ class AddActionSheet extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Add',
+            l10n.addActionTitle,
             style: theme.textTheme.headlineSmall?.copyWith(
               fontWeight: FontWeight.bold,
             ),
@@ -58,8 +60,8 @@ class AddActionSheet extends StatelessWidget {
           _AddActionTile(
             icon: Icons.smoking_rooms,
             iconColor: colorScheme.primary,
-            title: 'Cigarette',
-            subtitle: 'Log a cigarette you smoked',
+            title: l10n.addCigarette,
+            subtitle: l10n.addCigaretteSubtitle,
             onTap: () {
               Navigator.pop(context);
               context.go(_registrationRoute(Routes.nestedRegisterCigarette));
@@ -69,8 +71,8 @@ class AddActionSheet extends StatelessWidget {
           _AddActionTile(
             icon: Icons.local_fire_department,
             iconColor: Colors.deepOrange,
-            title: 'Craving',
-            subtitle: 'Record a craving',
+            title: l10n.addCraving,
+            subtitle: l10n.addCravingSubtitle,
             onTap: () {
               Navigator.pop(context);
               context.go(_registrationRoute(Routes.nestedRegisterCraving));
@@ -90,7 +92,7 @@ class AddActionSheet extends StatelessWidget {
                 Navigator.pop(context);
               },
               icon: const Icon(Icons.close),
-              label: const Text('Cancel'),
+              label: Text(l10n.cancel),
             ),
           ),
         ],
