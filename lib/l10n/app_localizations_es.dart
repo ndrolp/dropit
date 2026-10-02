@@ -802,4 +802,118 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get plannerMealBuffer =>
       'La hora se ajustó para dejar margen antes de la comida.';
+
+  @override
+  String get smokeFreeLapseTitle => 'Un desliz no borra tu progreso';
+
+  @override
+  String get smokeFreeLapseDescription =>
+      '¿Quieres mantenerte sin fumar con apoyo o crear un plan breve de recuperación para el resto de hoy?';
+
+  @override
+  String get remainSmokeFree => 'Seguir sin fumar';
+
+  @override
+  String get createRecoveryPlan => 'Crear plan de recuperación';
+
+  @override
+  String get notificationPlanTitle => 'Tu cigarrillo planificado';
+
+  @override
+  String get notificationPlanBody =>
+      'Tómate un momento antes de decidir si fumar.';
+
+  @override
+  String get notificationPlanChannel => 'Recordatorios del plan diario';
+
+  @override
+  String get notificationLogCraving => 'Registrar antojo';
+
+  @override
+  String get notificationSmoked => 'Lo fumé';
+
+  @override
+  String get notificationSkipped => 'Lo omití';
+
+  @override
+  String get dataManagement => 'Datos y privacidad';
+
+  @override
+  String get dataManagementDescription =>
+      'Tu información permanece en este dispositivo. Puedes exportarla o restaurarla como archivo JSON.';
+
+  @override
+  String get exportData => 'Exportar datos';
+
+  @override
+  String get exportDataDescription =>
+      'Guarda todos los registros locales en un archivo JSON.';
+
+  @override
+  String get importData => 'Importar datos';
+
+  @override
+  String get importDataDescription =>
+      'Reemplaza los datos locales con una copia JSON validada.';
+
+  @override
+  String get deleteAllData => 'Eliminar todos los datos';
+
+  @override
+  String get deleteAllDataDescription =>
+      'Elimina permanentemente tu perfil, planes, registros y preferencias de este dispositivo.';
+
+  @override
+  String get exportComplete => 'Datos exportados.';
+
+  @override
+  String get importComplete => 'Datos importados.';
+
+  @override
+  String get invalidBackup =>
+      'Este archivo no es una copia de seguridad válida de DropIt.';
+
+  @override
+  String get dataOperationError =>
+      'No se pudo completar la operación de datos.';
+
+  @override
+  String get weeklyReview => 'Revisión semanal';
+
+  @override
+  String weeklyReduction(Object count) {
+    return '$count cigarrillos menos que tu referencia';
+  }
+
+  @override
+  String smokeFreeStreak(Object count) {
+    return 'Racha de $count días sin fumar';
+  }
+
+  @override
+  String hardestTrigger(Object trigger) {
+    return 'Desencadenante más difícil: $trigger';
+  }
+
+  @override
+  String hardestTime(Object time) {
+    return 'Hora más difícil: $time';
+  }
+
+  @override
+  String achievementsEarned(Object count) {
+    return '$count logros conseguidos';
+  }
+
+  @override
+  String get weeklyRecommendationCelebrate =>
+      'Sigue protegiendo las rutinas que te están funcionando.';
+
+  @override
+  String get weeklyRecommendationTrigger =>
+      'Prepara una alternativa breve para este desencadenante antes de que aparezca.';
+
+  @override
+  String get weeklyRecommendationTime =>
+      'Planea una pausa de cinco minutos antes de esta hora.';
 }

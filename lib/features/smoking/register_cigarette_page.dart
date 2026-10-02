@@ -2,6 +2,7 @@ import 'package:dropit/app/router_destinations.dart';
 import 'package:dropit/core/models/planner_advice.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/core/services/plan_notification_service.dart';
+import 'package:dropit/core/services/smoke_free_recovery_service.dart';
 import 'package:dropit/database/tables/planed_cigarrete.dart';
 import 'package:dropit/features/smoking/planned_cigarette_selection.dart';
 import 'package:drift/drift.dart' as drift;
@@ -226,6 +227,10 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
 
     try {
       final database = ref.read(databaseProvider);
+      final shouldOfferRecovery =
+          !_planned &&
+          _isToday(_selectedDateTime) &&
+          await SmokeFreeRecoveryService(database).isTodaySmokeFreePlan();
       await database.transaction(() async {
         await database.smokingEventDao.insertSmokingEvent(
           SmokingEventCompanion(
@@ -247,6 +252,15 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
       await PlanNotificationService.instance.syncPlanNotifications(database);
 
       if (mounted) {
+        if (shouldOfferRecovery) {
+          final createRecovery = await _askAboutRecovery();
+          if (createRecovery == true) {
+            await SmokeFreeRecoveryService(database).createTemporaryPlan();
+            await PlanNotificationService.instance.syncPlanNotifications(
+              database,
+            );
+          }
+        }
         _leaveRegistration();
       }
     } on Exception catch (error, stackTrace) {
@@ -270,27 +284,42 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
   }
 
   String _formatDateTime(DateTime dateTime) {
-    final hour = dateTime.hour.toString().padLeft(2, '0');
-    final minute = dateTime.minute.toString().padLeft(2, '0');
-
     final today = DateTime.now();
-
     final isToday =
         dateTime.year == today.year &&
         dateTime.month == today.month &&
         dateTime.day == today.day;
 
-    if (isToday) {
-      return AppLocalizations.of(context)!.todayAt('$hour:$minute');
-    }
-
-    return '${dateTime.day}/${dateTime.month}/${dateTime.year} • $hour:$minute';
+    final material = MaterialLocalizations.of(context);
+    final time = material.formatTimeOfDay(TimeOfDay.fromDateTime(dateTime));
+    return isToday
+        ? AppLocalizations.of(context)!.todayAt(time)
+        : '${material.formatMediumDate(dateTime)} · $time';
   }
 
-  String _formatTime(DateTime dateTime) {
-    final hour = dateTime.hour.toString().padLeft(2, '0');
-    final minute = dateTime.minute.toString().padLeft(2, '0');
-    return '$hour:$minute';
+  String _formatTime(DateTime dateTime) =>
+      MaterialLocalizations.of(context)
+          .formatTimeOfDay(TimeOfDay.fromDateTime(dateTime));
+
+  Future<bool?> _askAboutRecovery() {
+    final l10n = AppLocalizations.of(context)!;
+    return showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.smokeFreeLapseTitle),
+        content: Text(l10n.smokeFreeLapseDescription),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.remainSmokeFree),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(l10n.createRecoveryPlan),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -446,7 +475,7 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
                   items: _triggers.map((trigger) {
                     return DropdownMenuItem(
                       value: trigger,
-                      child: Text(trigger),
+                      child: Text(_localizedTrigger(l10n, trigger)),
                     );
                   }).toList(),
                   onChanged: (value) {
@@ -515,6 +544,20 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
       ),
     );
   }
+
+  String _localizedTrigger(AppLocalizations l10n, String trigger) =>
+      switch (trigger) {
+        'After a meal' => l10n.afterMeal,
+        'Stress' => l10n.stress,
+        'Boredom' => l10n.boredom,
+        'Social situation' => l10n.socialSituation,
+        'Coffee' => l10n.coffee,
+        'Alcohol' => l10n.alcohol,
+        'Work' => l10n.work,
+        'Habit' => l10n.habit,
+        'Craving' => l10n.craving,
+        _ => l10n.other,
+      };
 }
 
 class _SettingsTile extends StatelessWidget {

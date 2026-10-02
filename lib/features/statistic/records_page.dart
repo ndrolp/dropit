@@ -4,6 +4,8 @@ import 'package:dropit/features/statistic/components/records_daily_chart.dart';
 import 'package:dropit/features/statistic/components/records_achievements_card.dart';
 import 'package:dropit/features/statistic/components/records_insight_card.dart';
 import 'package:dropit/features/statistic/components/records_summary.dart';
+import 'package:dropit/features/statistic/components/weekly_review_card.dart';
+import 'package:dropit/features/statistic/weekly_review.dart';
 import 'package:dropit/features/statistic/records_analytics.dart';
 import 'package:dropit/features/statistic/records_achievements.dart';
 import 'package:flutter/material.dart';
@@ -20,6 +22,7 @@ class RecordsPage extends ConsumerStatefulWidget {
 class _RecordsPageState extends ConsumerState<RecordsPage> {
   RecordsAnalytics? _analytics;
   List<Achievement> _achievements = [];
+  WeeklyReview? _weeklyReview;
   bool _loading = true;
   bool _loadingRecords = false;
 
@@ -53,6 +56,7 @@ class _RecordsPageState extends ConsumerState<RecordsPage> {
         plannedCigarettes: plannedCigarettes,
         smokingEvents: smokingEvents,
       );
+      final profile = await database.userProfileDao.getLastUserProfile();
       final achievements = buildRecordsAchievements(
         now: DateTime.now(),
         plans: plans,
@@ -60,12 +64,19 @@ class _RecordsPageState extends ConsumerState<RecordsPage> {
         smokingEvents: smokingEvents,
         cravings: cravings,
       );
+      final weeklyReview = buildWeeklyReview(
+        analytics: analytics,
+        baselineCigarettesPerDay: profile?.cigarettesPerDay ?? 0,
+        smokingEvents: smokingEvents,
+        achievements: achievements,
+      );
       if (!mounted) {
         return;
       }
       setState(() {
         _analytics = analytics;
         _achievements = achievements;
+        _weeklyReview = weeklyReview;
         _loading = false;
       });
     } on Exception catch (error, stackTrace) {
@@ -111,6 +122,10 @@ class _RecordsPageState extends ConsumerState<RecordsPage> {
           const SizedBox(height: 24),
           RecordsSummary(analytics: analytics),
           const SizedBox(height: 24),
+          if (_weeklyReview != null) ...[
+            WeeklyReviewCard(review: _weeklyReview!),
+            const SizedBox(height: 24),
+          ],
           RecordsDailyChart(records: analytics.records),
           const SizedBox(height: 24),
           RecordsInsightCard(analytics: analytics),

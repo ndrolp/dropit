@@ -61,6 +61,12 @@ class PlanedCigarreteDao extends DatabaseAccessor<AppDatabase>
     await (delete(planedCigarrete)..where((tbl) => tbl.id.equals(id))).go();
   }
 
+  Future<PlanedCigarreteData?> getById(int id) {
+    return (select(
+      planedCigarrete,
+    )..where((tbl) => tbl.id.equals(id))).getSingleOrNull();
+  }
+
   Future<List<PlanedCigarreteData>> getForPlanId(int planId) async {
     return await (select(planedCigarrete)
           ..where((tbl) => tbl.planId.equals(planId))

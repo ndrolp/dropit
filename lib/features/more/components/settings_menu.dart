@@ -1,4 +1,6 @@
 import 'package:dropit/features/more/more_section_pages.dart';
+import 'package:dropit/features/more/data_management_page.dart';
+import 'package:dropit/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -18,6 +20,7 @@ class _SettingsMenuState extends ConsumerState<SettingsMenu> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
       children: [
@@ -56,6 +59,11 @@ class _SettingsMenuState extends ConsumerState<SettingsMenu> {
               title: 'Apariencia',
               subtitle: 'Modo claro u oscuro',
               onTap: () => _open(const ThemeSettingsPage()),
+            ),
+            SettingsTile(
+              title: l10n.dataManagement,
+              subtitle: l10n.dataManagementDescription,
+              onTap: () => _open(const DataManagementPage()),
             ),
           ],
         ),

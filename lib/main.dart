@@ -1,4 +1,5 @@
 import 'package:dropit/app/router.dart';
+import 'package:dropit/app/router_destinations.dart';
 import 'package:dropit/app/locale.dart';
 import 'package:dropit/app/theme.dart';
 import 'package:dropit/core/services/plan_notification_service.dart';
@@ -34,7 +35,12 @@ class _MyAppState extends ConsumerState<MyApp> {
       if (localeCode != null) {
         ref.read(localeProvider.notifier).state = Locale(localeCode);
       }
-      await PlanNotificationService.instance.initializeAndRequestPermissions();
+      await PlanNotificationService.instance.initializeAndRequestPermissions(
+        database,
+        onLogCraving: () => router.go(
+          '${Routes.register}/${Routes.registerCraving}?returnTo=${Routes.plan}',
+        ),
+      );
       await database.planedCigarreteDao
           .markPreviousDaysPlannedCigarettesForConfirmation(DateTime.now());
       await PlanNotificationService.instance.syncPlanNotifications(database);

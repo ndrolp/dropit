@@ -14,6 +14,8 @@ class AppSettingsDao extends DatabaseAccessor<AppDatabase>
     return (select(appSettings)..limit(1)).getSingleOrNull();
   }
 
+  Future<List<AppSetting>> getAllSettings() => select(appSettings).get();
+
   Future<void> saveSettings({
     required bool remindersEnabled,
     required bool notificationsEnabled,

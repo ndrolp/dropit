@@ -1513,6 +1513,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This time was adjusted to leave room before your meal.'**
   String get plannerMealBuffer;
+
+  /// No description provided for @smokeFreeLapseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A lapse does not erase your progress'**
+  String get smokeFreeLapseTitle;
+
+  /// No description provided for @smokeFreeLapseDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Would you like to stay smoke-free with support, or create a short recovery plan for the rest of today?'**
+  String get smokeFreeLapseDescription;
+
+  /// No description provided for @remainSmokeFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay smoke-free'**
+  String get remainSmokeFree;
+
+  /// No description provided for @createRecoveryPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Create recovery plan'**
+  String get createRecoveryPlan;
+
+  /// No description provided for @notificationPlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your planned cigarette'**
+  String get notificationPlanTitle;
+
+  /// No description provided for @notificationPlanBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a moment before deciding whether to smoke.'**
+  String get notificationPlanBody;
+
+  /// No description provided for @notificationPlanChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily plan reminders'**
+  String get notificationPlanChannel;
+
+  /// No description provided for @notificationLogCraving.
+  ///
+  /// In en, this message translates to:
+  /// **'Log craving'**
+  String get notificationLogCraving;
+
+  /// No description provided for @notificationSmoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Smoked'**
+  String get notificationSmoked;
+
+  /// No description provided for @notificationSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get notificationSkipped;
+
+  /// No description provided for @dataManagement.
+  ///
+  /// In en, this message translates to:
+  /// **'Data and privacy'**
+  String get dataManagement;
+
+  /// No description provided for @dataManagementDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Your information stays on this device. You can export or restore it as a JSON file.'**
+  String get dataManagementDescription;
+
+  /// No description provided for @exportData.
+  ///
+  /// In en, this message translates to:
+  /// **'Export data'**
+  String get exportData;
+
+  /// No description provided for @exportDataDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Save all local records to a JSON file.'**
+  String get exportDataDescription;
+
+  /// No description provided for @importData.
+  ///
+  /// In en, this message translates to:
+  /// **'Import data'**
+  String get importData;
+
+  /// No description provided for @importDataDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace local data with a validated JSON backup.'**
+  String get importDataDescription;
+
+  /// No description provided for @deleteAllData.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all data'**
+  String get deleteAllData;
+
+  /// No description provided for @deleteAllDataDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently removes your profile, plans, records and preferences from this device.'**
+  String get deleteAllDataDescription;
+
+  /// No description provided for @exportComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Data exported.'**
+  String get exportComplete;
+
+  /// No description provided for @importComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Data imported.'**
+  String get importComplete;
+
+  /// No description provided for @invalidBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a valid DropIt backup.'**
+  String get invalidBackup;
+
+  /// No description provided for @dataOperationError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not complete the data operation.'**
+  String get dataOperationError;
+
+  /// No description provided for @weeklyReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly review'**
+  String get weeklyReview;
+
+  /// No description provided for @weeklyReduction.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} fewer cigarettes than your baseline'**
+  String weeklyReduction(Object count);
+
+  /// No description provided for @smokeFreeStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}-day smoke-free streak'**
+  String smokeFreeStreak(Object count);
+
+  /// No description provided for @hardestTrigger.
+  ///
+  /// In en, this message translates to:
+  /// **'Hardest trigger: {trigger}'**
+  String hardestTrigger(Object trigger);
+
+  /// No description provided for @hardestTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Hardest time: {time}'**
+  String hardestTime(Object time);
+
+  /// No description provided for @achievementsEarned.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} achievements earned'**
+  String achievementsEarned(Object count);
+
+  /// No description provided for @weeklyRecommendationCelebrate.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep protecting the routines that are working for you.'**
+  String get weeklyRecommendationCelebrate;
+
+  /// No description provided for @weeklyRecommendationTrigger.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepare a short alternative for this trigger before it appears.'**
+  String get weeklyRecommendationTrigger;
+
+  /// No description provided for @weeklyRecommendationTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a five-minute pause before this time of day.'**
+  String get weeklyRecommendationTime;
 }
 
 class _AppLocalizationsDelegate

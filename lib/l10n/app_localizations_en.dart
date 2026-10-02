@@ -798,4 +798,115 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get plannerMealBuffer =>
       'This time was adjusted to leave room before your meal.';
+
+  @override
+  String get smokeFreeLapseTitle => 'A lapse does not erase your progress';
+
+  @override
+  String get smokeFreeLapseDescription =>
+      'Would you like to stay smoke-free with support, or create a short recovery plan for the rest of today?';
+
+  @override
+  String get remainSmokeFree => 'Stay smoke-free';
+
+  @override
+  String get createRecoveryPlan => 'Create recovery plan';
+
+  @override
+  String get notificationPlanTitle => 'Your planned cigarette';
+
+  @override
+  String get notificationPlanBody =>
+      'Take a moment before deciding whether to smoke.';
+
+  @override
+  String get notificationPlanChannel => 'Daily plan reminders';
+
+  @override
+  String get notificationLogCraving => 'Log craving';
+
+  @override
+  String get notificationSmoked => 'Smoked';
+
+  @override
+  String get notificationSkipped => 'Skipped';
+
+  @override
+  String get dataManagement => 'Data and privacy';
+
+  @override
+  String get dataManagementDescription =>
+      'Your information stays on this device. You can export or restore it as a JSON file.';
+
+  @override
+  String get exportData => 'Export data';
+
+  @override
+  String get exportDataDescription => 'Save all local records to a JSON file.';
+
+  @override
+  String get importData => 'Import data';
+
+  @override
+  String get importDataDescription =>
+      'Replace local data with a validated JSON backup.';
+
+  @override
+  String get deleteAllData => 'Delete all data';
+
+  @override
+  String get deleteAllDataDescription =>
+      'This permanently removes your profile, plans, records and preferences from this device.';
+
+  @override
+  String get exportComplete => 'Data exported.';
+
+  @override
+  String get importComplete => 'Data imported.';
+
+  @override
+  String get invalidBackup => 'This file is not a valid DropIt backup.';
+
+  @override
+  String get dataOperationError => 'Could not complete the data operation.';
+
+  @override
+  String get weeklyReview => 'Weekly review';
+
+  @override
+  String weeklyReduction(Object count) {
+    return '$count fewer cigarettes than your baseline';
+  }
+
+  @override
+  String smokeFreeStreak(Object count) {
+    return '$count-day smoke-free streak';
+  }
+
+  @override
+  String hardestTrigger(Object trigger) {
+    return 'Hardest trigger: $trigger';
+  }
+
+  @override
+  String hardestTime(Object time) {
+    return 'Hardest time: $time';
+  }
+
+  @override
+  String achievementsEarned(Object count) {
+    return '$count achievements earned';
+  }
+
+  @override
+  String get weeklyRecommendationCelebrate =>
+      'Keep protecting the routines that are working for you.';
+
+  @override
+  String get weeklyRecommendationTrigger =>
+      'Prepare a short alternative for this trigger before it appears.';
+
+  @override
+  String get weeklyRecommendationTime =>
+      'Plan a five-minute pause before this time of day.';
 }
