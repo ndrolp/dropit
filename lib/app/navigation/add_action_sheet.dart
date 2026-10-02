@@ -21,6 +21,20 @@ class AddActionSheet extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
   const AddActionSheet({super.key, required this.navigationShell});
 
+  String get _returnRoute => switch (navigationShell.currentIndex) {
+    1 => Routes.plan,
+    3 => Routes.records,
+    4 => Routes.more,
+    _ => Routes.dashboard,
+  };
+
+  String _registrationRoute(String path) {
+    return Uri(
+      path: path,
+      queryParameters: {'returnTo': _returnRoute},
+    ).toString();
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -48,7 +62,7 @@ class AddActionSheet extends StatelessWidget {
             subtitle: 'Log a cigarette you smoked',
             onTap: () {
               Navigator.pop(context);
-              context.go(Routes.nestedRegisterCigarette);
+              context.go(_registrationRoute(Routes.nestedRegisterCigarette));
             },
           ),
 
@@ -59,7 +73,7 @@ class AddActionSheet extends StatelessWidget {
             subtitle: 'Record a craving',
             onTap: () {
               Navigator.pop(context);
-              context.go(Routes.nestedRegisterCraving);
+              context.go(_registrationRoute(Routes.nestedRegisterCraving));
             },
           ),
 

@@ -28,7 +28,7 @@ class _MyAppState extends ConsumerState<MyApp> {
       final database = ref.read(databaseProvider);
       await PlanNotificationService.instance.initializeAndRequestPermissions();
       await database.planedCigarreteDao
-          .markPreviousDaysPlannedCigarettesAsMissed(DateTime.now());
+          .markPreviousDaysPlannedCigarettesForConfirmation(DateTime.now());
       await PlanNotificationService.instance.syncPlanNotifications(database);
     } on Exception catch (error, stackTrace) {
       debugPrint('Error initializing planned-cigarette notifications: $error');

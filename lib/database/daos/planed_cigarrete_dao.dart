@@ -26,7 +26,9 @@ class PlanedCigarreteDao extends DatabaseAccessor<AppDatabase>
     await update(planedCigarrete).replace(planedCigarreteData);
   }
 
-  Future<void> markPreviousDaysPlannedCigarettesAsMissed(DateTime now) async {
+  Future<void> markPreviousDaysPlannedCigarettesForConfirmation(
+    DateTime now,
+  ) async {
     final todayStart = DateTime(now.year, now.month, now.day);
     final previousDaysCigarettes =
         await (select(planedCigarrete)..where(
@@ -38,10 +40,21 @@ class PlanedCigarreteDao extends DatabaseAccessor<AppDatabase>
     for (final cigarette in previousDaysCigarettes) {
       if (cigarette.status == CigarreteStatus.planed) {
         await updatePlanedCigarrete(
-          cigarette.copyWith(status: CigarreteStatus.missed),
+          cigarette.copyWith(status: CigarreteStatus.pendingConfirmation),
         );
       }
     }
+  }
+
+  Future<List<PlanedCigarreteData>> getPendingConfirmations() async {
+    final cigarettes = await getAllPlanedCigarretes();
+    return cigarettes
+        .where(
+          (cigarette) =>
+              cigarette.status == CigarreteStatus.pendingConfirmation,
+        )
+        .toList()
+      ..sort((first, second) => second.planedTime.compareTo(first.planedTime));
   }
 
   Future<void> deletePlanedCigarrete(int id) async {

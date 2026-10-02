@@ -63,6 +63,46 @@ void main() {
     },
   );
 
+  test('excludes unconfirmed cigarettes from adherence and skipped totals', () {
+    final analytics = buildRecordsAnalytics(
+      now: now,
+      plans: [
+        DailyPlanData(
+          id: 1,
+          date: today,
+          status: Status.inProgress,
+          targetCigarettes: 3,
+        ),
+      ],
+      plannedCigarettes: [
+        PlanedCigarreteData(
+          id: 1,
+          planId: 1,
+          planedTime: today.add(const Duration(hours: 8)),
+          status: CigarreteStatus.smoked,
+        ),
+        PlanedCigarreteData(
+          id: 2,
+          planId: 1,
+          planedTime: today.add(const Duration(hours: 10)),
+          status: CigarreteStatus.pendingConfirmation,
+        ),
+        PlanedCigarreteData(
+          id: 3,
+          planId: 1,
+          planedTime: today.add(const Duration(hours: 12)),
+          status: CigarreteStatus.missed,
+        ),
+      ],
+      smokingEvents: const [],
+    );
+
+    expect(analytics.totalPendingConfirmation, 1);
+    expect(analytics.totalConfirmedPlanned, 2);
+    expect(analytics.totalMissed, 1);
+    expect(analytics.adherencePercent, 50);
+  });
+
   test('returns a complete seven-day window and ignores older records', () {
     final analytics = buildRecordsAnalytics(
       now: now,

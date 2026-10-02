@@ -4,6 +4,7 @@ import 'package:dropit/database/tables/planed_cigarrete.dart';
 import 'package:dropit/features/dashboard/components/dashboard_savings_card.dart';
 import 'package:dropit/features/dashboard/components/dashboard_insights_card.dart';
 import 'package:dropit/features/dashboard/components/daily_plan_progress_card.dart';
+import 'package:dropit/features/dashboard/components/pending_confirmations_card.dart';
 import 'package:dropit/features/dashboard/dashboard_insights.dart';
 import 'package:dropit/features/dashboard/dashboard_metrics.dart';
 import 'package:flutter/material.dart';
@@ -19,6 +20,7 @@ class DashboardPage extends ConsumerStatefulWidget {
 class _DashboardPageState extends ConsumerState<DashboardPage> {
   DashboardMetrics? _metrics;
   DashboardInsights? _insights;
+  List<PlanedCigarreteData> _pendingConfirmations = [];
   bool _loading = true;
 
   @override
@@ -42,6 +44,8 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
           .getAllPlanedCigarretes();
       final allSmokingEvents = await database.smokingEventDao
           .getAllSmokingEvents();
+      final pendingConfirmations = await database.planedCigarreteDao
+          .getPendingConfirmations();
       final plannedCigarettes = plan == null
           ? <PlanedCigarreteData>[]
           : await database.planedCigarreteDao.getForPlanId(plan.id);
@@ -83,6 +87,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
       setState(() {
         _metrics = metrics;
         _insights = insights;
+        _pendingConfirmations = pendingConfirmations;
         _loading = false;
       });
     } on Exception catch (error, stackTrace) {
@@ -93,6 +98,22 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
           _loading = false;
         });
       }
+    }
+  }
+
+  Future<void> _resolveConfirmation(
+    PlanedCigarreteData cigarette,
+    CigarreteStatus status,
+  ) async {
+    try {
+      await ref
+          .read(databaseProvider)
+          .planedCigarreteDao
+          .updatePlanedCigarrete(cigarette.copyWith(status: status));
+      await _loadDashboard();
+    } on Exception catch (error, stackTrace) {
+      debugPrint('Error resolving planned cigarette confirmation: $error');
+      debugPrintStack(stackTrace: stackTrace);
     }
   }
 
@@ -126,6 +147,16 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
           const SizedBox(height: 28),
           DashboardSavingsCard(metrics: metrics),
           const SizedBox(height: 16),
+          if (_pendingConfirmations.isNotEmpty) ...[
+            PendingConfirmationsCard(
+              cigarettes: _pendingConfirmations,
+              onSmoked: (cigarette) =>
+                  _resolveConfirmation(cigarette, CigarreteStatus.smoked),
+              onMissed: (cigarette) =>
+                  _resolveConfirmation(cigarette, CigarreteStatus.missed),
+            ),
+            const SizedBox(height: 16),
+          ],
           DailyPlanProgressCard(metrics: metrics),
           const SizedBox(height: 16),
           DashboardInsightsCard(insights: insights, now: DateTime.now()),

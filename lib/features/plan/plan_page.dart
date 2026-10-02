@@ -59,7 +59,7 @@ class _PlanPageState extends ConsumerState<PlanPage> {
   Future<List<PlanedCigarreteData>> _getPlannedCigarettes(
     AppDatabase db,
   ) async {
-    await db.planedCigarreteDao.markPreviousDaysPlannedCigarettesAsMissed(
+    await db.planedCigarreteDao.markPreviousDaysPlannedCigarettesForConfirmation(
       DateTime.now(),
     );
     var plan = await db.dailyPlanDao.getTodayPlan();

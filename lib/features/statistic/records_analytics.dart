@@ -8,6 +8,7 @@ class DailySmokingRecord {
     required this.plannedSmoked,
     required this.unplannedSmoked,
     required this.missed,
+    required this.pendingConfirmation,
   });
 
   final DateTime date;
@@ -15,10 +16,13 @@ class DailySmokingRecord {
   final int plannedSmoked;
   final int unplannedSmoked;
   final int missed;
+  final int pendingConfirmation;
 
   int get actualSmoked => plannedSmoked + unplannedSmoked;
-  int get adherencePercent =>
-      planned == 0 ? 0 : (plannedSmoked / planned * 100).round();
+  int get confirmedPlanned => planned - pendingConfirmation;
+  int get adherencePercent => confirmedPlanned == 0
+      ? 0
+      : (plannedSmoked / confirmedPlanned * 100).round();
 }
 
 class RecordsAnalytics {
@@ -40,8 +44,12 @@ class RecordsAnalytics {
       records.fold(0, (total, record) => total + record.unplannedSmoked);
   int get totalMissed =>
       records.fold(0, (total, record) => total + record.missed);
-  int get adherencePercent =>
-      totalPlanned == 0 ? 0 : (totalPlannedSmoked / totalPlanned * 100).round();
+  int get adherencePercent => totalConfirmedPlanned == 0
+      ? 0
+      : (totalPlannedSmoked / totalConfirmedPlanned * 100).round();
+  int get totalPendingConfirmation =>
+      records.fold(0, (total, record) => total + record.pendingConfirmation);
+  int get totalConfirmedPlanned => totalPlanned - totalPendingConfirmation;
 
   DailySmokingRecord? get bestAdherenceDay {
     final eligible = records.where((record) => record.planned > 0);
@@ -93,6 +101,8 @@ RecordsAnalytics buildRecordsAnalytics({
       record.plannedSmoked++;
     } else if (cigarette.status == CigarreteStatus.missed) {
       record.missed++;
+    } else if (cigarette.status == CigarreteStatus.pendingConfirmation) {
+      record.pendingConfirmation++;
     }
   }
 
@@ -132,6 +142,7 @@ class _MutableDailyRecord {
   int plannedSmoked = 0;
   int unplannedSmoked = 0;
   int missed = 0;
+  int pendingConfirmation = 0;
 
   DailySmokingRecord toImmutable() {
     return DailySmokingRecord(
@@ -140,6 +151,7 @@ class _MutableDailyRecord {
       plannedSmoked: plannedSmoked,
       unplannedSmoked: unplannedSmoked,
       missed: missed,
+      pendingConfirmation: pendingConfirmation,
     );
   }
 }

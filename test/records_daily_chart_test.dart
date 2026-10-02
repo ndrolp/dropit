@@ -25,6 +25,7 @@ void main() {
                   plannedSmoked: 3,
                   unplannedSmoked: 1,
                   missed: 1,
+                  pendingConfirmation: 0,
                 ),
             ],
           ),

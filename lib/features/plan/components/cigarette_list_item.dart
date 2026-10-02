@@ -30,6 +30,8 @@ class CigaretteListItem extends StatelessWidget {
 
       case CigarreteStatus.missed:
         return Colors.amber.shade700;
+      case CigarreteStatus.pendingConfirmation:
+        return Theme.of(context).colorScheme.outline;
 
       case CigarreteStatus.planed:
         return Colors.grey;
@@ -43,6 +45,8 @@ class CigaretteListItem extends StatelessWidget {
 
       case CigarreteStatus.missed:
         return Icons.close;
+      case CigarreteStatus.pendingConfirmation:
+        return Icons.help_outline;
 
       case CigarreteStatus.planed:
         return Icons.schedule;
@@ -56,6 +60,8 @@ class CigaretteListItem extends StatelessWidget {
 
       case CigarreteStatus.missed:
         return 'Cigarrillo omitido';
+      case CigarreteStatus.pendingConfirmation:
+        return 'Sin confirmar';
 
       case CigarreteStatus.planed:
         return 'Cigarrillo $number';
@@ -69,6 +75,8 @@ class CigaretteListItem extends StatelessWidget {
 
       case CigarreteStatus.missed:
         return 'No lo fumaste';
+      case CigarreteStatus.pendingConfirmation:
+        return 'Revisa este cigarrillo anterior';
 
       case CigarreteStatus.planed:
         return 'Programado para las ${_formatTime()}';

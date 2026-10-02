@@ -1,6 +1,6 @@
 import 'package:drift/drift.dart';
 
-enum CigarreteStatus { planed, smoked, missed }
+enum CigarreteStatus { planed, pendingConfirmation, smoked, missed }
 
 class PlanedCigarrete extends Table {
   IntColumn get id => integer().autoIncrement()();

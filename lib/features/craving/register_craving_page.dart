@@ -1,7 +1,9 @@
+import 'package:dropit/app/router_destinations.dart';
 import 'package:dropit/database/database.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 class RegisterCravingPage extends ConsumerStatefulWidget {
   const RegisterCravingPage({super.key});
@@ -29,6 +31,21 @@ class _RegisterCravingPageState extends ConsumerState<RegisterCravingPage> {
     'Hábito',
     'Otro',
   ];
+
+  String get _returnRoute {
+    final route = GoRouterState.of(context).uri.queryParameters['returnTo'];
+    if (route == Routes.plan ||
+        route == Routes.records ||
+        route == Routes.more ||
+        route == Routes.dashboard) {
+      return route!;
+    }
+    return Routes.dashboard;
+  }
+
+  void _leaveRegistration() {
+    context.go(_returnRoute);
+  }
 
   Future<void> _selectDateTime() async {
     final date = await showDatePicker(
@@ -91,7 +108,7 @@ class _RegisterCravingPageState extends ConsumerState<RegisterCravingPage> {
           );
 
       if (mounted) {
-        Navigator.of(context).pop(true);
+        _leaveRegistration();
       }
     } on Exception catch (error, stackTrace) {
       debugPrint('Error saving craving event: $error');
@@ -129,139 +146,150 @@ class _RegisterCravingPageState extends ConsumerState<RegisterCravingPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Registrar antojo'), centerTitle: true),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.tertiaryContainer,
-                  borderRadius: BorderRadius.circular(14),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) {
+          _leaveRegistration();
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Registrar antojo'),
+          centerTitle: true,
+        ),
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.tertiaryContainer,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Icon(
+                    Icons.local_fire_department_outlined,
+                    color: theme.colorScheme.onTertiaryContainer,
+                  ),
                 ),
-                child: Icon(
-                  Icons.local_fire_department_outlined,
-                  color: theme.colorScheme.onTertiaryContainer,
+                const SizedBox(height: 16),
+                Text(
+                  'Registrar un antojo',
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Registrar un antojo',
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
+                const SizedBox(height: 6),
+                Text(
+                  'Identificarlo ayuda a preparar tu próximo plan.',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Identificarlo ayuda a preparar tu próximo plan.',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+                const SizedBox(height: 28),
+                Text(
+                  '¿Cuándo lo sentiste?',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 28),
-              Text(
-                '¿Cuándo lo sentiste?',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
+                const SizedBox(height: 10),
+                _SettingsTile(
+                  icon: Icons.schedule_rounded,
+                  title: _formatDateTime(_selectedDateTime),
+                  subtitle: 'Toca para cambiarlo',
+                  onTap: _selectDateTime,
                 ),
-              ),
-              const SizedBox(height: 10),
-              _SettingsTile(
-                icon: Icons.schedule_rounded,
-                title: _formatDateTime(_selectedDateTime),
-                subtitle: 'Toca para cambiarlo',
-                onTap: _selectDateTime,
-              ),
-              const SizedBox(height: 28),
-              Text(
-                'Intensidad: ${_intensity.round()}/10',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
+                const SizedBox(height: 28),
+                Text(
+                  'Intensidad: ${_intensity.round()}/10',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
-              Slider(
-                value: _intensity,
-                min: 1,
-                max: 10,
-                divisions: 9,
-                label: _intensity.round().toString(),
-                onChanged: (value) {
-                  setState(() {
-                    _intensity = value;
-                  });
-                },
-              ),
-              const SizedBox(height: 20),
-              Text(
-                '¿Qué lo desencadenó?',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
+                Slider(
+                  value: _intensity,
+                  min: 1,
+                  max: 10,
+                  divisions: 9,
+                  label: _intensity.round().toString(),
+                  onChanged: (value) {
+                    setState(() {
+                      _intensity = value;
+                    });
+                  },
                 ),
-              ),
-              const SizedBox(height: 10),
-              DropdownButtonFormField<String>(
-                initialValue: _selectedTrigger,
-                isExpanded: true,
-                decoration: const InputDecoration(
-                  hintText: 'Selecciona un desencadenante',
-                  prefixIcon: Icon(Icons.local_fire_department_outlined),
+                const SizedBox(height: 20),
+                Text(
+                  '¿Qué lo desencadenó?',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-                items: _triggers
-                    .map(
-                      (trigger) => DropdownMenuItem(
-                        value: trigger,
-                        child: Text(trigger),
+                const SizedBox(height: 10),
+                DropdownButtonFormField<String>(
+                  initialValue: _selectedTrigger,
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    hintText: 'Selecciona un desencadenante',
+                    prefixIcon: Icon(Icons.local_fire_department_outlined),
+                  ),
+                  items: _triggers
+                      .map(
+                        (trigger) => DropdownMenuItem(
+                          value: trigger,
+                          child: Text(trigger),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (value) {
+                    setState(() {
+                      _selectedTrigger = value;
+                    });
+                  },
+                ),
+                const SizedBox(height: 28),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('¿Pudiste resolverlo?'),
+                  subtitle: const Text(
+                    'Marca esta opción si el antojo ya pasó sin fumar.',
+                  ),
+                  value: _resolved,
+                  onChanged: (value) {
+                    setState(() {
+                      _resolved = value;
+                    });
+                  },
+                ),
+                const SizedBox(height: 32),
+                SizedBox(
+                  width: double.infinity,
+                  height: 54,
+                  child: FilledButton.icon(
+                    onPressed: _saving ? null : _save,
+                    icon: _saving
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.check_rounded),
+                    label: Text(
+                      _saving ? 'Guardando...' : 'Guardar antojo',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
                       ),
-                    )
-                    .toList(),
-                onChanged: (value) {
-                  setState(() {
-                    _selectedTrigger = value;
-                  });
-                },
-              ),
-              const SizedBox(height: 28),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('¿Pudiste resolverlo?'),
-                subtitle: const Text(
-                  'Marca esta opción si el antojo ya pasó sin fumar.',
-                ),
-                value: _resolved,
-                onChanged: (value) {
-                  setState(() {
-                    _resolved = value;
-                  });
-                },
-              ),
-              const SizedBox(height: 32),
-              SizedBox(
-                width: double.infinity,
-                height: 54,
-                child: FilledButton.icon(
-                  onPressed: _saving ? null : _save,
-                  icon: _saving
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.check_rounded),
-                  label: Text(
-                    _saving ? 'Guardando...' : 'Guardar antojo',
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

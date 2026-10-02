@@ -1,3 +1,4 @@
+import 'package:dropit/app/router_destinations.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/core/services/plan_notification_service.dart';
 import 'package:dropit/database/tables/planed_cigarrete.dart';
@@ -5,6 +6,7 @@ import 'package:dropit/features/smoking/planned_cigarette_selection.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 class RegisterCigarettePage extends ConsumerStatefulWidget {
   const RegisterCigarettePage({super.key});
@@ -37,6 +39,21 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
     'Craving',
     'Other',
   ];
+
+  String get _returnRoute {
+    final route = GoRouterState.of(context).uri.queryParameters['returnTo'];
+    if (route == Routes.plan ||
+        route == Routes.records ||
+        route == Routes.more ||
+        route == Routes.dashboard) {
+      return route!;
+    }
+    return Routes.dashboard;
+  }
+
+  void _leaveRegistration() {
+    context.go(_returnRoute);
+  }
 
   @override
   void initState() {
@@ -222,7 +239,7 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
       await PlanNotificationService.instance.syncPlanNotifications(database);
 
       if (mounted) {
-        Navigator.of(context).pop(true);
+        _leaveRegistration();
       }
     } on Exception catch (error, stackTrace) {
       debugPrint('Error saving smoking event: $error');
@@ -275,204 +292,218 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Registrar cigarrillo')),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: colorScheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Icon(
-                  Icons.smoking_rooms_outlined,
-                  color: colorScheme.primary,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Registra lo que has fumado',
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Tus registros ayudan a ajustar el próximo plan.',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 28),
-              Text(
-                '¿Cuándo fumaste?',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-
-              const SizedBox(height: 10),
-
-              _SettingsTile(
-                icon: Icons.schedule_rounded,
-                title: _formatDateTime(_selectedDateTime),
-                subtitle: 'Tap to change',
-                onTap: _selectDateTime,
-              ),
-
-              const SizedBox(height: 28),
-
-              Text(
-                '¿Estaba planificado?',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-
-              const SizedBox(height: 10),
-
-              Row(
-                children: [
-                  Expanded(
-                    child: _ChoiceButton(
-                      label: 'Sí',
-                      selected: _planned,
-                      onTap: () {
-                        setState(() {
-                          _planned = true;
-                        });
-                        _loadPendingCigarettes();
-                      },
-                    ),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) {
+          _leaveRegistration();
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(title: const Text('Registrar cigarrillo')),
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: colorScheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(14),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _ChoiceButton(
-                      label: 'No',
-                      selected: !_planned,
-                      onTap: () {
-                        setState(() {
-                          _planned = false;
-                          _selectedPlannedCigarette = null;
-                        });
-                      },
-                    ),
+                  child: Icon(
+                    Icons.smoking_rooms_outlined,
+                    color: colorScheme.primary,
                   ),
-                ],
-              ),
-
-              if (_planned) ...[
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Registra lo que has fumado',
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Tus registros ayudan a ajustar el próximo plan.',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
                 const SizedBox(height: 28),
                 Text(
-                  '¿Qué cigarrillo del plan fumaste?',
+                  '¿Cuándo fumaste?',
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
                 ),
+
                 const SizedBox(height: 10),
-                if (!_isToday(_selectedDateTime))
-                  const Text(
-                    'Solo puedes asociar un cigarrillo planificado para hoy.',
-                  )
-                else if (_loadingPlannedCigarettes)
-                  const Center(child: CircularProgressIndicator())
-                else if (_selectedPlannedCigarette == null)
-                  const Text('No hay cigarrillos pendientes en el plan de hoy.')
-                else
-                  _SettingsTile(
-                    icon: Icons.schedule_rounded,
-                    title:
-                        'Programado para ${_formatTime(_selectedPlannedCigarette!.planedTime)}',
-                    subtitle: 'El más cercano; toca para cambiarlo',
-                    onTap: _selectPlannedCigarette,
+
+                _SettingsTile(
+                  icon: Icons.schedule_rounded,
+                  title: _formatDateTime(_selectedDateTime),
+                  subtitle: 'Tap to change',
+                  onTap: _selectDateTime,
+                ),
+
+                const SizedBox(height: 28),
+
+                Text(
+                  '¿Estaba planificado?',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
                   ),
-              ],
-
-              const SizedBox(height: 28),
-
-              Text(
-                '¿Qué lo desencadenó?',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
                 ),
-              ),
 
-              const SizedBox(height: 10),
+                const SizedBox(height: 10),
 
-              DropdownButtonFormField<String>(
-                initialValue: _selectedTrigger,
-                decoration: const InputDecoration(
-                  hintText: 'Selecciona un desencadenante',
-                  prefixIcon: Icon(Icons.local_fire_department_outlined),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _ChoiceButton(
+                        label: 'Sí',
+                        selected: _planned,
+                        onTap: () {
+                          setState(() {
+                            _planned = true;
+                          });
+                          _loadPendingCigarettes();
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _ChoiceButton(
+                        label: 'No',
+                        selected: !_planned,
+                        onTap: () {
+                          setState(() {
+                            _planned = false;
+                            _selectedPlannedCigarette = null;
+                          });
+                        },
+                      ),
+                    ),
+                  ],
                 ),
-                items: _triggers.map((trigger) {
-                  return DropdownMenuItem(value: trigger, child: Text(trigger));
-                }).toList(),
-                onChanged: (value) {
-                  setState(() {
-                    _selectedTrigger = value;
-                  });
-                },
-              ),
 
-              const SizedBox(height: 28),
-
-              Text(
-                'Notas',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-
-              const SizedBox(height: 10),
-
-              TextField(
-                controller: _notesController,
-                maxLines: 4,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                  hintText: '¿Cómo te sentías? ¿Qué ocurrió?',
-                  prefixIcon: Padding(
-                    padding: EdgeInsets.only(bottom: 56),
-                    child: Icon(Icons.notes_rounded),
+                if (_planned) ...[
+                  const SizedBox(height: 28),
+                  Text(
+                    '¿Qué cigarrillo del plan fumaste?',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                  alignLabelWithHint: true,
+                  const SizedBox(height: 10),
+                  if (!_isToday(_selectedDateTime))
+                    const Text(
+                      'Solo puedes asociar un cigarrillo planificado para hoy.',
+                    )
+                  else if (_loadingPlannedCigarettes)
+                    const Center(child: CircularProgressIndicator())
+                  else if (_selectedPlannedCigarette == null)
+                    const Text(
+                      'No hay cigarrillos pendientes en el plan de hoy.',
+                    )
+                  else
+                    _SettingsTile(
+                      icon: Icons.schedule_rounded,
+                      title:
+                          'Programado para ${_formatTime(_selectedPlannedCigarette!.planedTime)}',
+                      subtitle: 'El más cercano; toca para cambiarlo',
+                      onTap: _selectPlannedCigarette,
+                    ),
+                ],
+
+                const SizedBox(height: 28),
+
+                Text(
+                  '¿Qué lo desencadenó?',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
 
-              const SizedBox(height: 32),
+                const SizedBox(height: 10),
 
-              SizedBox(
-                width: double.infinity,
-                height: 54,
-                child: FilledButton.icon(
-                  onPressed:
-                      _saving || (_planned && _selectedPlannedCigarette == null)
-                      ? null
-                      : _save,
-                  icon: _saving
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.check_rounded),
-                  label: Text(
-                    _saving ? 'Guardando...' : 'Guardar cigarrillo',
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
+                DropdownButtonFormField<String>(
+                  initialValue: _selectedTrigger,
+                  decoration: const InputDecoration(
+                    hintText: 'Selecciona un desencadenante',
+                    prefixIcon: Icon(Icons.local_fire_department_outlined),
+                  ),
+                  items: _triggers.map((trigger) {
+                    return DropdownMenuItem(
+                      value: trigger,
+                      child: Text(trigger),
+                    );
+                  }).toList(),
+                  onChanged: (value) {
+                    setState(() {
+                      _selectedTrigger = value;
+                    });
+                  },
+                ),
+
+                const SizedBox(height: 28),
+
+                Text(
+                  'Notas',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+
+                const SizedBox(height: 10),
+
+                TextField(
+                  controller: _notesController,
+                  maxLines: 4,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: const InputDecoration(
+                    hintText: '¿Cómo te sentías? ¿Qué ocurrió?',
+                    prefixIcon: Padding(
+                      padding: EdgeInsets.only(bottom: 56),
+                      child: Icon(Icons.notes_rounded),
+                    ),
+                    alignLabelWithHint: true,
+                  ),
+                ),
+
+                const SizedBox(height: 32),
+
+                SizedBox(
+                  width: double.infinity,
+                  height: 54,
+                  child: FilledButton.icon(
+                    onPressed:
+                        _saving ||
+                            (_planned && _selectedPlannedCigarette == null)
+                        ? null
+                        : _save,
+                    icon: _saving
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.check_rounded),
+                    label: Text(
+                      _saving ? 'Guardando...' : 'Guardar cigarrillo',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
