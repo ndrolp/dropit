@@ -914,4 +914,48 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get weeklyRecommendationTime =>
       'Prévoyez une pause de cinq minutes avant ce moment.';
+
+  @override
+  String get healthProgress => 'Progrès de santé';
+
+  @override
+  String smokeFreeDays(int days) {
+    return '$days jours sans fumer';
+  }
+
+  @override
+  String get healthProgressStart =>
+      'Chaque réduction est un pas vers une meilleure santé.';
+
+  @override
+  String get healthMilestoneFirstDay =>
+      'Le premier jour sans fumer est un début important pour votre corps.';
+
+  @override
+  String get healthMilestoneWeeks =>
+      'Au cours des prochaines semaines, la toux et l’essoufflement peuvent diminuer.';
+
+  @override
+  String get healthMilestoneYear =>
+      'Avec le temps, arrêter de fumer réduit considérablement le risque cardiovasculaire.';
+
+  @override
+  String get healthProgressLongTerm =>
+      'Rester sans fumer favorise durablement la santé du cœur et des poumons.';
+
+  @override
+  String get healthInspirationStart =>
+      'Chaque décision de ne pas fumer soutient votre santé. Un instant à la fois.';
+
+  @override
+  String get healthInspirationToday =>
+      'Chaque jour sans fumer donne à votre corps le temps de récupérer.';
+
+  @override
+  String get healthInspirationWeeks =>
+      'Votre routine sans tabac se construit. Protégez ce qui fonctionne pour vous.';
+
+  @override
+  String get healthInspirationReduction =>
+      'Chaque cigarette non fumée est un pas important vers une meilleure santé.';
 }

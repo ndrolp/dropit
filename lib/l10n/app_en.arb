@@ -83,5 +83,17 @@
 "achievementsEarned": "{count} achievements earned",
 "weeklyRecommendationCelebrate": "Keep protecting the routines that are working for you.",
 "weeklyRecommendationTrigger": "Prepare a short alternative for this trigger before it appears.",
-"weeklyRecommendationTime": "Plan a five-minute pause before this time of day."
+"weeklyRecommendationTime": "Plan a five-minute pause before this time of day.",
+"healthProgress": "Health progress",
+"smokeFreeDays": "{days} smoke-free days",
+"@smokeFreeDays": {"placeholders": {"days": {"type": "int"}}},
+"healthProgressStart": "Each reduction is a step toward better health.",
+"healthMilestoneFirstDay": "The first day smoke-free is an important start for your body.",
+"healthMilestoneWeeks": "Over the coming weeks, cough and shortness of breath can decrease.",
+"healthMilestoneYear": "Over time, quitting substantially reduces cardiovascular risk.",
+"healthProgressLongTerm": "Keeping smoke-free supports lasting heart and lung health.",
+"healthInspirationStart": "Every smoke-free decision supports your health. One moment at a time.",
+"healthInspirationToday": "You are giving your body time to recover with every smoke-free day.",
+"healthInspirationWeeks": "Your smoke-free routine is building. Keep protecting what is working.",
+"healthInspirationReduction": "Every cigarette not smoked is a meaningful step toward better health."
 }

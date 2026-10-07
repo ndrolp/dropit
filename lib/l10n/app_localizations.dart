@@ -1699,6 +1699,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Plan a five-minute pause before this time of day.'**
   String get weeklyRecommendationTime;
+
+  /// No description provided for @healthProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Health progress'**
+  String get healthProgress;
+
+  /// No description provided for @smokeFreeDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} smoke-free days'**
+  String smokeFreeDays(int days);
+
+  /// No description provided for @healthProgressStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Each reduction is a step toward better health.'**
+  String get healthProgressStart;
+
+  /// No description provided for @healthMilestoneFirstDay.
+  ///
+  /// In en, this message translates to:
+  /// **'The first day smoke-free is an important start for your body.'**
+  String get healthMilestoneFirstDay;
+
+  /// No description provided for @healthMilestoneWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'Over the coming weeks, cough and shortness of breath can decrease.'**
+  String get healthMilestoneWeeks;
+
+  /// No description provided for @healthMilestoneYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Over time, quitting substantially reduces cardiovascular risk.'**
+  String get healthMilestoneYear;
+
+  /// No description provided for @healthProgressLongTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeping smoke-free supports lasting heart and lung health.'**
+  String get healthProgressLongTerm;
+
+  /// No description provided for @healthInspirationStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Every smoke-free decision supports your health. One moment at a time.'**
+  String get healthInspirationStart;
+
+  /// No description provided for @healthInspirationToday.
+  ///
+  /// In en, this message translates to:
+  /// **'You are giving your body time to recover with every smoke-free day.'**
+  String get healthInspirationToday;
+
+  /// No description provided for @healthInspirationWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'Your smoke-free routine is building. Keep protecting what is working.'**
+  String get healthInspirationWeeks;
+
+  /// No description provided for @healthInspirationReduction.
+  ///
+  /// In en, this message translates to:
+  /// **'Every cigarette not smoked is a meaningful step toward better health.'**
+  String get healthInspirationReduction;
 }
 
 class _AppLocalizationsDelegate

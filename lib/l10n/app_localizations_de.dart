@@ -916,4 +916,48 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get weeklyRecommendationTime =>
       'Plane vor dieser Tageszeit eine fünfminütige Pause.';
+
+  @override
+  String get healthProgress => 'Gesundheitsfortschritt';
+
+  @override
+  String smokeFreeDays(int days) {
+    return '$days rauchfreie Tage';
+  }
+
+  @override
+  String get healthProgressStart =>
+      'Jede Reduktion ist ein Schritt zu besserer Gesundheit.';
+
+  @override
+  String get healthMilestoneFirstDay =>
+      'Der erste rauchfreie Tag ist ein wichtiger Anfang für deinen Körper.';
+
+  @override
+  String get healthMilestoneWeeks =>
+      'In den kommenden Wochen können Husten und Kurzatmigkeit abnehmen.';
+
+  @override
+  String get healthMilestoneYear =>
+      'Mit der Zeit senkt ein Rauchstopp das Herz-Kreislauf-Risiko deutlich.';
+
+  @override
+  String get healthProgressLongTerm =>
+      'Rauchfrei zu bleiben unterstützt langfristig die Herz- und Lungengesundheit.';
+
+  @override
+  String get healthInspirationStart =>
+      'Jede Entscheidung gegen das Rauchen unterstützt deine Gesundheit. Ein Moment nach dem anderen.';
+
+  @override
+  String get healthInspirationToday =>
+      'Mit jedem rauchfreien Tag gibst du deinem Körper Zeit zur Erholung.';
+
+  @override
+  String get healthInspirationWeeks =>
+      'Deine rauchfreie Routine wächst. Schütze, was für dich funktioniert.';
+
+  @override
+  String get healthInspirationReduction =>
+      'Jede nicht gerauchte Zigarette ist ein wichtiger Schritt zu besserer Gesundheit.';
 }

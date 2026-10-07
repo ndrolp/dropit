@@ -909,4 +909,48 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get weeklyRecommendationTime =>
       'Plan a five-minute pause before this time of day.';
+
+  @override
+  String get healthProgress => 'Health progress';
+
+  @override
+  String smokeFreeDays(int days) {
+    return '$days smoke-free days';
+  }
+
+  @override
+  String get healthProgressStart =>
+      'Each reduction is a step toward better health.';
+
+  @override
+  String get healthMilestoneFirstDay =>
+      'The first day smoke-free is an important start for your body.';
+
+  @override
+  String get healthMilestoneWeeks =>
+      'Over the coming weeks, cough and shortness of breath can decrease.';
+
+  @override
+  String get healthMilestoneYear =>
+      'Over time, quitting substantially reduces cardiovascular risk.';
+
+  @override
+  String get healthProgressLongTerm =>
+      'Keeping smoke-free supports lasting heart and lung health.';
+
+  @override
+  String get healthInspirationStart =>
+      'Every smoke-free decision supports your health. One moment at a time.';
+
+  @override
+  String get healthInspirationToday =>
+      'You are giving your body time to recover with every smoke-free day.';
+
+  @override
+  String get healthInspirationWeeks =>
+      'Your smoke-free routine is building. Keep protecting what is working.';
+
+  @override
+  String get healthInspirationReduction =>
+      'Every cigarette not smoked is a meaningful step toward better health.';
 }

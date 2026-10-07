@@ -428,5 +428,17 @@
 "achievementsEarned": "{count} Erfolge erreicht",
 "weeklyRecommendationCelebrate": "Schütze weiterhin die Routinen, die für dich funktionieren.",
 "weeklyRecommendationTrigger": "Bereite vor diesem Auslöser eine kurze Alternative vor.",
-"weeklyRecommendationTime": "Plane vor dieser Tageszeit eine fünfminütige Pause."
+"weeklyRecommendationTime": "Plane vor dieser Tageszeit eine fünfminütige Pause.",
+"healthProgress": "Gesundheitsfortschritt",
+"smokeFreeDays": "{days} rauchfreie Tage",
+"@smokeFreeDays": {"placeholders": {"days": {"type": "int"}}},
+"healthProgressStart": "Jede Reduktion ist ein Schritt zu besserer Gesundheit.",
+"healthMilestoneFirstDay": "Der erste rauchfreie Tag ist ein wichtiger Anfang für deinen Körper.",
+"healthMilestoneWeeks": "In den kommenden Wochen können Husten und Kurzatmigkeit abnehmen.",
+"healthMilestoneYear": "Mit der Zeit senkt ein Rauchstopp das Herz-Kreislauf-Risiko deutlich.",
+"healthProgressLongTerm": "Rauchfrei zu bleiben unterstützt langfristig die Herz- und Lungengesundheit.",
+"healthInspirationStart": "Jede Entscheidung gegen das Rauchen unterstützt deine Gesundheit. Ein Moment nach dem anderen.",
+"healthInspirationToday": "Mit jedem rauchfreien Tag gibst du deinem Körper Zeit zur Erholung.",
+"healthInspirationWeeks": "Deine rauchfreie Routine wächst. Schütze, was für dich funktioniert.",
+"healthInspirationReduction": "Jede nicht gerauchte Zigarette ist ein wichtiger Schritt zu besserer Gesundheit."
 }

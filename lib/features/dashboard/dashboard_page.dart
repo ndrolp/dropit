@@ -7,6 +7,8 @@ import 'package:dropit/features/dashboard/components/dashboard_savings_card.dart
 import 'package:dropit/features/dashboard/components/dashboard_insights_card.dart';
 import 'package:dropit/features/dashboard/components/daily_plan_progress_card.dart';
 import 'package:dropit/features/dashboard/components/pending_confirmations_card.dart';
+import 'package:dropit/features/dashboard/components/health_progress_card.dart';
+import 'package:dropit/features/dashboard/health_progress.dart';
 import 'package:dropit/features/dashboard/dashboard_insights.dart';
 import 'package:dropit/features/dashboard/dashboard_metrics.dart';
 import 'package:dropit/l10n/app_localizations.dart';
@@ -24,6 +26,7 @@ class DashboardPage extends ConsumerStatefulWidget {
 class _DashboardPageState extends ConsumerState<DashboardPage> {
   DashboardMetrics? _metrics;
   DashboardInsights? _insights;
+  HealthProgress? _healthProgress;
   List<PlanedCigarreteData> _pendingConfirmations = [];
   bool _loading = true;
   bool _loadingDashboard = false;
@@ -60,6 +63,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
           .getAllPlanedCigarretes();
       final allSmokingEvents = await database.smokingEventDao
           .getAllSmokingEvents();
+      final allPlans = await database.dailyPlanDao.getAllDailyPlans();
       final pendingConfirmations = await database.planedCigarreteDao
           .getPendingConfirmations();
       final plannedCigarettes = plan == null
@@ -96,6 +100,13 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
         allSmokingEvents: allSmokingEvents,
         targetDate: profile?.targetDate,
       );
+      final healthProgress = buildHealthProgress(
+        now: DateTime.now(),
+        targetDate: profile?.targetDate,
+        smokeFreePlanDates: allPlans
+            .where((dailyPlan) => dailyPlan.targetCigarettes == 0)
+            .map((dailyPlan) => dailyPlan.date),
+      );
 
       if (!mounted) {
         return;
@@ -103,6 +114,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
       setState(() {
         _metrics = metrics;
         _insights = insights;
+        _healthProgress = healthProgress;
         _pendingConfirmations = pendingConfirmations;
         _loading = false;
       });
@@ -124,10 +136,11 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
     final l10n = AppLocalizations.of(context)!;
     final metrics = _metrics;
     final insights = _insights;
+    final healthProgress = _healthProgress;
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
     }
-    if (metrics == null || insights == null) {
+    if (metrics == null || insights == null || healthProgress == null) {
       return Center(child: Text(l10n.todaySummaryError));
     }
 
@@ -149,6 +162,13 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
           ),
           const SizedBox(height: 28),
           DashboardSavingsCard(metrics: metrics),
+          const SizedBox(height: 16),
+          HealthProgressCard(progress: healthProgress),
+          const SizedBox(height: 12),
+          HealthInspirationCard(
+            daysSmokeFree: healthProgress.daysSmokeFree,
+            netSkipped: metrics.netSkipped,
+          ),
           const SizedBox(height: 16),
           if (_pendingConfirmations.isNotEmpty) ...[
             PendingConfirmationsCard(

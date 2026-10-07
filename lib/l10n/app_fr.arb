@@ -428,5 +428,17 @@
 "achievementsEarned": "{count} succès obtenus",
 "weeklyRecommendationCelebrate": "Continuez à protéger les routines qui vous conviennent.",
 "weeklyRecommendationTrigger": "Préparez une courte alternative à ce déclencheur avant qu’il n’apparaisse.",
-"weeklyRecommendationTime": "Prévoyez une pause de cinq minutes avant ce moment."
+"weeklyRecommendationTime": "Prévoyez une pause de cinq minutes avant ce moment.",
+"healthProgress": "Progrès de santé",
+"smokeFreeDays": "{days} jours sans fumer",
+"@smokeFreeDays": {"placeholders": {"days": {"type": "int"}}},
+"healthProgressStart": "Chaque réduction est un pas vers une meilleure santé.",
+"healthMilestoneFirstDay": "Le premier jour sans fumer est un début important pour votre corps.",
+"healthMilestoneWeeks": "Au cours des prochaines semaines, la toux et l’essoufflement peuvent diminuer.",
+"healthMilestoneYear": "Avec le temps, arrêter de fumer réduit considérablement le risque cardiovasculaire.",
+"healthProgressLongTerm": "Rester sans fumer favorise durablement la santé du cœur et des poumons.",
+"healthInspirationStart": "Chaque décision de ne pas fumer soutient votre santé. Un instant à la fois.",
+"healthInspirationToday": "Chaque jour sans fumer donne à votre corps le temps de récupérer.",
+"healthInspirationWeeks": "Votre routine sans tabac se construit. Protégez ce qui fonctionne pour vous.",
+"healthInspirationReduction": "Chaque cigarette non fumée est un pas important vers une meilleure santé."
 }
