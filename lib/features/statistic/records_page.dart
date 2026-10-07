@@ -22,6 +22,7 @@ class RecordsPage extends ConsumerStatefulWidget {
 class _RecordsPageState extends ConsumerState<RecordsPage> {
   RecordsAnalytics? _analytics;
   List<Achievement> _achievements = [];
+  SkippedCigaretteProgress? _skippedCigaretteProgress;
   WeeklyReview? _weeklyReview;
   bool _loading = true;
   bool _loadingRecords = false;
@@ -64,6 +65,9 @@ class _RecordsPageState extends ConsumerState<RecordsPage> {
         smokingEvents: smokingEvents,
         cravings: cravings,
       );
+      final skippedCigaretteProgress = buildSkippedCigaretteProgress(
+        plannedCigarettes,
+      );
       final weeklyReview = buildWeeklyReview(
         analytics: analytics,
         baselineCigarettesPerDay: profile?.cigarettesPerDay ?? 0,
@@ -76,6 +80,7 @@ class _RecordsPageState extends ConsumerState<RecordsPage> {
       setState(() {
         _analytics = analytics;
         _achievements = achievements;
+        _skippedCigaretteProgress = skippedCigaretteProgress;
         _weeklyReview = weeklyReview;
         _loading = false;
       });
@@ -130,7 +135,10 @@ class _RecordsPageState extends ConsumerState<RecordsPage> {
           const SizedBox(height: 24),
           RecordsInsightCard(analytics: analytics),
           const SizedBox(height: 24),
-          RecordsAchievementsCard(achievements: _achievements),
+          RecordsAchievementsCard(
+            achievements: _achievements,
+            skippedCigaretteProgress: _skippedCigaretteProgress!,
+          ),
         ],
       ),
     );

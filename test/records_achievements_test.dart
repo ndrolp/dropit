@@ -48,11 +48,38 @@ void main() {
         .map((achievement) => achievement.id);
 
     expect(unlocked, contains(AchievementId.firstSkip));
+    expect(unlocked, contains(AchievementId.skips5));
     expect(unlocked, contains(AchievementId.skips10));
+    expect(unlocked, contains(AchievementId.planActions5));
+    expect(unlocked, contains(AchievementId.noExtrasWeek));
     expect(unlocked, contains(AchievementId.smokeFreeWeek));
+    expect(unlocked, contains(AchievementId.smokeFree3Days));
     expect(unlocked, contains(AchievementId.firstCravingLog));
+    expect(unlocked, contains(AchievementId.cravings5));
     expect(unlocked, contains(AchievementId.cravings10));
     expect(unlocked, isNot(contains(AchievementId.skips25)));
+    expect(unlocked, isNot(contains(AchievementId.planActions25)));
+    expect(unlocked, isNot(contains(AchievementId.noExtrasMonth)));
     expect(unlocked, isNot(contains(AchievementId.smokeFreeMonth)));
+    expect(unlocked, isNot(contains(AchievementId.cravings25)));
+  });
+
+  test('reports progress toward the next skipped-cigarette level', () {
+    final cigarettes = List.generate(
+      12,
+      (index) => PlanedCigarreteData(
+        id: index + 1,
+        planId: 1,
+        planedTime: DateTime(2026, 10, 1, 9).add(Duration(hours: index)),
+        status: CigarreteStatus.missed,
+      ),
+    );
+
+    final progress = buildSkippedCigaretteProgress(cigarettes);
+
+    expect(progress.skipped, 12);
+    expect(progress.previousLevel, 10);
+    expect(progress.nextLevel, 25);
+    expect(progress.levelProgress, closeTo(2 / 15, 0.001));
   });
 }
