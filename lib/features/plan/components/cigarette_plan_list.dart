@@ -28,10 +28,7 @@ class CigarettePlanList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (loading) {
-      return Padding(
-        padding: EdgeInsets.all(32),
-        child: Center(child: CircularProgressIndicator()),
-      );
+      return const _PlanLoadingPlaceholder();
     }
 
     final entries = buildPlanTimelineEntries(
@@ -74,6 +71,33 @@ class CigarettePlanList extends StatelessWidget {
           },
         );
       }),
+    );
+  }
+}
+
+class _PlanLoadingPlaceholder extends StatelessWidget {
+  const _PlanLoadingPlaceholder();
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.surfaceContainerHighest;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      child: Column(
+        children: List.generate(
+          4,
+          (index) => Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: const SizedBox(width: double.infinity, height: 88),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

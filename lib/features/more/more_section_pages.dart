@@ -1,4 +1,5 @@
 import 'package:dropit/app/locale.dart';
+import 'package:dropit/core/components/page_loading_placeholder.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/app/theme.dart';
 import 'package:dropit/core/services/plan_notification_service.dart';
@@ -120,7 +121,7 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
     if (_loading) {
       return Scaffold(
         appBar: AppBar(title: Text(widget.title)),
-        body: const Center(child: CircularProgressIndicator()),
+        body: const PageLoadingPlaceholder(showHeader: false),
       );
     }
     return Scaffold(
@@ -216,7 +217,7 @@ class _GoalsSettingsPageState extends ConsumerState<GoalsSettingsPage> {
   @override
   Widget build(BuildContext context) {
     if (_loading) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return const Scaffold(body: PageLoadingPlaceholder());
     }
     return Scaffold(
       appBar: AppBar(title: const Text('Objetivos')),
@@ -302,7 +303,7 @@ class _PreferencesSettingsPageState
     if (_loading) {
       return Scaffold(
         appBar: AppBar(),
-        body: const Center(child: CircularProgressIndicator()),
+        body: const PageLoadingPlaceholder(showHeader: false),
       );
     }
     final settings = _settings;

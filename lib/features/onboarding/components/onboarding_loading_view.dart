@@ -42,7 +42,14 @@ class OnboardingLoadingView extends StatelessWidget {
                   ?.copyWith(color: AppColors.textSecondary),
             ),
             const SizedBox(height: 28),
-            const CircularProgressIndicator(color: AppColors.green),
+            Container(
+              width: 144,
+              height: 8,
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
           ],
         ),
       ),

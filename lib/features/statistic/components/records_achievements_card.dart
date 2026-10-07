@@ -106,6 +106,39 @@ String _achievementLabel(AppLocalizations l10n, AchievementId id) =>
       AchievementId.cravings100 => l10n.achievementCravings(100),
     };
 
+IconData _achievementIcon(AchievementId id) => switch (id) {
+  AchievementId.firstLog => Icons.edit_note_outlined,
+  AchievementId.firstPlanResolution => Icons.task_alt_outlined,
+  AchievementId.planActions5 => Icons.check_circle_outline,
+  AchievementId.planActions25 => Icons.checklist_outlined,
+  AchievementId.planActions100 => Icons.fact_check_outlined,
+  AchievementId.firstSkip => Icons.block_outlined,
+  AchievementId.skips5 => Icons.filter_1_outlined,
+  AchievementId.skips10 => Icons.filter_2_outlined,
+  AchievementId.skips25 => Icons.filter_3_outlined,
+  AchievementId.skips50 => Icons.filter_4_outlined,
+  AchievementId.skips100 => Icons.filter_5_outlined,
+  AchievementId.skips250 => Icons.military_tech_outlined,
+  AchievementId.skips500 => Icons.workspace_premium_outlined,
+  AchievementId.noExtrasDay => Icons.event_available_outlined,
+  AchievementId.noExtras3Days => Icons.date_range_outlined,
+  AchievementId.noExtrasWeek => Icons.calendar_view_week_outlined,
+  AchievementId.noExtrasMonth => Icons.calendar_month_outlined,
+  AchievementId.smokeFreeDay => Icons.air_outlined,
+  AchievementId.smokeFree3Days => Icons.eco_outlined,
+  AchievementId.smokeFreeWeek => Icons.park_outlined,
+  AchievementId.smokeFree2Weeks => Icons.wb_sunny_outlined,
+  AchievementId.smokeFreeMonth => Icons.nature_outlined,
+  AchievementId.smokeFree3Months => Icons.landscape_outlined,
+  AchievementId.smokeFreeYear => Icons.emoji_events_outlined,
+  AchievementId.firstCravingLog => Icons.psychology_outlined,
+  AchievementId.cravings5 => Icons.self_improvement_outlined,
+  AchievementId.cravings10 => Icons.spa_outlined,
+  AchievementId.cravings25 => Icons.favorite_border_outlined,
+  AchievementId.cravings50 => Icons.insights_outlined,
+  AchievementId.cravings100 => Icons.auto_awesome_outlined,
+};
+
 const _consistencyAchievementIds = {
   AchievementId.firstPlanResolution,
   AchievementId.planActions5,
@@ -264,7 +297,7 @@ class _AchievementTile extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
-              unlocked ? Icons.workspace_premium_outlined : Icons.lock_outline,
+              _achievementIcon(achievement.id),
               color: unlocked ? colors.onPrimaryContainer : colors.outline,
             ),
             const SizedBox(height: 4),

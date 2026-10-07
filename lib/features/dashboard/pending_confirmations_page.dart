@@ -1,3 +1,4 @@
+import 'package:dropit/core/components/page_loading_placeholder.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/planed_cigarrete.dart';
 import 'package:flutter/material.dart';
@@ -107,7 +108,7 @@ class _PendingConfirmationsPageState
   @override
   Widget build(BuildContext context) {
     if (_loading) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return const Scaffold(body: PageLoadingPlaceholder());
     }
 
     return Scaffold(

@@ -1,5 +1,6 @@
 import 'package:dropit/app/router_destinations.dart';
 import 'package:dropit/app/route_activation.dart';
+import 'package:dropit/core/components/page_loading_placeholder.dart';
 import 'package:dropit/core/models/plan_manager.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/planed_cigarrete.dart';
@@ -138,7 +139,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
     final insights = _insights;
     final healthProgress = _healthProgress;
     if (_loading) {
-      return const Center(child: CircularProgressIndicator());
+      return const PageLoadingPlaceholder();
     }
     if (metrics == null || insights == null || healthProgress == null) {
       return Center(child: Text(l10n.todaySummaryError));

@@ -3,6 +3,7 @@ import 'package:dropit/database/database.dart';
 import 'package:dropit/features/statistic/components/records_daily_chart.dart';
 import 'package:dropit/features/statistic/components/records_achievements_card.dart';
 import 'package:dropit/features/statistic/components/records_insight_card.dart';
+import 'package:dropit/features/statistic/components/records_loading_view.dart';
 import 'package:dropit/features/statistic/components/records_summary.dart';
 import 'package:dropit/features/statistic/components/weekly_review_card.dart';
 import 'package:dropit/features/statistic/weekly_review.dart';
@@ -102,7 +103,7 @@ class _RecordsPageState extends ConsumerState<RecordsPage> {
     final l10n = AppLocalizations.of(context)!;
     final analytics = _analytics;
     if (_loading) {
-      return const Center(child: CircularProgressIndicator());
+      return const RecordsLoadingView();
     }
     if (analytics == null) {
       return Center(child: Text(l10n.recordsLoadError));
