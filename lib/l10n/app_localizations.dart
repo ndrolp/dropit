@@ -1436,6 +1436,54 @@ abstract class AppLocalizations {
   /// **'Celebrate each step of your progress.'**
   String get achievementsDescription;
 
+  /// No description provided for @achievementSkippedCigarettes.
+  ///
+  /// In en, this message translates to:
+  /// **'Cigarettes not smoked'**
+  String get achievementSkippedCigarettes;
+
+  /// No description provided for @achievementNextLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Next level: {count} skips'**
+  String achievementNextLevel(int count);
+
+  /// No description provided for @achievementTopLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Every skip is progress. You have reached the top level.'**
+  String get achievementTopLevel;
+
+  /// No description provided for @achievementOtherProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Other progress'**
+  String get achievementOtherProgress;
+
+  /// No description provided for @achievementConsistency.
+  ///
+  /// In en, this message translates to:
+  /// **'Consistency'**
+  String get achievementConsistency;
+
+  /// No description provided for @achievementAwareness.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-awareness'**
+  String get achievementAwareness;
+
+  /// No description provided for @achievementPlanActions.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} plan actions'**
+  String achievementPlanActions(int count);
+
+  /// No description provided for @achievementNoExtrasStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}-day streak without extras'**
+  String achievementNoExtrasStreak(int days);
+
   /// No description provided for @achievementFirstLog.
   ///
   /// In en, this message translates to:

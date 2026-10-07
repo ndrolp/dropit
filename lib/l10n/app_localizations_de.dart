@@ -754,6 +754,37 @@ class AppLocalizationsDe extends AppLocalizations {
       'Feiere jeden Schritt deines Fortschritts.';
 
   @override
+  String get achievementSkippedCigarettes => 'Nicht gerauchte Zigaretten';
+
+  @override
+  String achievementNextLevel(int count) {
+    return 'Nächstes Level: $count ausgelassene Zigaretten';
+  }
+
+  @override
+  String get achievementTopLevel =>
+      'Jede ausgelassene Zigarette ist ein Fortschritt. Du hast das höchste Level erreicht.';
+
+  @override
+  String get achievementOtherProgress => 'Weitere Fortschritte';
+
+  @override
+  String get achievementConsistency => 'Beständigkeit';
+
+  @override
+  String get achievementAwareness => 'Selbstwahrnehmung';
+
+  @override
+  String achievementPlanActions(int count) {
+    return '$count Planaktionen';
+  }
+
+  @override
+  String achievementNoExtrasStreak(int days) {
+    return '$days Tage ohne Extras';
+  }
+
+  @override
   String get achievementFirstLog => 'Erster Eintrag';
 
   @override

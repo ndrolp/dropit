@@ -750,6 +750,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get achievementsDescription => 'Celebrate each step of your progress.';
 
   @override
+  String get achievementSkippedCigarettes => 'Cigarettes not smoked';
+
+  @override
+  String achievementNextLevel(int count) {
+    return 'Next level: $count skips';
+  }
+
+  @override
+  String get achievementTopLevel =>
+      'Every skip is progress. You have reached the top level.';
+
+  @override
+  String get achievementOtherProgress => 'Other progress';
+
+  @override
+  String get achievementConsistency => 'Consistency';
+
+  @override
+  String get achievementAwareness => 'Self-awareness';
+
+  @override
+  String achievementPlanActions(int count) {
+    return '$count plan actions';
+  }
+
+  @override
+  String achievementNoExtrasStreak(int days) {
+    return '$days-day streak without extras';
+  }
+
+  @override
   String get achievementFirstLog => 'First log';
 
   @override
