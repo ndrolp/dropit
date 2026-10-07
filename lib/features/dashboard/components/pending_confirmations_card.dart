@@ -12,8 +12,8 @@ class PendingConfirmationsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Card(
-      color: Theme.of(context).colorScheme.secondaryContainer,
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -23,16 +23,14 @@ class PendingConfirmationsCard extends StatelessWidget {
               children: [
                 Icon(
                   Icons.history_toggle_off_outlined,
-                  color: Theme.of(context).colorScheme.onSecondaryContainer,
+                  color: colors.secondary,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'Revisa días anteriores',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.onSecondaryContainer,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: Theme.of(context).textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w700),
                   ),
                 ),
               ],
@@ -40,9 +38,8 @@ class PendingConfirmationsCard extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               'Estos cigarrillos no quedaron registrados. Confírmalos para que tus datos sean precisos.',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSecondaryContainer,
-              ),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: colors.onSurfaceVariant),
             ),
             const SizedBox(height: 16),
             FilledButton.tonalIcon(

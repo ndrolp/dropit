@@ -82,29 +82,27 @@ class HealthInspirationCard extends StatelessWidget {
       (_, final skipped) when skipped > 0 => l10n.healthInspirationReduction,
       _ => l10n.healthInspirationStart,
     };
+    final colors = Theme.of(context).colorScheme;
     return Semantics(
       liveRegion: true,
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.secondaryContainer,
+          color: colors.surfaceContainerHighest,
+          border: Border.all(color: colors.outlineVariant),
           borderRadius: BorderRadius.circular(16),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(
-              Icons.auto_awesome_outlined,
-              color: Theme.of(context).colorScheme.onSecondaryContainer,
-            ),
+            Icon(Icons.auto_awesome_outlined, color: colors.secondary),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
                 inspiration,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSecondaryContainer,
-                ),
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: colors.onSurface),
               ),
             ),
           ],

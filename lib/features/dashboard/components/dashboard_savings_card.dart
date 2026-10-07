@@ -10,8 +10,8 @@ class DashboardSavingsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
     return Card(
-      color: Theme.of(context).colorScheme.primaryContainer,
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -19,18 +19,13 @@ class DashboardSavingsCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(
-                  Icons.savings_outlined,
-                  color: Theme.of(context).colorScheme.onPrimaryContainer,
-                ),
+                Icon(Icons.savings_outlined, color: colors.primary),
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     l10n.cumulativeSavings,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.onPrimaryContainer,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: Theme.of(context).textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w600),
                   ),
                 ),
               ],
@@ -43,7 +38,7 @@ class DashboardSavingsCard extends StatelessWidget {
                     value: '${metrics.timeSavedMinutes} min',
                     label: l10n.timeSaved,
                     icon: Icons.timer_outlined,
-                    color: Theme.of(context).colorScheme.onPrimaryContainer,
+                    color: colors.primary,
                   ),
                 ),
                 Container(
@@ -56,7 +51,7 @@ class DashboardSavingsCard extends StatelessWidget {
                     value: metrics.moneySaved.toStringAsFixed(2),
                     label: l10n.estimatedSavings,
                     icon: Icons.account_balance_wallet_outlined,
-                    color: Theme.of(context).colorScheme.onPrimaryContainer,
+                    color: colors.primary,
                   ),
                 ),
               ],
@@ -64,9 +59,8 @@ class DashboardSavingsCard extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               l10n.savingsBasedOn(metrics.netSkipped),
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onPrimaryContainer,
-              ),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: colors.onSurfaceVariant),
             ),
           ],
         ),
