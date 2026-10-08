@@ -1,6 +1,7 @@
 import 'package:dropit/core/components/page_loading_placeholder.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/planed_cigarrete.dart';
+import 'package:dropit/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -61,7 +62,9 @@ class _PendingConfirmationsPageState
       debugPrintStack(stackTrace: stackTrace);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No se pudo guardar la revisión.')),
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.reviewSaveError),
+          ),
         );
       }
     } finally {
@@ -72,22 +75,23 @@ class _PendingConfirmationsPageState
   }
 
   Future<void> _confirmBulk(CigarreteStatus status) async {
-    final action = status == CigarreteStatus.smoked ? 'fumados' : 'omitidos';
+    final l10n = AppLocalizations.of(context)!;
+    final action = status == CigarreteStatus.smoked
+        ? l10n.cigaretteSmoked
+        : l10n.cigaretteSkipped;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Confirmar todos'),
-        content: Text(
-          'Marcarás ${_cigarettes.length} cigarrillos como $action. Esta acción actualizará tus métricas.',
-        ),
+        title: Text(l10n.confirmAll),
+        content: Text(l10n.bulkConfirm(_cigarettes.length, action)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar'),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Confirmar'),
+            child: Text(l10n.confirm),
           ),
         ],
       ),
@@ -107,14 +111,15 @@ class _PendingConfirmationsPageState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     if (_loading) {
       return const Scaffold(body: PageLoadingPlaceholder());
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Revisar días anteriores')),
+      appBar: AppBar(title: Text(l10n.reviewPastDays)),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
           Container(
             width: 48,
@@ -130,18 +135,18 @@ class _PendingConfirmationsPageState
           ),
           const SizedBox(height: 16),
           Text(
-            'Completa tu historial',
+            l10n.completeHistory,
             style: Theme.of(context).textTheme.headlineSmall
                 ?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 6),
           Text(
-            'Confirma qué ocurrió con los cigarrillos que no registraste. Hasta entonces no afectan a tu ahorro ni a tu adherencia.',
+            l10n.completeHistoryDescription,
             style: Theme.of(context).textTheme.bodyMedium,
           ),
           if (_cigarettes.isEmpty) ...[
             const SizedBox(height: 48),
-            const Center(child: Text('No quedan cigarrillos por revisar.')),
+            Center(child: Text(l10n.noneToReview)),
           ] else ...[
             const SizedBox(height: 24),
             Wrap(
@@ -153,14 +158,14 @@ class _PendingConfirmationsPageState
                       ? null
                       : () => _confirmBulk(CigarreteStatus.smoked),
                   icon: const Icon(Icons.smoking_rooms_outlined, size: 18),
-                  label: const Text('Marcar todos fumados'),
+                  label: Text(l10n.markAllSmoked),
                 ),
                 OutlinedButton.icon(
                   onPressed: _resolving
                       ? null
                       : () => _confirmBulk(CigarreteStatus.missed),
                   icon: const Icon(Icons.check_outlined, size: 18),
-                  label: const Text('Marcar todos omitidos'),
+                  label: Text(l10n.markAllSkipped),
                 ),
               ],
             ),
@@ -197,6 +202,7 @@ class _ConfirmationItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
@@ -215,11 +221,11 @@ class _ConfirmationItem extends StatelessWidget {
               children: [
                 TextButton(
                   onPressed: resolving ? null : onSmoked,
-                  child: const Text('Lo fumé'),
+                  child: Text(l10n.smokedIt),
                 ),
                 FilledButton(
                   onPressed: resolving ? null : onMissed,
-                  child: const Text('No lo fumé'),
+                  child: Text(l10n.didNotSmoke),
                 ),
               ],
             ),

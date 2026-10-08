@@ -7,7 +7,7 @@ class RecordsLoadingView extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       children: const [
         _LoadingBlock(width: 164, height: 28, radius: 8),
         SizedBox(height: 8),

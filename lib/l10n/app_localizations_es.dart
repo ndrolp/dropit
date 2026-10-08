@@ -13,6 +13,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get appTitle => 'DropIt';
 
   @override
+  String get plannedVsSmoked => 'Planificados frente a fumados';
+
+  @override
+  String get plannedVsSmokedDescription =>
+      'Verde: planificados · Coral: fumados reales';
+
+  @override
+  String get currency => 'Moneda';
+
+  @override
   String get appearance => 'Apariencia';
 
   @override
@@ -65,7 +75,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cancel => 'Cancel';
 
   @override
-  String get confirm => 'Confirm';
+  String get regeneratePlan => 'Regenerar plan';
+
+  @override
+  String get regeneratePlanDescription =>
+      'Solo se reemplazarán los cigarrillos pendientes. Los registrados y omitidos no cambiarán.';
+
+  @override
+  String get confirm => 'Confirmar';
 
   @override
   String get save => 'Save';
@@ -101,11 +118,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tapToChange => 'Tap to change';
 
   @override
-  String get onboardingPlan => 'Your plan';
+  String get onboardingPlan => 'Tu plan';
 
   @override
   String stepOf(int current, int total) {
-    return '$current of $total';
+    return '$current de $total';
   }
 
   @override
@@ -132,86 +149,140 @@ class AppLocalizationsEs extends AppLocalizations {
       'Estamos comprobando tu plan y tus registros.';
 
   @override
-  String get profileTitle => 'We will create your profile';
+  String get profileTitle => 'Crearemos tu perfil';
 
   @override
   String get profileDescription =>
-      'We will use this information to adapt your plan and calculate your savings.';
+      'Usaremos esta información para adaptar tu plan y calcular tu ahorro.';
 
   @override
-  String get cigarettesPerDay => 'Cigarettes per day';
+  String get cigarettesPerDay => 'Cigarrillos al día';
 
   @override
-  String get pricePerPack => 'Price per pack';
+  String get pricePerPack => 'Precio por paquete';
 
   @override
-  String get cigarettesPerPack => 'Cigarettes per pack';
+  String get cigarettesPerPack => 'Cigarrillos por paquete';
 
   @override
-  String get minutesToFirstCigarette => 'Minutes until the first cigarette';
+  String get minutesToFirstCigarette => 'Minutos hasta el primer cigarrillo';
 
   @override
-  String get enterValidValues => 'Enter valid values';
+  String get enterValidValues => 'Introduce valores válidos';
 
   @override
-  String get saveProfileError => 'Could not save the profile.';
+  String get saveProfileError => 'No se pudo guardar el perfil.';
 
   @override
-  String get mealsTitle => 'When do you usually eat?';
+  String get fagerstromQuestionFirstCigarette =>
+      '¿Cuánto tiempo después de despertarte fumas tu primer cigarrillo?';
+
+  @override
+  String get fagerstromWithinFiveMinutes => 'En menos de 5 minutos';
+
+  @override
+  String get fagerstromSixToThirtyMinutes => 'Entre 6 y 30 minutos';
+
+  @override
+  String get fagerstromThirtyOneToSixtyMinutes => 'Entre 31 y 60 minutos';
+
+  @override
+  String get fagerstromAfterSixtyMinutes => 'Después de 60 minutos';
+
+  @override
+  String get fagerstromQuestionForbidden =>
+      '¿Te resulta difícil no fumar donde está prohibido?';
+
+  @override
+  String get fagerstromQuestionHardestToGiveUp =>
+      '¿Qué cigarrillo te costaría más dejar?';
+
+  @override
+  String get fagerstromFirstInMorning => 'El primero de la mañana';
+
+  @override
+  String get fagerstromAnyOther => 'Cualquier otro';
+
+  @override
+  String get fagerstromQuestionCigarettesPerDay =>
+      '¿Cuántos cigarrillos fumas al día?';
+
+  @override
+  String get fagerstromTenOrFewer => '10 o menos';
+
+  @override
+  String get fagerstromElevenToTwenty => '11–20';
+
+  @override
+  String get fagerstromTwentyOneToThirty => '21–30';
+
+  @override
+  String get fagerstromThirtyOneOrMore => '31 o más';
+
+  @override
+  String get fagerstromQuestionMorningMore =>
+      '¿Fumas más durante las primeras horas después de despertarte que el resto del día?';
+
+  @override
+  String get fagerstromQuestionSmokeWhenIll =>
+      '¿Fumas incluso cuando estás tan enfermo que debes guardar cama?';
+
+  @override
+  String get mealsTitle => '¿Cuándo comes normalmente?';
 
   @override
   String get mealsDescription =>
-      'Indicate approximately what time you have each meal.';
+      'Indica aproximadamente a qué hora haces cada comida.';
 
   @override
-  String get breakfast => 'Breakfast';
+  String get breakfast => 'Desayuno';
 
   @override
-  String get midMorning => 'Mid-morning';
+  String get midMorning => 'Media mañana';
 
   @override
-  String get lunch => 'Lunch';
+  String get lunch => 'Almuerzo';
 
   @override
-  String get afternoonSnack => 'Afternoon snack';
+  String get afternoonSnack => 'Merienda';
 
   @override
-  String get dinner => 'Dinner';
+  String get dinner => 'Cena';
 
   @override
   String questionNumber(int number) {
-    return 'Question $number';
+    return 'Pregunta $number';
   }
 
   @override
   String ofTotal(int total) {
-    return 'of $total';
+    return 'de $total';
   }
 
   @override
-  String get testCompleted => 'Test completed';
+  String get testCompleted => 'Test completado';
 
   @override
-  String get pointsOutOfTen => 'out of 10 points';
+  String get pointsOutOfTen => 'de 10 puntos';
 
   @override
-  String get dependencyVeryLow => 'Very low';
+  String get dependencyVeryLow => 'Muy baja';
 
   @override
-  String get dependencyLow => 'Low';
+  String get dependencyLow => 'Baja';
 
   @override
-  String get dependencyModerate => 'Moderate';
+  String get dependencyModerate => 'Moderada';
 
   @override
-  String get dependencyHigh => 'High';
+  String get dependencyHigh => 'Alta';
 
   @override
-  String get dependencyVeryHigh => 'Very high';
+  String get dependencyVeryHigh => 'Muy alta';
 
   @override
   String dependencyDescription(String level) {
-    return 'Your nicotine dependence level is $level.';
+    return 'Tu nivel de dependencia de la nicotina es $level.';
   }
 
   @override
@@ -297,44 +368,44 @@ class AppLocalizationsEs extends AppLocalizations {
   String get keepProgress => 'Sigue construyendo tu progreso.';
 
   @override
-  String get reviewPastDays => 'Review previous days';
+  String get reviewPastDays => 'Revisa días anteriores';
 
   @override
   String get reviewDescription =>
-      'These cigarettes were not recorded. Confirm them to keep your data accurate.';
+      'Estos cigarrillos no se registraron. Confírmalos para mantener tus datos precisos.';
 
   @override
   String reviewCigarettes(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count cigarettes',
-      one: '1 cigarette',
+      other: '$count cigarrillos',
+      one: '1 cigarrillo',
     );
-    return 'Review $_temp0';
+    return 'Revisar $_temp0';
   }
 
   @override
-  String get completeHistory => 'Complete your history';
+  String get completeHistory => 'Completa tu historial';
 
   @override
   String get completeHistoryDescription =>
-      'Confirm what happened to cigarettes you did not record. Until then, they do not affect your savings or adherence.';
+      'Confirma qué ocurrió con los cigarrillos pendientes de días anteriores.';
 
   @override
-  String get noneToReview => 'There are no cigarettes left to review.';
+  String get noneToReview => 'No hay cigarrillos para revisar.';
 
   @override
-  String get markAllSmoked => 'Mark all as smoked';
+  String get markAllSmoked => 'Marcar todos fumados';
 
   @override
-  String get markAllSkipped => 'Mark all as skipped';
+  String get markAllSkipped => 'Marcar todos omitidos';
 
   @override
-  String get smokedIt => 'I smoked it';
+  String get smokedIt => 'Lo fumé';
 
   @override
-  String get didNotSmoke => 'I did not smoke it';
+  String get didNotSmoke => 'No lo fumé';
 
   @override
   String get confirmAll => 'Confirm all';
@@ -348,122 +419,129 @@ class AppLocalizationsEs extends AppLocalizations {
   String get reviewSaveError => 'Could not save the review.';
 
   @override
-  String get cigaretteSmoked => 'Cigarette smoked';
+  String get cigaretteSmoked => 'Cigarrillo fumado';
 
   @override
-  String get cigaretteSkipped => 'Cigarette skipped';
+  String get cigaretteSkipped => 'Cigarrillo omitido';
 
   @override
-  String get unconfirmed => 'Unconfirmed';
+  String get unconfirmed => 'Sin confirmar';
 
   @override
   String cigaretteNumber(int number) {
-    return 'Cigarette $number';
+    return 'Cigarrillo $number';
   }
 
   @override
-  String get youSmokedIt => 'You smoked it';
+  String get youSmokedIt => 'Lo fumaste';
 
   @override
-  String get youDidNotSmoke => 'You did not smoke it';
+  String get youDidNotSmoke => 'No lo fumaste';
 
   @override
-  String get reviewPastCigarette => 'Review this past cigarette';
+  String get reviewPastCigarette => 'Revisa este cigarrillo anterior';
 
   @override
   String scheduledFor(String time) {
-    return 'Scheduled for $time';
+    return 'Programado para las $time';
   }
 
   @override
-  String get whatHappened => 'What happened to this cigarette?';
+  String actualAt(String time) {
+    return 'Registrado a las $time';
+  }
 
   @override
-  String get suggestion => 'Suggestion';
+  String get whatHappened => '¿Qué pasó con este cigarrillo?';
 
   @override
-  String get smokedThisCigarette => 'I smoked this cigarette';
+  String get suggestion => 'Sugerencia';
 
   @override
-  String get choseNotToSmoke => 'I decided not to smoke it';
+  String get smokedThisCigarette => 'Fumé este cigarrillo';
 
   @override
-  String get unplannedCigarette => 'Unplanned cigarette';
+  String get choseNotToSmoke => 'Decidí no fumarlo';
+
+  @override
+  String get unplannedCigarette => 'Cigarrillo no planificado';
 
   @override
   String triggerLabel(String trigger) {
-    return 'Trigger: $trigger';
+    return 'Desencadenante: $trigger';
   }
 
   @override
-  String get recordedOutsidePlan => 'Recorded outside the plan';
+  String get recordedOutsidePlan => 'Registrado fuera del plan';
 
   @override
-  String get noPlanAvailable => 'No plan available';
+  String get noPlanAvailable => 'No hay un plan disponible';
 
   @override
-  String get dayPlan => 'Day plan';
+  String get dayPlan => 'Plan del día';
 
   @override
-  String get planned => 'Planned';
+  String get planned => 'Planificados';
 
   @override
-  String get notSmoked => 'Not smoked';
+  String get notSmoked => 'No fumado';
 
   @override
-  String get completed => 'completed';
+  String get completed => 'completado';
 
   @override
-  String get registerCigarette => 'Log cigarette';
+  String get registerCigarette => 'Registrar cigarrillo';
 
   @override
-  String get registerCigaretteHeading => 'Log what you smoked';
+  String get registerCigaretteHeading => 'Registra lo que has fumado';
 
   @override
   String get registerCigaretteDescription =>
-      'Your records help adjust the next plan.';
+      'Tus registros ayudan a ajustar el próximo plan.';
 
   @override
-  String get whenDidYouSmoke => 'When did you smoke?';
+  String get whenDidYouSmoke => '¿Cuándo fumaste?';
 
   @override
-  String get wasPlanned => 'Was it planned?';
+  String get wasPlanned => '¿Estaba planificado?';
 
   @override
-  String get whichPlannedCigarette => 'Which planned cigarette did you smoke?';
+  String get whichPlannedCigarette => '¿Qué cigarrillo planificado fumaste?';
 
   @override
   String get onlyTodayAssociation =>
-      'You can only link a planned cigarette for today.';
+      'Solo puedes vincular un cigarrillo planificado de hoy.';
 
   @override
   String get noPendingToday =>
-      'There are no pending cigarettes in today\'s plan.';
+      'No hay cigarrillos pendientes en el plan de hoy.';
 
   @override
-  String get selectPlanned => 'Select the planned cigarette';
+  String get selectPlanned => 'Selecciona el cigarrillo planificado';
 
   @override
-  String get selectTrigger => 'Select a trigger';
+  String get selectTrigger => 'Selecciona un desencadenante';
 
   @override
-  String get whatTriggeredIt => 'What triggered it?';
+  String get whatTriggeredIt => '¿Qué lo desencadenó?';
 
   @override
-  String get howDidYouFeel => 'How did you feel? What happened?';
+  String get howDidYouFeel => '¿Cómo te sentiste? ¿Qué ocurrió?';
 
   @override
-  String get saveCigarette => 'Save cigarette';
+  String get saveCigarette => 'Guardar cigarrillo';
 
   @override
   String get futureCigaretteError =>
-      'You cannot log a cigarette in the future.';
+      'No puedes registrar un cigarrillo en el futuro.';
 
   @override
-  String get selectPlannedFirst => 'Select a planned cigarette first.';
+  String get selectPlannedFirst =>
+      'Primero selecciona un cigarrillo planificado.';
 
   @override
-  String get saveCigaretteError => 'Could not save the cigarette. Try again.';
+  String get saveCigaretteError =>
+      'No se pudo guardar el cigarrillo. Inténtalo de nuevo.';
 
   @override
   String todayAt(String time) {
@@ -471,176 +549,182 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get registerCraving => 'Log craving';
+  String get registerCraving => 'Registrar antojo';
 
   @override
   String get registerCravingDescription =>
-      'Identifying it helps prepare your next plan.';
+      'Identificarlo ayuda a preparar tu próximo plan.';
 
   @override
-  String get whenDidYouFeelIt => 'When did you feel it?';
+  String get whenDidYouFeelIt => '¿Cuándo lo sentiste?';
 
   @override
   String intensity(int value) {
-    return 'Intensity: $value/10';
+    return 'Intensidad: $value/10';
   }
 
   @override
-  String get resolvedCraving => 'Could you resolve it?';
+  String get resolvedCraving => '¿Pudiste resolverlo?';
 
   @override
   String get resolvedCravingDescription =>
-      'Turn this on if the craving passed without smoking.';
+      'Actívalo si el antojo pasó sin fumar.';
 
   @override
-  String get saveCraving => 'Save craving';
+  String get saveCraving => 'Guardar antojo';
 
   @override
-  String get futureCravingError => 'You cannot log a craving in the future.';
+  String get futureCravingError =>
+      'No puedes registrar un antojo en el futuro.';
 
   @override
-  String get saveCravingError => 'Could not save the craving. Try again.';
+  String get saveCravingError =>
+      'No se pudo guardar el antojo. Inténtalo de nuevo.';
 
   @override
-  String get settingsExperience => 'Set up your experience';
+  String get settingsExperience => 'Configura tu experiencia';
 
   @override
-  String get yourPlan => 'Your plan';
+  String get yourPlan => 'Tu plan';
 
   @override
-  String get profile => 'Profile';
+  String get profile => 'Perfil';
 
   @override
-  String get profileMenuDescription => 'Consumption, price and habits';
+  String get profileMenuDescription => 'Consumo, precio y hábitos';
 
   @override
-  String get goals => 'Goals';
+  String get goals => 'Objetivos';
 
   @override
-  String get goalsDescription => 'Your target date';
+  String get goalsDescription => 'Tu fecha objetivo';
 
   @override
-  String get preferences => 'Preferences';
+  String get preferences => 'Preferencias';
 
   @override
-  String get remindersNotifications => 'Reminders and notifications';
+  String get remindersNotifications => 'Recordatorios y notificaciones';
 
   @override
-  String get remindersDescription => 'Choose when to receive alerts';
+  String get remindersDescription => 'Elige cuándo recibir alertas';
 
   @override
-  String get appearanceDescriptionShort => 'Light or dark mode';
+  String get appearanceDescriptionShort => 'Modo claro u oscuro';
 
   @override
-  String get supportInformation => 'Support and information';
+  String get supportInformation => 'Ayuda e información';
 
   @override
-  String get security => 'Security';
+  String get security => 'Seguridad';
 
   @override
-  String get securityDescription => 'Protection for your data';
+  String get securityDescription => 'Protección para tus datos';
 
   @override
-  String get helpSupport => 'Help and support';
+  String get helpSupport => 'Ayuda y soporte';
 
   @override
-  String get helpDescription => 'Get your questions answered';
+  String get helpDescription => 'Resuelve tus dudas';
 
   @override
-  String get about => 'About';
+  String get about => 'Acerca de';
 
   @override
-  String get aboutDescription => 'DropIt information';
+  String get aboutDescription => 'Información sobre DropIt';
 
   @override
   String get profileSettingsDescription =>
-      'Update the information your plan and savings calculation use.';
+      'Actualiza la información que usa tu plan y el cálculo de ahorro.';
 
   @override
-  String get saveChanges => 'Save changes';
+  String get saveChanges => 'Guardar cambios';
 
   @override
   String get goalsSettingsDescription =>
-      'Set the date you want to work toward.';
+      'Define la fecha objetivo que quieres alcanzar.';
 
   @override
-  String get noTargetDate => 'No target date';
+  String get noTargetDate => 'Sin fecha objetivo';
 
   @override
-  String get saveGoal => 'Save goal';
+  String get saveGoal => 'Guardar objetivo';
 
   @override
   String get remindersSettingsDescription =>
-      'Save your preferences. System notifications will be configured later.';
+      'Guarda tus preferencias. Las notificaciones del sistema se configurarán más adelante.';
 
   @override
-  String get remindersEnabled => 'Reminders enabled';
+  String get remindersEnabled => 'Recordatorios activados';
 
   @override
-  String get notificationsEnabled => 'Notifications enabled';
+  String get notificationsEnabled => 'Notificaciones activadas';
 
   @override
   String timeLabel(String time) {
-    return 'Time: $time';
+    return 'Hora: $time';
   }
 
   @override
-  String get securityText1 => 'Your data is stored locally on this device.';
+  String get securityText1 =>
+      'Tus datos se almacenan localmente en este dispositivo.';
 
   @override
-  String get securityText2 => 'The app does not send your records to a server.';
+  String get securityText2 =>
+      'La aplicación no envía tus registros a un servidor.';
 
   @override
-  String get helpText1 => 'Log cigarettes and cravings from the Add button.';
+  String get helpText1 =>
+      'Registra cigarrillos y antojos desde el botón Añadir.';
 
   @override
   String get helpText2 =>
-      'Open the plan to mark each cigarette as smoked or skipped.';
+      'Abre el plan para marcar cada cigarrillo como fumado u omitido.';
 
   @override
-  String get helpText3 => 'Use Records to review your progress.';
+  String get helpText3 => 'Usa Registros para revisar tu progreso.';
 
   @override
-  String get aboutText1 => 'DropIt helps you reduce tobacco use step by step.';
+  String get aboutText1 =>
+      'DropIt te ayuda a reducir el consumo de tabaco paso a paso.';
 
   @override
-  String get version => 'Version 1.0.0';
+  String get version => 'Versión 1.0.0';
 
   @override
-  String get recordsLoadError => 'Could not load your records.';
+  String get recordsLoadError => 'No se pudieron cargar tus registros.';
 
   @override
-  String get yourRecords => 'Your records';
+  String get yourRecords => 'Tus registros';
 
   @override
   String get recordsDescription =>
-      'Compare your plan with what you actually smoked.';
+      'Compara tu plan con lo que realmente has fumado.';
 
   @override
-  String get lastSevenDays => 'Last 7 days';
+  String get lastSevenDays => 'Últimos 7 días';
 
   @override
-  String get adherence => 'Adherence';
+  String get adherence => 'Adherencia';
 
   @override
-  String get unplanned => 'Unplanned';
+  String get unplanned => 'No planificados';
 
   @override
-  String get usefulData => 'Useful insights';
+  String get usefulData => 'Información útil';
 
   @override
   String bestAdherence(int percent, String date) {
-    return 'Best adherence: $percent% on $date.';
+    return 'Mejor adherencia: $percent% el $date.';
   }
 
   @override
   String frequentUnplannedTrigger(String trigger) {
-    return 'Most frequent unplanned trigger: $trigger.';
+    return 'Desencadenante no planificado más frecuente: $trigger.';
   }
 
   @override
   String skippedInsight(int count) {
-    return 'Skipped cigarettes: $count. Every skip counts.';
+    return 'Cigarrillos omitidos: $count. Cada omisión cuenta.';
   }
 
   @override
@@ -659,31 +743,31 @@ class AppLocalizationsEs extends AppLocalizations {
   String get addCravingSubtitle => 'Record a craving';
 
   @override
-  String get afterMeal => 'After a meal';
+  String get afterMeal => 'Después de comer';
 
   @override
-  String get stress => 'Stress';
+  String get stress => 'Estrés';
 
   @override
-  String get boredom => 'Boredom';
+  String get boredom => 'Aburrimiento';
 
   @override
-  String get socialSituation => 'Social situation';
+  String get socialSituation => 'Situación social';
 
   @override
-  String get coffee => 'Coffee';
+  String get coffee => 'Café';
 
   @override
   String get alcohol => 'Alcohol';
 
   @override
-  String get work => 'Work';
+  String get work => 'Trabajo';
 
   @override
-  String get habit => 'Habit';
+  String get habit => 'Hábito';
 
   @override
-  String get craving => 'Craving';
+  String get craving => 'Antojo';
 
   @override
   String get other => 'Otro';
@@ -991,4 +1075,23 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get healthInspirationReduction =>
       'Cada cigarrillo que no fumas es un paso significativo hacia una mejor salud.';
+
+  @override
+  String get planPageDescription => 'Sigue tu día a tu propio ritmo.';
+
+  @override
+  String get planTimeline => 'Cronología de hoy';
+
+  @override
+  String get planTimelineDescription =>
+      'Toca un cigarrillo pendiente para actualizarlo.';
+
+  @override
+  String get planProgressDescription => 'Una vista rápida de cómo va tu plan.';
+
+  @override
+  String get selectDate => 'Selecciona una fecha';
+
+  @override
+  String get selectTime => 'Selecciona una hora';
 }

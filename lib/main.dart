@@ -10,7 +10,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dropit/l10n/app_localizations.dart';
 
 void main() {
-  runApp(const ProviderScope(child: MyApp()));
+  WidgetsFlutterBinding.ensureInitialized();
+  final deviceLocale = resolveDeviceLocale(
+    WidgetsBinding.instance.platformDispatcher.locales,
+  );
+  runApp(
+    ProviderScope(
+      overrides: [localeProvider.overrideWith((ref) => deviceLocale)],
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends ConsumerStatefulWidget {
@@ -62,6 +71,8 @@ class _MyAppState extends ConsumerState<MyApp> {
       onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
       locale: ref.watch(localeProvider),
       supportedLocales: supportedLocales,
+      localeListResolutionCallback: (deviceLocales, supportedLocales) =>
+          resolveDeviceLocale(deviceLocales),
       localizationsDelegates: const [
         AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,

@@ -110,6 +110,24 @@ abstract class AppLocalizations {
   /// **'DropIt'**
   String get appTitle;
 
+  /// No description provided for @plannedVsSmoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned vs. smoked'**
+  String get plannedVsSmoked;
+
+  /// No description provided for @plannedVsSmokedDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Green: planned · Coral: actually smoked'**
+  String get plannedVsSmokedDescription;
+
+  /// No description provided for @currency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get currency;
+
   /// No description provided for @appearance.
   ///
   /// In en, this message translates to:
@@ -211,6 +229,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel'**
   String get cancel;
+
+  /// No description provided for @regeneratePlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Regenerate plan'**
+  String get regeneratePlan;
+
+  /// No description provided for @regeneratePlanDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'This will replace only your pending cigarettes. Logged and skipped cigarettes will stay unchanged.'**
+  String get regeneratePlanDescription;
 
   /// No description provided for @confirm.
   ///
@@ -385,6 +415,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not save the profile.'**
   String get saveProfileError;
+
+  /// No description provided for @fagerstromQuestionFirstCigarette.
+  ///
+  /// In en, this message translates to:
+  /// **'How soon after waking do you smoke your first cigarette?'**
+  String get fagerstromQuestionFirstCigarette;
+
+  /// No description provided for @fagerstromWithinFiveMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Within 5 minutes'**
+  String get fagerstromWithinFiveMinutes;
+
+  /// No description provided for @fagerstromSixToThirtyMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'6–30 minutes'**
+  String get fagerstromSixToThirtyMinutes;
+
+  /// No description provided for @fagerstromThirtyOneToSixtyMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'31–60 minutes'**
+  String get fagerstromThirtyOneToSixtyMinutes;
+
+  /// No description provided for @fagerstromAfterSixtyMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'After 60 minutes'**
+  String get fagerstromAfterSixtyMinutes;
+
+  /// No description provided for @fagerstromQuestionForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Is it difficult not to smoke where smoking is forbidden?'**
+  String get fagerstromQuestionForbidden;
+
+  /// No description provided for @fagerstromQuestionHardestToGiveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Which cigarette would be hardest to give up?'**
+  String get fagerstromQuestionHardestToGiveUp;
+
+  /// No description provided for @fagerstromFirstInMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'The first one in the morning'**
+  String get fagerstromFirstInMorning;
+
+  /// No description provided for @fagerstromAnyOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Any other'**
+  String get fagerstromAnyOther;
+
+  /// No description provided for @fagerstromQuestionCigarettesPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'How many cigarettes do you smoke a day?'**
+  String get fagerstromQuestionCigarettesPerDay;
+
+  /// No description provided for @fagerstromTenOrFewer.
+  ///
+  /// In en, this message translates to:
+  /// **'10 or fewer'**
+  String get fagerstromTenOrFewer;
+
+  /// No description provided for @fagerstromElevenToTwenty.
+  ///
+  /// In en, this message translates to:
+  /// **'11–20'**
+  String get fagerstromElevenToTwenty;
+
+  /// No description provided for @fagerstromTwentyOneToThirty.
+  ///
+  /// In en, this message translates to:
+  /// **'21–30'**
+  String get fagerstromTwentyOneToThirty;
+
+  /// No description provided for @fagerstromThirtyOneOrMore.
+  ///
+  /// In en, this message translates to:
+  /// **'31 or more'**
+  String get fagerstromThirtyOneOrMore;
+
+  /// No description provided for @fagerstromQuestionMorningMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you smoke more often in the first hours after waking than during the rest of the day?'**
+  String get fagerstromQuestionMorningMore;
+
+  /// No description provided for @fagerstromQuestionSmokeWhenIll.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you smoke even when you are so ill that you stay in bed?'**
+  String get fagerstromQuestionSmokeWhenIll;
 
   /// No description provided for @mealsTitle.
   ///
@@ -739,6 +865,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Scheduled for {time}'**
   String scheduledFor(String time);
+
+  /// No description provided for @actualAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded at {time}'**
+  String actualAt(String time);
 
   /// No description provided for @whatHappened.
   ///
@@ -1813,6 +1945,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Every cigarette not smoked is a meaningful step toward better health.'**
   String get healthInspirationReduction;
+
+  /// No description provided for @planPageDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow your day at your own pace.'**
+  String get planPageDescription;
+
+  /// No description provided for @planTimeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s timeline'**
+  String get planTimeline;
+
+  /// No description provided for @planTimelineDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a pending cigarette to update it.'**
+  String get planTimelineDescription;
+
+  /// No description provided for @planProgressDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A quick view of how your plan is going.'**
+  String get planProgressDescription;
+
+  /// No description provided for @selectDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a date'**
+  String get selectDate;
+
+  /// No description provided for @selectTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a time'**
+  String get selectTime;
 }
 
 class _AppLocalizationsDelegate

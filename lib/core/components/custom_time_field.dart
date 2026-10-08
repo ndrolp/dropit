@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:dropit/l10n/app_localizations.dart';
 
 class CustomTimeField extends StatelessWidget {
   final String label;
@@ -34,7 +35,8 @@ class CustomTimeField extends StatelessWidget {
           suffixIcon: const Icon(Icons.access_time),
         ),
         child: Text(
-          selectedTime?.format(context) ?? 'Selecciona una hora',
+          selectedTime?.format(context) ??
+              AppLocalizations.of(context)!.selectTime,
           style: TextStyle(
             color: selectedTime == null
                 ? Colors.grey

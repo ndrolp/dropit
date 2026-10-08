@@ -8,6 +8,7 @@ import 'package:dropit/features/plan/components/cigarette_plan_list.dart';
 import 'package:dropit/features/plan/components/plan_timeline_entry.dart';
 import 'package:dropit/features/plan/components/plan_summary_card.dart';
 import 'package:dropit/features/plan/plan_edit_action.dart';
+import 'package:dropit/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:drift/drift.dart' as drift;
@@ -31,6 +32,7 @@ class _PlanPageState extends ConsumerState<PlanPage> {
 
   bool _loading = true;
   bool _loadingPlan = false;
+  bool _regenerating = false;
 
   int? _nearestIndex;
 
@@ -309,34 +311,122 @@ class _PlanPageState extends ConsumerState<PlanPage> {
     await _refreshPlan();
   }
 
+  Future<void> _regeneratePlan() async {
+    if (_regenerating) {
+      return;
+    }
+
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.regeneratePlan),
+        content: Text(l10n.regeneratePlanDescription),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.regeneratePlan),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) {
+      return;
+    }
+
+    setState(() => _regenerating = true);
+    try {
+      await PlanManager(ref.read(databaseProvider))
+          .regeneratePendingCigarretes();
+      await _refreshPlan();
+    } catch (error, stackTrace) {
+      debugPrint('Error regenerating plan: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    } finally {
+      if (mounted) {
+        setState(() => _regenerating = false);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Padding(
-      padding: const EdgeInsets.all(8.0),
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // ==========================================
-          // FIXED SUMMARY
-          // ==========================================
+          Row(
+            children: [
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    l10n.dayPlan,
+                    style: Theme.of(context).textTheme.headlineMedium,
+                  ),
+                ),
+              ),
+              IconButton(
+                onPressed: _regenerating ? null : _regeneratePlan,
+                tooltip: l10n.regeneratePlan,
+                icon: _regenerating
+                    ? const SizedBox.square(
+                        dimension: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.refresh_rounded),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            l10n.planPageDescription,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 20),
           PlanSummaryCard(currentSmokes: _currentSmokes),
-
-          const SizedBox(height: 10),
-
-          // ==========================================
-          // SCROLLABLE CIGARETTE LIST
-          // ==========================================
+          const SizedBox(height: 24),
           Expanded(
             child: RefreshIndicator(
               onRefresh: _refreshPlan,
               child: SingleChildScrollView(
                 controller: _scrollController,
                 physics: const AlwaysScrollableScrollPhysics(),
-                child: CigarettePlanList(
-                  cigarettes: _plannedCigarettes,
-                  unplannedEvents: _unplannedSmokingEvents,
-                  loading: _loading,
-                  itemKeys: _itemKeys,
-                  onAction: _handleCigaretteAction,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        l10n.planTimeline,
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      l10n.planTimelineDescription,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    CigarettePlanList(
+                      cigarettes: _plannedCigarettes,
+                      unplannedEvents: _unplannedSmokingEvents,
+                      loading: _loading,
+                      itemKeys: _itemKeys,
+                      onAction: _handleCigaretteAction,
+                    ),
+                  ],
                 ),
               ),
             ),

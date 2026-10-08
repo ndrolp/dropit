@@ -85,23 +85,20 @@ void main() {
     );
   });
 
-  test(
-    'gives post-meal advice when a slot is scheduled after a meal buffer',
-    () {
-      final schedule = scheduler.createSchedule(
-        date: date,
-        baselineCigarettes: 4,
-        fagerstromScore: 0,
-        firstCigaretteMinutes: 0,
-        cravings: const [],
-        smokingEvents: const [],
-        mealTimes: [DateTime(2026, 10, 1, 14)],
-      );
+  test('explains when an ideal slot is moved for a meal buffer', () {
+    final schedule = scheduler.createSchedule(
+      date: date,
+      baselineCigarettes: 4,
+      fagerstromScore: 0,
+      firstCigaretteMinutes: 0,
+      cravings: const [],
+      smokingEvents: const [],
+      mealTimes: [DateTime(2026, 10, 1, 14)],
+    );
 
-      expect(schedule.slots, hasLength(1));
-      expect(schedule.slots.single.notes, contains(PlannerAdvice.afterMeal));
-    },
-  );
+    expect(schedule.slots, hasLength(1));
+    expect(schedule.slots.single.notes, contains(PlannerAdvice.mealBuffer));
+  });
 
   test('adjusts the target cautiously using recent smoking history', () {
     final schedule = scheduler.createSchedule(

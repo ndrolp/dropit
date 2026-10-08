@@ -13,7 +13,7 @@ class HealthProgressCard extends StatelessWidget {
     final next = progress.nextMilestone;
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

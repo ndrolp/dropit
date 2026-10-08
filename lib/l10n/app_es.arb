@@ -1,6 +1,9 @@
 {
   "@@locale": "es",
   "appTitle": "DropIt",
+  "plannedVsSmoked": "Planificados frente a fumados",
+  "plannedVsSmokedDescription": "Verde: planificados · Coral: fumados reales",
+  "currency": "Moneda",
   "appearance": "Apariencia",
   "appearanceDescription": "Elige cómo se ve DropIt y el idioma que utiliza.",
   "language": "Idioma",
@@ -18,7 +21,9 @@
   "records": "Records",
   "more": "More",
   "cancel": "Cancel",
-  "confirm": "Confirm",
+  "regeneratePlan": "Regenerar plan",
+  "regeneratePlanDescription": "Solo se reemplazarán los cigarrillos pendientes. Los registrados y omitidos no cambiarán.",
+  "confirm": "Confirmar",
   "save": "Save",
   "continueLabel": "Continue",
   "previous": "Previous",
@@ -30,8 +35,8 @@
   "notes": "Notes",
   "saving": "Saving…",
   "tapToChange": "Tap to change",
-  "onboardingPlan": "Your plan",
-  "stepOf": "{current} of {total}",
+  "onboardingPlan": "Tu plan",
+  "stepOf": "{current} de {total}",
   "@stepOf": {
     "placeholders": {
       "current": {
@@ -49,22 +54,38 @@
   "welcomeSupport": "Sin juicios. A tu ritmo.",
   "loadingProgress": "Preparando tu progreso",
   "loadingDescription": "Estamos comprobando tu plan y tus registros.",
-  "profileTitle": "We will create your profile",
-  "profileDescription": "We will use this information to adapt your plan and calculate your savings.",
-  "cigarettesPerDay": "Cigarettes per day",
-  "pricePerPack": "Price per pack",
-  "cigarettesPerPack": "Cigarettes per pack",
-  "minutesToFirstCigarette": "Minutes until the first cigarette",
-  "enterValidValues": "Enter valid values",
-  "saveProfileError": "Could not save the profile.",
-  "mealsTitle": "When do you usually eat?",
-  "mealsDescription": "Indicate approximately what time you have each meal.",
-  "breakfast": "Breakfast",
-  "midMorning": "Mid-morning",
-  "lunch": "Lunch",
-  "afternoonSnack": "Afternoon snack",
-  "dinner": "Dinner",
-  "questionNumber": "Question {number}",
+  "profileTitle": "Crearemos tu perfil",
+  "profileDescription": "Usaremos esta información para adaptar tu plan y calcular tu ahorro.",
+  "cigarettesPerDay": "Cigarrillos al día",
+  "pricePerPack": "Precio por paquete",
+  "cigarettesPerPack": "Cigarrillos por paquete",
+  "minutesToFirstCigarette": "Minutos hasta el primer cigarrillo",
+  "enterValidValues": "Introduce valores válidos",
+  "saveProfileError": "No se pudo guardar el perfil.",
+  "fagerstromQuestionFirstCigarette": "¿Cuánto tiempo después de despertarte fumas tu primer cigarrillo?",
+  "fagerstromWithinFiveMinutes": "En menos de 5 minutos",
+  "fagerstromSixToThirtyMinutes": "Entre 6 y 30 minutos",
+  "fagerstromThirtyOneToSixtyMinutes": "Entre 31 y 60 minutos",
+  "fagerstromAfterSixtyMinutes": "Después de 60 minutos",
+  "fagerstromQuestionForbidden": "¿Te resulta difícil no fumar donde está prohibido?",
+  "fagerstromQuestionHardestToGiveUp": "¿Qué cigarrillo te costaría más dejar?",
+  "fagerstromFirstInMorning": "El primero de la mañana",
+  "fagerstromAnyOther": "Cualquier otro",
+  "fagerstromQuestionCigarettesPerDay": "¿Cuántos cigarrillos fumas al día?",
+  "fagerstromTenOrFewer": "10 o menos",
+  "fagerstromElevenToTwenty": "11–20",
+  "fagerstromTwentyOneToThirty": "21–30",
+  "fagerstromThirtyOneOrMore": "31 o más",
+  "fagerstromQuestionMorningMore": "¿Fumas más durante las primeras horas después de despertarte que el resto del día?",
+  "fagerstromQuestionSmokeWhenIll": "¿Fumas incluso cuando estás tan enfermo que debes guardar cama?",
+  "mealsTitle": "¿Cuándo comes normalmente?",
+  "mealsDescription": "Indica aproximadamente a qué hora haces cada comida.",
+  "breakfast": "Desayuno",
+  "midMorning": "Media mañana",
+  "lunch": "Almuerzo",
+  "afternoonSnack": "Merienda",
+  "dinner": "Cena",
+  "questionNumber": "Pregunta {number}",
   "@questionNumber": {
     "placeholders": {
       "number": {
@@ -72,7 +93,7 @@
       }
     }
   },
-  "ofTotal": "of {total}",
+  "ofTotal": "de {total}",
   "@ofTotal": {
     "placeholders": {
       "total": {
@@ -80,14 +101,14 @@
       }
     }
   },
-  "testCompleted": "Test completed",
-  "pointsOutOfTen": "out of 10 points",
-  "dependencyVeryLow": "Very low",
-  "dependencyLow": "Low",
-  "dependencyModerate": "Moderate",
-  "dependencyHigh": "High",
-  "dependencyVeryHigh": "Very high",
-  "dependencyDescription": "Your nicotine dependence level is {level}.",
+  "testCompleted": "Test completado",
+  "pointsOutOfTen": "de 10 puntos",
+  "dependencyVeryLow": "Muy baja",
+  "dependencyLow": "Baja",
+  "dependencyModerate": "Moderada",
+  "dependencyHigh": "Alta",
+  "dependencyVeryHigh": "Muy alta",
+  "dependencyDescription": "Tu nivel de dependencia de la nicotina es {level}.",
   "@dependencyDescription": {
     "placeholders": {
       "level": {
@@ -161,9 +182,9 @@
     }
   },
   "keepProgress": "Sigue construyendo tu progreso.",
-  "reviewPastDays": "Review previous days",
-  "reviewDescription": "These cigarettes were not recorded. Confirm them to keep your data accurate.",
-  "reviewCigarettes": "Review {count, plural, =1{1 cigarette} other{{count} cigarettes}}",
+  "reviewPastDays": "Revisa días anteriores",
+  "reviewDescription": "Estos cigarrillos no se registraron. Confírmalos para mantener tus datos precisos.",
+  "reviewCigarettes": "Revisar {count, plural, =1{1 cigarrillo} other{{count} cigarrillos}}",
   "@reviewCigarettes": {
     "placeholders": {
       "count": {
@@ -171,13 +192,13 @@
       }
     }
   },
-  "completeHistory": "Complete your history",
-  "completeHistoryDescription": "Confirm what happened to cigarettes you did not record. Until then, they do not affect your savings or adherence.",
-  "noneToReview": "There are no cigarettes left to review.",
-  "markAllSmoked": "Mark all as smoked",
-  "markAllSkipped": "Mark all as skipped",
-  "smokedIt": "I smoked it",
-  "didNotSmoke": "I did not smoke it",
+  "completeHistory": "Completa tu historial",
+  "completeHistoryDescription": "Confirma qué ocurrió con los cigarrillos pendientes de días anteriores.",
+  "noneToReview": "No hay cigarrillos para revisar.",
+  "markAllSmoked": "Marcar todos fumados",
+  "markAllSkipped": "Marcar todos omitidos",
+  "smokedIt": "Lo fumé",
+  "didNotSmoke": "No lo fumé",
   "confirmAll": "Confirm all",
   "bulkConfirm": "You will mark {count} cigarettes as {action}. This will update your metrics.",
   "@bulkConfirm": {
@@ -191,10 +212,10 @@
     }
   },
   "reviewSaveError": "Could not save the review.",
-  "cigaretteSmoked": "Cigarette smoked",
-  "cigaretteSkipped": "Cigarette skipped",
-  "unconfirmed": "Unconfirmed",
-  "cigaretteNumber": "Cigarette {number}",
+  "cigaretteSmoked": "Cigarrillo fumado",
+  "cigaretteSkipped": "Cigarrillo omitido",
+  "unconfirmed": "Sin confirmar",
+  "cigaretteNumber": "Cigarrillo {number}",
   "@cigaretteNumber": {
     "placeholders": {
       "number": {
@@ -202,10 +223,10 @@
       }
     }
   },
-  "youSmokedIt": "You smoked it",
-  "youDidNotSmoke": "You did not smoke it",
-  "reviewPastCigarette": "Review this past cigarette",
-  "scheduledFor": "Scheduled for {time}",
+  "youSmokedIt": "Lo fumaste",
+  "youDidNotSmoke": "No lo fumaste",
+  "reviewPastCigarette": "Revisa este cigarrillo anterior",
+  "scheduledFor": "Programado para las {time}",
   "@scheduledFor": {
     "placeholders": {
       "time": {
@@ -213,12 +234,14 @@
       }
     }
   },
-  "whatHappened": "What happened to this cigarette?",
-  "suggestion": "Suggestion",
-  "smokedThisCigarette": "I smoked this cigarette",
-  "choseNotToSmoke": "I decided not to smoke it",
-  "unplannedCigarette": "Unplanned cigarette",
-  "triggerLabel": "Trigger: {trigger}",
+  "actualAt": "Registrado a las {time}",
+  "@actualAt": {"placeholders": {"time": {"type": "String"}}},
+  "whatHappened": "¿Qué pasó con este cigarrillo?",
+  "suggestion": "Sugerencia",
+  "smokedThisCigarette": "Fumé este cigarrillo",
+  "choseNotToSmoke": "Decidí no fumarlo",
+  "unplannedCigarette": "Cigarrillo no planificado",
+  "triggerLabel": "Desencadenante: {trigger}",
   "@triggerLabel": {
     "placeholders": {
       "trigger": {
@@ -226,28 +249,28 @@
       }
     }
   },
-  "recordedOutsidePlan": "Recorded outside the plan",
-  "noPlanAvailable": "No plan available",
-  "dayPlan": "Day plan",
-  "planned": "Planned",
-  "notSmoked": "Not smoked",
-  "completed": "completed",
-  "registerCigarette": "Log cigarette",
-  "registerCigaretteHeading": "Log what you smoked",
-  "registerCigaretteDescription": "Your records help adjust the next plan.",
-  "whenDidYouSmoke": "When did you smoke?",
-  "wasPlanned": "Was it planned?",
-  "whichPlannedCigarette": "Which planned cigarette did you smoke?",
-  "onlyTodayAssociation": "You can only link a planned cigarette for today.",
-  "noPendingToday": "There are no pending cigarettes in today's plan.",
-  "selectPlanned": "Select the planned cigarette",
-  "selectTrigger": "Select a trigger",
-  "whatTriggeredIt": "What triggered it?",
-  "howDidYouFeel": "How did you feel? What happened?",
-  "saveCigarette": "Save cigarette",
-  "futureCigaretteError": "You cannot log a cigarette in the future.",
-  "selectPlannedFirst": "Select a planned cigarette first.",
-  "saveCigaretteError": "Could not save the cigarette. Try again.",
+  "recordedOutsidePlan": "Registrado fuera del plan",
+  "noPlanAvailable": "No hay un plan disponible",
+  "dayPlan": "Plan del día",
+  "planned": "Planificados",
+  "notSmoked": "No fumado",
+  "completed": "completado",
+  "registerCigarette": "Registrar cigarrillo",
+  "registerCigaretteHeading": "Registra lo que has fumado",
+  "registerCigaretteDescription": "Tus registros ayudan a ajustar el próximo plan.",
+  "whenDidYouSmoke": "¿Cuándo fumaste?",
+  "wasPlanned": "¿Estaba planificado?",
+  "whichPlannedCigarette": "¿Qué cigarrillo planificado fumaste?",
+  "onlyTodayAssociation": "Solo puedes vincular un cigarrillo planificado de hoy.",
+  "noPendingToday": "No hay cigarrillos pendientes en el plan de hoy.",
+  "selectPlanned": "Selecciona el cigarrillo planificado",
+  "selectTrigger": "Selecciona un desencadenante",
+  "whatTriggeredIt": "¿Qué lo desencadenó?",
+  "howDidYouFeel": "¿Cómo te sentiste? ¿Qué ocurrió?",
+  "saveCigarette": "Guardar cigarrillo",
+  "futureCigaretteError": "No puedes registrar un cigarrillo en el futuro.",
+  "selectPlannedFirst": "Primero selecciona un cigarrillo planificado.",
+  "saveCigaretteError": "No se pudo guardar el cigarrillo. Inténtalo de nuevo.",
   "todayAt": "Today, {time}",
   "@todayAt": {
     "placeholders": {
@@ -256,10 +279,10 @@
       }
     }
   },
-  "registerCraving": "Log craving",
-  "registerCravingDescription": "Identifying it helps prepare your next plan.",
-  "whenDidYouFeelIt": "When did you feel it?",
-  "intensity": "Intensity: {value}/10",
+  "registerCraving": "Registrar antojo",
+  "registerCravingDescription": "Identificarlo ayuda a preparar tu próximo plan.",
+  "whenDidYouFeelIt": "¿Cuándo lo sentiste?",
+  "intensity": "Intensidad: {value}/10",
   "@intensity": {
     "placeholders": {
       "value": {
@@ -267,37 +290,37 @@
       }
     }
   },
-  "resolvedCraving": "Could you resolve it?",
-  "resolvedCravingDescription": "Turn this on if the craving passed without smoking.",
-  "saveCraving": "Save craving",
-  "futureCravingError": "You cannot log a craving in the future.",
-  "saveCravingError": "Could not save the craving. Try again.",
-  "settingsExperience": "Set up your experience",
-  "yourPlan": "Your plan",
-  "profile": "Profile",
-  "profileMenuDescription": "Consumption, price and habits",
-  "goals": "Goals",
-  "goalsDescription": "Your target date",
-  "preferences": "Preferences",
-  "remindersNotifications": "Reminders and notifications",
-  "remindersDescription": "Choose when to receive alerts",
-  "appearanceDescriptionShort": "Light or dark mode",
-  "supportInformation": "Support and information",
-  "security": "Security",
-  "securityDescription": "Protection for your data",
-  "helpSupport": "Help and support",
-  "helpDescription": "Get your questions answered",
-  "about": "About",
-  "aboutDescription": "DropIt information",
-  "profileSettingsDescription": "Update the information your plan and savings calculation use.",
-  "saveChanges": "Save changes",
-  "goalsSettingsDescription": "Set the date you want to work toward.",
-  "noTargetDate": "No target date",
-  "saveGoal": "Save goal",
-  "remindersSettingsDescription": "Save your preferences. System notifications will be configured later.",
-  "remindersEnabled": "Reminders enabled",
-  "notificationsEnabled": "Notifications enabled",
-  "timeLabel": "Time: {time}",
+  "resolvedCraving": "¿Pudiste resolverlo?",
+  "resolvedCravingDescription": "Actívalo si el antojo pasó sin fumar.",
+  "saveCraving": "Guardar antojo",
+  "futureCravingError": "No puedes registrar un antojo en el futuro.",
+  "saveCravingError": "No se pudo guardar el antojo. Inténtalo de nuevo.",
+  "settingsExperience": "Configura tu experiencia",
+  "yourPlan": "Tu plan",
+  "profile": "Perfil",
+  "profileMenuDescription": "Consumo, precio y hábitos",
+  "goals": "Objetivos",
+  "goalsDescription": "Tu fecha objetivo",
+  "preferences": "Preferencias",
+  "remindersNotifications": "Recordatorios y notificaciones",
+  "remindersDescription": "Elige cuándo recibir alertas",
+  "appearanceDescriptionShort": "Modo claro u oscuro",
+  "supportInformation": "Ayuda e información",
+  "security": "Seguridad",
+  "securityDescription": "Protección para tus datos",
+  "helpSupport": "Ayuda y soporte",
+  "helpDescription": "Resuelve tus dudas",
+  "about": "Acerca de",
+  "aboutDescription": "Información sobre DropIt",
+  "profileSettingsDescription": "Actualiza la información que usa tu plan y el cálculo de ahorro.",
+  "saveChanges": "Guardar cambios",
+  "goalsSettingsDescription": "Define la fecha objetivo que quieres alcanzar.",
+  "noTargetDate": "Sin fecha objetivo",
+  "saveGoal": "Guardar objetivo",
+  "remindersSettingsDescription": "Guarda tus preferencias. Las notificaciones del sistema se configurarán más adelante.",
+  "remindersEnabled": "Recordatorios activados",
+  "notificationsEnabled": "Notificaciones activadas",
+  "timeLabel": "Hora: {time}",
   "@timeLabel": {
     "placeholders": {
       "time": {
@@ -305,21 +328,21 @@
       }
     }
   },
-  "securityText1": "Your data is stored locally on this device.",
-  "securityText2": "The app does not send your records to a server.",
-  "helpText1": "Log cigarettes and cravings from the Add button.",
-  "helpText2": "Open the plan to mark each cigarette as smoked or skipped.",
-  "helpText3": "Use Records to review your progress.",
-  "aboutText1": "DropIt helps you reduce tobacco use step by step.",
-  "version": "Version 1.0.0",
-  "recordsLoadError": "Could not load your records.",
-  "yourRecords": "Your records",
-  "recordsDescription": "Compare your plan with what you actually smoked.",
-  "lastSevenDays": "Last 7 days",
-  "adherence": "Adherence",
-  "unplanned": "Unplanned",
-  "usefulData": "Useful insights",
-  "bestAdherence": "Best adherence: {percent}% on {date}.",
+  "securityText1": "Tus datos se almacenan localmente en este dispositivo.",
+  "securityText2": "La aplicación no envía tus registros a un servidor.",
+  "helpText1": "Registra cigarrillos y antojos desde el botón Añadir.",
+  "helpText2": "Abre el plan para marcar cada cigarrillo como fumado u omitido.",
+  "helpText3": "Usa Registros para revisar tu progreso.",
+  "aboutText1": "DropIt te ayuda a reducir el consumo de tabaco paso a paso.",
+  "version": "Versión 1.0.0",
+  "recordsLoadError": "No se pudieron cargar tus registros.",
+  "yourRecords": "Tus registros",
+  "recordsDescription": "Compara tu plan con lo que realmente has fumado.",
+  "lastSevenDays": "Últimos 7 días",
+  "adherence": "Adherencia",
+  "unplanned": "No planificados",
+  "usefulData": "Información útil",
+  "bestAdherence": "Mejor adherencia: {percent}% el {date}.",
   "@bestAdherence": {
     "placeholders": {
       "percent": {
@@ -330,7 +353,7 @@
       }
     }
   },
-  "frequentUnplannedTrigger": "Most frequent unplanned trigger: {trigger}.",
+  "frequentUnplannedTrigger": "Desencadenante no planificado más frecuente: {trigger}.",
   "@frequentUnplannedTrigger": {
     "placeholders": {
       "trigger": {
@@ -338,7 +361,7 @@
       }
     }
   },
-  "skippedInsight": "Skipped cigarettes: {count}. Every skip counts.",
+  "skippedInsight": "Cigarrillos omitidos: {count}. Cada omisión cuenta.",
   "@skippedInsight": {
     "placeholders": {
       "count": {
@@ -351,15 +374,15 @@
   "addCigaretteSubtitle": "Log a cigarette you smoked",
   "addCraving": "Craving",
   "addCravingSubtitle": "Record a craving",
-  "afterMeal": "After a meal",
-  "stress": "Stress",
-  "boredom": "Boredom",
-  "socialSituation": "Social situation",
-  "coffee": "Coffee",
+  "afterMeal": "Después de comer",
+  "stress": "Estrés",
+  "boredom": "Aburrimiento",
+  "socialSituation": "Situación social",
+  "coffee": "Café",
   "alcohol": "Alcohol",
-  "work": "Work",
-  "habit": "Habit",
-  "craving": "Craving",
+  "work": "Trabajo",
+  "habit": "Hábito",
+  "craving": "Antojo",
   "other": "Otro",
   "delay15Minutes": "Retrasar 15 minutos",
   "delay30Minutes": "Retrasar 30 minutos",
@@ -383,73 +406,120 @@
   "achievementsDescription": "Celebra cada paso de tu progreso.",
   "achievementSkippedCigarettes": "Cigarrillos no fumados",
   "achievementNextLevel": "Siguiente nivel: {count} omitidos",
-  "@achievementNextLevel": {"placeholders": {"count": {"type": "int"}}},
+  "@achievementNextLevel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "achievementTopLevel": "Cada cigarrillo omitido es progreso. Has alcanzado el nivel máximo.",
   "achievementOtherProgress": "Otros progresos",
   "achievementConsistency": "Constancia",
   "achievementAwareness": "Autoconocimiento",
   "achievementPlanActions": "{count} acciones del plan",
-  "@achievementPlanActions": {"placeholders": {"count": {"type": "int"}}},
+  "@achievementPlanActions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "achievementNoExtrasStreak": "Racha de {days} días sin extras",
-  "@achievementNoExtrasStreak": {"placeholders": {"days": {"type": "int"}}},
+  "@achievementNoExtrasStreak": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "achievementFirstLog": "Primer registro",
   "achievementFirstPlanResolution": "Acción del plan",
   "achievementFirstSkip": "Primera omisión",
   "achievementNoExtrasDay": "Día sin extras",
   "achievementSkips": "{count} omisiones",
-  "@achievementSkips": {"placeholders": {"count": {"type": "int"}}},
+  "@achievementSkips": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "achievementSmokeFree": "Racha de {days} días sin fumar",
-  "@achievementSmokeFree": {"placeholders": {"days": {"type": "int"}}},
+  "@achievementSmokeFree": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "achievementFirstCraving": "Primer antojo registrado",
   "achievementCravings": "{count} antojos registrados",
-  "@achievementCravings": {"placeholders": {"count": {"type": "int"}}},
+  "@achievementCravings": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "plannerHighCraving": "A esta hora suele haber un antojo intenso: espera 10 minutos, toma agua y respira lentamente durante 2 minutos.",
   "plannerUsualSmokingTime": "Esta suele ser una hora de fumar: cambia de actividad durante 10 minutos antes de decidir.",
   "plannerAfterMeal": "Después de comer, cepíllate los dientes o da un paseo corto.",
   "plannerBeforeMeal": "Antes de comer, intenta retrasarlo hasta después de la comida.",
-  "plannerMealBuffer": "La hora se ajustó para dejar margen antes de la comida."
-,
-"smokeFreeLapseTitle": "Un desliz no borra tu progreso",
-"smokeFreeLapseDescription": "¿Quieres mantenerte sin fumar con apoyo o crear un plan breve de recuperación para el resto de hoy?",
-"remainSmokeFree": "Seguir sin fumar",
-"createRecoveryPlan": "Crear plan de recuperación",
-"notificationPlanTitle": "Tu cigarrillo planificado",
-"notificationPlanBody": "Tómate un momento antes de decidir si fumar.",
-"notificationPlanChannel": "Recordatorios del plan diario",
-"notificationLogCraving": "Registrar antojo",
-"notificationSmoked": "Lo fumé",
-"notificationSkipped": "Lo omití",
-"dataManagement": "Datos y privacidad",
-"dataManagementDescription": "Tu información permanece en este dispositivo. Puedes exportarla o restaurarla como archivo JSON.",
-"exportData": "Exportar datos",
-"exportDataDescription": "Guarda todos los registros locales en un archivo JSON.",
-"importData": "Importar datos",
-"importDataDescription": "Reemplaza los datos locales con una copia JSON validada.",
-"deleteAllData": "Eliminar todos los datos",
-"deleteAllDataDescription": "Elimina permanentemente tu perfil, planes, registros y preferencias de este dispositivo.",
-"exportComplete": "Datos exportados.",
-"importComplete": "Datos importados.",
-"invalidBackup": "Este archivo no es una copia de seguridad válida de DropIt.",
-"dataOperationError": "No se pudo completar la operación de datos.",
-"weeklyReview": "Revisión semanal",
-"weeklyReduction": "{count} cigarrillos menos que tu referencia",
-"smokeFreeStreak": "Racha de {count} días sin fumar",
-"hardestTrigger": "Desencadenante más difícil: {trigger}",
-"hardestTime": "Hora más difícil: {time}",
-"achievementsEarned": "{count} logros conseguidos",
-"weeklyRecommendationCelebrate": "Sigue protegiendo las rutinas que te están funcionando.",
-"weeklyRecommendationTrigger": "Prepara una alternativa breve para este desencadenante antes de que aparezca.",
-"weeklyRecommendationTime": "Planea una pausa de cinco minutos antes de esta hora.",
-"healthProgress": "Progreso de salud",
-"smokeFreeDays": "{days} días sin fumar",
-"@smokeFreeDays": {"placeholders": {"days": {"type": "int"}}},
-"healthProgressStart": "Cada reducción es un paso hacia una mejor salud.",
-"healthMilestoneFirstDay": "El primer día sin fumar es un comienzo importante para tu cuerpo.",
-"healthMilestoneWeeks": "En las próximas semanas pueden disminuir la tos y la falta de aire.",
-"healthMilestoneYear": "Con el tiempo, dejar de fumar reduce de forma importante el riesgo cardiovascular.",
-"healthProgressLongTerm": "Mantenerte sin fumar favorece la salud del corazón y los pulmones a largo plazo.",
-"healthInspirationStart": "Cada decisión sin fumar apoya tu salud. Un momento a la vez.",
-"healthInspirationToday": "Con cada día sin fumar le das tiempo a tu cuerpo para recuperarse.",
-"healthInspirationWeeks": "Tu rutina sin fumar está creciendo. Protege lo que te está funcionando.",
-"healthInspirationReduction": "Cada cigarrillo que no fumas es un paso significativo hacia una mejor salud."
+  "plannerMealBuffer": "La hora se ajustó para dejar margen antes de la comida.",
+  "smokeFreeLapseTitle": "Un desliz no borra tu progreso",
+  "smokeFreeLapseDescription": "¿Quieres mantenerte sin fumar con apoyo o crear un plan breve de recuperación para el resto de hoy?",
+  "remainSmokeFree": "Seguir sin fumar",
+  "createRecoveryPlan": "Crear plan de recuperación",
+  "notificationPlanTitle": "Tu cigarrillo planificado",
+  "notificationPlanBody": "Tómate un momento antes de decidir si fumar.",
+  "notificationPlanChannel": "Recordatorios del plan diario",
+  "notificationLogCraving": "Registrar antojo",
+  "notificationSmoked": "Lo fumé",
+  "notificationSkipped": "Lo omití",
+  "dataManagement": "Datos y privacidad",
+  "dataManagementDescription": "Tu información permanece en este dispositivo. Puedes exportarla o restaurarla como archivo JSON.",
+  "exportData": "Exportar datos",
+  "exportDataDescription": "Guarda todos los registros locales en un archivo JSON.",
+  "importData": "Importar datos",
+  "importDataDescription": "Reemplaza los datos locales con una copia JSON validada.",
+  "deleteAllData": "Eliminar todos los datos",
+  "deleteAllDataDescription": "Elimina permanentemente tu perfil, planes, registros y preferencias de este dispositivo.",
+  "exportComplete": "Datos exportados.",
+  "importComplete": "Datos importados.",
+  "invalidBackup": "Este archivo no es una copia de seguridad válida de DropIt.",
+  "dataOperationError": "No se pudo completar la operación de datos.",
+  "weeklyReview": "Revisión semanal",
+  "weeklyReduction": "{count} cigarrillos menos que tu referencia",
+  "smokeFreeStreak": "Racha de {count} días sin fumar",
+  "hardestTrigger": "Desencadenante más difícil: {trigger}",
+  "hardestTime": "Hora más difícil: {time}",
+  "achievementsEarned": "{count} logros conseguidos",
+  "weeklyRecommendationCelebrate": "Sigue protegiendo las rutinas que te están funcionando.",
+  "weeklyRecommendationTrigger": "Prepara una alternativa breve para este desencadenante antes de que aparezca.",
+  "weeklyRecommendationTime": "Planea una pausa de cinco minutos antes de esta hora.",
+  "healthProgress": "Progreso de salud",
+  "smokeFreeDays": "{days} días sin fumar",
+  "@smokeFreeDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "healthProgressStart": "Cada reducción es un paso hacia una mejor salud.",
+  "healthMilestoneFirstDay": "El primer día sin fumar es un comienzo importante para tu cuerpo.",
+  "healthMilestoneWeeks": "En las próximas semanas pueden disminuir la tos y la falta de aire.",
+  "healthMilestoneYear": "Con el tiempo, dejar de fumar reduce de forma importante el riesgo cardiovascular.",
+  "healthProgressLongTerm": "Mantenerte sin fumar favorece la salud del corazón y los pulmones a largo plazo.",
+  "healthInspirationStart": "Cada decisión sin fumar apoya tu salud. Un momento a la vez.",
+  "healthInspirationToday": "Con cada día sin fumar le das tiempo a tu cuerpo para recuperarse.",
+  "healthInspirationWeeks": "Tu rutina sin fumar está creciendo. Protege lo que te está funcionando.",
+  "healthInspirationReduction": "Cada cigarrillo que no fumas es un paso significativo hacia una mejor salud.",
+  "planPageDescription": "Sigue tu día a tu propio ritmo.",
+  "planTimeline": "Cronología de hoy",
+  "planTimelineDescription": "Toca un cigarrillo pendiente para actualizarlo.",
+  "planProgressDescription": "Una vista rápida de cómo va tu plan.",
+  "selectDate": "Selecciona una fecha",
+  "selectTime": "Selecciona una hora"
 }

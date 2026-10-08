@@ -5,6 +5,7 @@ import 'package:dropit/features/statistic/components/records_achievements_card.d
 import 'package:dropit/features/statistic/components/records_insight_card.dart';
 import 'package:dropit/features/statistic/components/records_loading_view.dart';
 import 'package:dropit/features/statistic/components/records_summary.dart';
+import 'package:dropit/features/statistic/components/records_savings_chart.dart';
 import 'package:dropit/features/statistic/components/weekly_review_card.dart';
 import 'package:dropit/features/statistic/weekly_review.dart';
 import 'package:dropit/features/statistic/records_analytics.dart';
@@ -25,6 +26,8 @@ class _RecordsPageState extends ConsumerState<RecordsPage> {
   List<Achievement> _achievements = [];
   SkippedCigaretteProgress? _skippedCigaretteProgress;
   WeeklyReview? _weeklyReview;
+  double _pricePerCigarette = 0;
+  String _currencyCode = 'EUR';
   bool _loading = true;
   bool _loadingRecords = false;
 
@@ -83,6 +86,10 @@ class _RecordsPageState extends ConsumerState<RecordsPage> {
         _achievements = achievements;
         _skippedCigaretteProgress = skippedCigaretteProgress;
         _weeklyReview = weeklyReview;
+        _pricePerCigarette = profile == null || profile.cigarettesPerPack == 0
+            ? 0
+            : profile.pricePerPack / profile.cigarettesPerPack;
+        _currencyCode = profile?.currencyCode ?? 'EUR';
         _loading = false;
       });
     } on Exception catch (error, stackTrace) {
@@ -113,7 +120,7 @@ class _RecordsPageState extends ConsumerState<RecordsPage> {
       onRefresh: _loadRecords,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
         children: [
           Text(
             l10n.yourRecords,
@@ -125,17 +132,23 @@ class _RecordsPageState extends ConsumerState<RecordsPage> {
             l10n.recordsDescription,
             style: Theme.of(context).textTheme.bodyMedium,
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 20),
           RecordsSummary(analytics: analytics),
-          const SizedBox(height: 24),
+          const SizedBox(height: 20),
           if (_weeklyReview != null) ...[
             WeeklyReviewCard(review: _weeklyReview!),
-            const SizedBox(height: 24),
+            const SizedBox(height: 20),
           ],
           RecordsDailyChart(records: analytics.records),
-          const SizedBox(height: 24),
+          const SizedBox(height: 20),
+          RecordsSavingsChart(
+            records: analytics.records,
+            pricePerCigarette: _pricePerCigarette,
+            currencyCode: _currencyCode,
+          ),
+          const SizedBox(height: 20),
           RecordsInsightCard(analytics: analytics),
-          const SizedBox(height: 24),
+          const SizedBox(height: 20),
           RecordsAchievementsCard(
             achievements: _achievements,
             skippedCigaretteProgress: _skippedCigaretteProgress!,

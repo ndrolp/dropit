@@ -13,6 +13,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'DropIt';
 
   @override
+  String get plannedVsSmoked => 'Planned vs. smoked';
+
+  @override
+  String get plannedVsSmokedDescription =>
+      'Green: planned · Coral: actually smoked';
+
+  @override
+  String get currency => 'Currency';
+
+  @override
   String get appearance => 'Appearance';
 
   @override
@@ -63,6 +73,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cancel => 'Cancel';
+
+  @override
+  String get regeneratePlan => 'Regenerate plan';
+
+  @override
+  String get regeneratePlanDescription =>
+      'This will replace only your pending cigarettes. Logged and skipped cigarettes will stay unchanged.';
 
   @override
   String get confirm => 'Confirm';
@@ -154,6 +171,60 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get saveProfileError => 'Could not save the profile.';
+
+  @override
+  String get fagerstromQuestionFirstCigarette =>
+      'How soon after waking do you smoke your first cigarette?';
+
+  @override
+  String get fagerstromWithinFiveMinutes => 'Within 5 minutes';
+
+  @override
+  String get fagerstromSixToThirtyMinutes => '6–30 minutes';
+
+  @override
+  String get fagerstromThirtyOneToSixtyMinutes => '31–60 minutes';
+
+  @override
+  String get fagerstromAfterSixtyMinutes => 'After 60 minutes';
+
+  @override
+  String get fagerstromQuestionForbidden =>
+      'Is it difficult not to smoke where smoking is forbidden?';
+
+  @override
+  String get fagerstromQuestionHardestToGiveUp =>
+      'Which cigarette would be hardest to give up?';
+
+  @override
+  String get fagerstromFirstInMorning => 'The first one in the morning';
+
+  @override
+  String get fagerstromAnyOther => 'Any other';
+
+  @override
+  String get fagerstromQuestionCigarettesPerDay =>
+      'How many cigarettes do you smoke a day?';
+
+  @override
+  String get fagerstromTenOrFewer => '10 or fewer';
+
+  @override
+  String get fagerstromElevenToTwenty => '11–20';
+
+  @override
+  String get fagerstromTwentyOneToThirty => '21–30';
+
+  @override
+  String get fagerstromThirtyOneOrMore => '31 or more';
+
+  @override
+  String get fagerstromQuestionMorningMore =>
+      'Do you smoke more often in the first hours after waking than during the rest of the day?';
+
+  @override
+  String get fagerstromQuestionSmokeWhenIll =>
+      'Do you smoke even when you are so ill that you stay in bed?';
 
   @override
   String get mealsTitle => 'When do you usually eat?';
@@ -372,6 +443,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String scheduledFor(String time) {
     return 'Scheduled for $time';
+  }
+
+  @override
+  String actualAt(String time) {
+    return 'Recorded at $time';
   }
 
   @override
@@ -984,4 +1060,23 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get healthInspirationReduction =>
       'Every cigarette not smoked is a meaningful step toward better health.';
+
+  @override
+  String get planPageDescription => 'Follow your day at your own pace.';
+
+  @override
+  String get planTimeline => 'Today\'s timeline';
+
+  @override
+  String get planTimelineDescription => 'Tap a pending cigarette to update it.';
+
+  @override
+  String get planProgressDescription =>
+      'A quick view of how your plan is going.';
+
+  @override
+  String get selectDate => 'Select a date';
+
+  @override
+  String get selectTime => 'Select a time';
 }

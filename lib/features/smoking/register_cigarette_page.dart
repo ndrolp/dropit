@@ -339,7 +339,7 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
         appBar: AppBar(title: Text(l10n.registerCigarette)),
         body: SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

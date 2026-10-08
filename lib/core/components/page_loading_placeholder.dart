@@ -9,7 +9,7 @@ class PageLoadingPlaceholder extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       children: [
         if (showHeader) ...[
           const _LoadingBlock(width: 176, height: 28, radius: 8),
@@ -31,7 +31,7 @@ class _LoadingBlock extends StatelessWidget {
   const _LoadingBlock({
     this.width = double.infinity,
     required this.height,
-    this.radius = 20,
+    this.radius = 14,
   });
 
   final double width;

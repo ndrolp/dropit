@@ -1,15 +1,15 @@
 import 'dart:math' as math;
 
 import 'package:dropit/features/statistic/records_analytics.dart';
+import 'package:dropit/l10n/app_localizations.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 class RecordsDailyChart extends StatelessWidget {
   const RecordsDailyChart({super.key, required this.records});
 
   final List<DailySmokingRecord> records;
-
-  static const _weekdays = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
 
   @override
   Widget build(BuildContext context) {
@@ -19,6 +19,7 @@ class RecordsDailyChart extends StatelessWidget {
           math.max(maximum, math.max(record.planned, record.actualSmoked)),
     );
     final colorScheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
 
     return Card(
       child: Padding(
@@ -27,13 +28,13 @@ class RecordsDailyChart extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Planificados frente a fumados',
+              l10n.plannedVsSmoked,
               style: Theme.of(context).textTheme.titleMedium
                   ?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 4),
             Text(
-              'Verde: planificados · Coral: fumados reales',
+              l10n.plannedVsSmokedDescription,
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 16),
@@ -49,7 +50,22 @@ class RecordsDailyChart extends StatelessWidget {
                     horizontalInterval: 1,
                   ),
                   borderData: FlBorderData(show: false),
-                  lineTouchData: LineTouchData(enabled: false),
+                  lineTouchData: LineTouchData(
+                    touchTooltipData: LineTouchTooltipData(
+                      getTooltipItems: (spots) => [
+                        for (final spot in spots)
+                          LineTooltipItem(
+                            '${spot.barIndex == 0 ? l10n.planned : l10n.smoked}\n${spot.y.toInt()}',
+                            TextStyle(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onInverseSurface,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
                   titlesData: FlTitlesData(
                     topTitles: const AxisTitles(
                       sideTitles: SideTitles(showTitles: false),
@@ -88,7 +104,9 @@ class RecordsDailyChart extends StatelessWidget {
                           return SideTitleWidget(
                             meta: meta,
                             child: Text(
-                              _weekdays[records[index].date.weekday - 1],
+                              DateFormat.E(
+                                Localizations.localeOf(context).toString(),
+                              ).format(records[index].date),
                               style: Theme.of(context).textTheme.labelSmall,
                             ),
                           );

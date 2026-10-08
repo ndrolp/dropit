@@ -126,7 +126,7 @@ class _DataManagementPageState extends ConsumerState<DataManagementPage> {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.dataManagement)),
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(16),
         children: [
           Text(l10n.dataManagementDescription),
           const SizedBox(height: 20),

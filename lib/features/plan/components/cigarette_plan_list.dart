@@ -37,7 +37,7 @@ class CigarettePlanList extends StatelessWidget {
     );
     if (entries.isEmpty) {
       return Padding(
-        padding: EdgeInsets.all(32),
+        padding: EdgeInsets.all(20),
         child: Center(child: _SmokeFreePlan()),
       );
     }
@@ -54,6 +54,7 @@ class CigarettePlanList extends StatelessWidget {
               CigaretteListItem(
                 number: number,
                 plannedTime: cigarette.planedTime,
+                actualTime: cigarette.actualTime,
                 status: cigarette.status,
                 notes: cigarette.notes,
                 isLast: isLast,

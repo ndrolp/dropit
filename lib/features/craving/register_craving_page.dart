@@ -131,16 +131,16 @@ class _RegisterCravingPageState extends ConsumerState<RegisterCravingPage> {
   }
 
   String _formatDateTime(DateTime dateTime) {
-    final hour = dateTime.hour.toString().padLeft(2, '0');
-    final minute = dateTime.minute.toString().padLeft(2, '0');
     final today = DateTime.now();
     final isToday =
         dateTime.year == today.year &&
         dateTime.month == today.month &&
         dateTime.day == today.day;
+    final material = MaterialLocalizations.of(context);
+    final time = material.formatTimeOfDay(TimeOfDay.fromDateTime(dateTime));
     return isToday
-        ? AppLocalizations.of(context)!.todayAt('$hour:$minute')
-        : '${dateTime.day}/${dateTime.month}/${dateTime.year} · $hour:$minute';
+        ? AppLocalizations.of(context)!.todayAt(time)
+        : '${material.formatMediumDate(dateTime)} · $time';
   }
 
   @override
@@ -159,7 +159,7 @@ class _RegisterCravingPageState extends ConsumerState<RegisterCravingPage> {
         appBar: AppBar(title: Text(l10n.registerCraving), centerTitle: true),
         body: SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -243,7 +243,7 @@ class _RegisterCravingPageState extends ConsumerState<RegisterCravingPage> {
                       .map(
                         (trigger) => DropdownMenuItem(
                           value: trigger,
-                          child: Text(trigger),
+                          child: Text(_localizedTrigger(l10n, trigger)),
                         ),
                       )
                       .toList(),
@@ -294,6 +294,19 @@ class _RegisterCravingPageState extends ConsumerState<RegisterCravingPage> {
       ),
     );
   }
+
+  String _localizedTrigger(AppLocalizations l10n, String trigger) =>
+      switch (trigger) {
+        'Después de comer' => l10n.afterMeal,
+        'Estrés' => l10n.stress,
+        'Aburrimiento' => l10n.boredom,
+        'Situación social' => l10n.socialSituation,
+        'Café' => l10n.coffee,
+        'Alcohol' => l10n.alcohol,
+        'Trabajo' => l10n.work,
+        'Hábito' => l10n.habit,
+        _ => l10n.other,
+      };
 }
 
 class _SettingsTile extends StatelessWidget {

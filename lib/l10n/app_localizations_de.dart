@@ -13,6 +13,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get appTitle => 'DropIt';
 
   @override
+  String get plannedVsSmoked => 'Geplant oder geraucht';
+
+  @override
+  String get plannedVsSmokedDescription =>
+      'Grün: geplant · Koralle: tatsächlich geraucht';
+
+  @override
+  String get currency => 'Währung';
+
+  @override
   String get appearance => 'Darstellung';
 
   @override
@@ -63,6 +73,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get cancel => 'Cancel';
+
+  @override
+  String get regeneratePlan => 'Plan neu erstellen';
+
+  @override
+  String get regeneratePlanDescription =>
+      'Nur ausstehende Zigaretten werden ersetzt. Erfasste und übersprungene Zigaretten bleiben unverändert.';
 
   @override
   String get confirm => 'Confirm';
@@ -154,6 +171,60 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get saveProfileError => 'Could not save the profile.';
+
+  @override
+  String get fagerstromQuestionFirstCigarette =>
+      'Wie bald nach dem Aufwachen rauchen Sie Ihre erste Zigarette?';
+
+  @override
+  String get fagerstromWithinFiveMinutes => 'Innerhalb von 5 Minuten';
+
+  @override
+  String get fagerstromSixToThirtyMinutes => '6–30 Minuten';
+
+  @override
+  String get fagerstromThirtyOneToSixtyMinutes => '31–60 Minuten';
+
+  @override
+  String get fagerstromAfterSixtyMinutes => 'Nach 60 Minuten';
+
+  @override
+  String get fagerstromQuestionForbidden =>
+      'Fällt es Ihnen schwer, dort nicht zu rauchen, wo Rauchen verboten ist?';
+
+  @override
+  String get fagerstromQuestionHardestToGiveUp =>
+      'Auf welche Zigarette wäre es am schwersten zu verzichten?';
+
+  @override
+  String get fagerstromFirstInMorning => 'Die erste am Morgen';
+
+  @override
+  String get fagerstromAnyOther => 'Jede andere';
+
+  @override
+  String get fagerstromQuestionCigarettesPerDay =>
+      'Wie viele Zigaretten rauchen Sie täglich?';
+
+  @override
+  String get fagerstromTenOrFewer => '10 oder weniger';
+
+  @override
+  String get fagerstromElevenToTwenty => '11–20';
+
+  @override
+  String get fagerstromTwentyOneToThirty => '21–30';
+
+  @override
+  String get fagerstromThirtyOneOrMore => '31 oder mehr';
+
+  @override
+  String get fagerstromQuestionMorningMore =>
+      'Rauchen Sie in den ersten Stunden nach dem Aufwachen häufiger als im restlichen Tagesverlauf?';
+
+  @override
+  String get fagerstromQuestionSmokeWhenIll =>
+      'Rauchen Sie auch, wenn Sie so krank sind, dass Sie im Bett bleiben müssen?';
 
   @override
   String get mealsTitle => 'When do you usually eat?';
@@ -347,70 +418,76 @@ class AppLocalizationsDe extends AppLocalizations {
   String get reviewSaveError => 'Could not save the review.';
 
   @override
-  String get cigaretteSmoked => 'Cigarette smoked';
+  String get cigaretteSmoked => 'Zigarette geraucht';
 
   @override
-  String get cigaretteSkipped => 'Cigarette skipped';
+  String get cigaretteSkipped => 'Zigarette ausgelassen';
 
   @override
-  String get unconfirmed => 'Unconfirmed';
+  String get unconfirmed => 'Unbestätigt';
 
   @override
   String cigaretteNumber(int number) {
-    return 'Cigarette $number';
+    return 'Zigarette $number';
   }
 
   @override
-  String get youSmokedIt => 'You smoked it';
+  String get youSmokedIt => 'Du hast sie geraucht';
 
   @override
-  String get youDidNotSmoke => 'You did not smoke it';
+  String get youDidNotSmoke => 'Du hast sie nicht geraucht';
 
   @override
-  String get reviewPastCigarette => 'Review this past cigarette';
+  String get reviewPastCigarette => 'Überprüfe diese frühere Zigarette';
 
   @override
   String scheduledFor(String time) {
-    return 'Scheduled for $time';
+    return 'Geplant für $time';
   }
 
   @override
-  String get whatHappened => 'What happened to this cigarette?';
+  String actualAt(String time) {
+    return 'Recorded at $time';
+  }
 
   @override
-  String get suggestion => 'Suggestion';
+  String get whatHappened => 'Was ist mit dieser Zigarette passiert?';
 
   @override
-  String get smokedThisCigarette => 'I smoked this cigarette';
+  String get suggestion => 'Vorschlag';
 
   @override
-  String get choseNotToSmoke => 'I decided not to smoke it';
+  String get smokedThisCigarette => 'Ich habe diese Zigarette geraucht';
 
   @override
-  String get unplannedCigarette => 'Unplanned cigarette';
+  String get choseNotToSmoke =>
+      'Ich habe mich entschieden, sie nicht zu rauchen';
+
+  @override
+  String get unplannedCigarette => 'Ungeplante Zigarette';
 
   @override
   String triggerLabel(String trigger) {
-    return 'Trigger: $trigger';
+    return 'Auslöser: $trigger';
   }
 
   @override
-  String get recordedOutsidePlan => 'Recorded outside the plan';
+  String get recordedOutsidePlan => 'Außerhalb des Plans erfasst';
 
   @override
-  String get noPlanAvailable => 'No plan available';
+  String get noPlanAvailable => 'Kein Plan verfügbar';
 
   @override
-  String get dayPlan => 'Day plan';
+  String get dayPlan => 'Tagesplan';
 
   @override
-  String get planned => 'Planned';
+  String get planned => 'Geplant';
 
   @override
-  String get notSmoked => 'Not smoked';
+  String get notSmoked => 'Nicht geraucht';
 
   @override
-  String get completed => 'completed';
+  String get completed => 'abgeschlossen';
 
   @override
   String get registerCigarette => 'Log cigarette';
@@ -991,4 +1068,25 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get healthInspirationReduction =>
       'Jede nicht gerauchte Zigarette ist ein wichtiger Schritt zu besserer Gesundheit.';
+
+  @override
+  String get planPageDescription =>
+      'Begleite deinen Tag in deinem eigenen Tempo.';
+
+  @override
+  String get planTimeline => 'Heutiger Zeitplan';
+
+  @override
+  String get planTimelineDescription =>
+      'Tippe auf eine ausstehende Zigarette, um sie zu aktualisieren.';
+
+  @override
+  String get planProgressDescription =>
+      'Ein schneller Überblick über deinen Plan.';
+
+  @override
+  String get selectDate => 'Datum auswählen';
+
+  @override
+  String get selectTime => 'Uhrzeit auswählen';
 }

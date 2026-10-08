@@ -19,6 +19,7 @@ class DailySmokingRecord {
   final int pendingConfirmation;
 
   int get actualSmoked => plannedSmoked + unplannedSmoked;
+  int get netSkipped => (missed - unplannedSmoked).clamp(0, missed);
   int get confirmedPlanned => planned - pendingConfirmation;
   int get adherencePercent => confirmedPlanned == 0
       ? 0

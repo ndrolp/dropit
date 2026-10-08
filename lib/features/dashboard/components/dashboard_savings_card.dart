@@ -1,11 +1,17 @@
 import 'package:dropit/features/dashboard/dashboard_metrics.dart';
+import 'package:dropit/core/models/currency.dart';
 import 'package:dropit/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 class DashboardSavingsCard extends StatelessWidget {
-  const DashboardSavingsCard({super.key, required this.metrics});
+  const DashboardSavingsCard({
+    super.key,
+    required this.metrics,
+    this.currencyCode = 'EUR',
+  });
 
   final DashboardMetrics metrics;
+  final String currencyCode;
 
   @override
   Widget build(BuildContext context) {
@@ -13,7 +19,7 @@ class DashboardSavingsCard extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -48,7 +54,11 @@ class DashboardSavingsCard extends StatelessWidget {
                 ),
                 Expanded(
                   child: _SavingsValue(
-                    value: metrics.moneySaved.toStringAsFixed(2),
+                    value: formatCurrency(
+                      amount: metrics.moneySaved,
+                      currencyCode: currencyCode,
+                      locale: Localizations.localeOf(context).toString(),
+                    ),
                     label: l10n.estimatedSavings,
                     icon: Icons.account_balance_wallet_outlined,
                     color: colors.primary,

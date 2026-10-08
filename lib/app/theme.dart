@@ -37,7 +37,7 @@ final lightTheme = ThemeData(
   useMaterial3: true,
   brightness: Brightness.light,
 
-  scaffoldBackgroundColor: AppColors.cream,
+  scaffoldBackgroundColor: Color(0xFFFAF9F4),
 
   colorScheme: const ColorScheme.light(
     primary: AppColors.green,
@@ -51,15 +51,23 @@ final lightTheme = ThemeData(
 
     surface: AppColors.white,
     onSurface: AppColors.text,
+    outline: AppColors.border,
+    outlineVariant: AppColors.border,
 
     surfaceContainerHighest: Color(0xFFECEFE9),
+    primaryContainer: Color(0x1F1F7A4D),
+    onPrimaryContainer: AppColors.greenDark,
+    secondaryContainer: Color(0x1FE86B52),
+    onSecondaryContainer: Color(0xFF753729),
+    tertiaryContainer: Color(0x33F4D77A),
+    onTertiaryContainer: AppColors.greenDark,
 
     error: AppColors.coral,
     onError: Colors.white,
   ),
 
   appBarTheme: const AppBarTheme(
-    backgroundColor: AppColors.cream,
+    backgroundColor: Color(0xFFFAF9F4),
     foregroundColor: AppColors.text,
     elevation: 0,
     centerTitle: true,
@@ -74,8 +82,19 @@ final lightTheme = ThemeData(
     elevation: 0,
     margin: EdgeInsets.zero,
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(14),
       side: const BorderSide(color: AppColors.border, width: 1),
+    ),
+  ),
+  dialogTheme: DialogThemeData(
+    backgroundColor: AppColors.white,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+  ),
+  bottomSheetTheme: const BottomSheetThemeData(
+    backgroundColor: AppColors.white,
+    surfaceTintColor: Colors.transparent,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
   ),
 
@@ -91,7 +110,7 @@ final lightTheme = ThemeData(
 
       minimumSize: const Size(double.infinity, 52),
 
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
 
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
 
@@ -123,7 +142,7 @@ final lightTheme = ThemeData(
     filled: true,
     fillColor: AppColors.white,
 
-    contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
 
     border: OutlineInputBorder(
       borderRadius: BorderRadius.circular(16),
@@ -232,29 +251,29 @@ final lightTheme = ThemeData(
 
     titleLarge: TextStyle(
       color: AppColors.text,
-      fontSize: 20,
+      fontSize: 21,
       fontWeight: FontWeight.w600,
     ),
 
     titleMedium: TextStyle(
       color: AppColors.text,
-      fontSize: 16,
+      fontSize: 17,
       fontWeight: FontWeight.w600,
     ),
 
-    bodyLarge: TextStyle(color: AppColors.text, fontSize: 16, height: 1.5),
+    bodyLarge: TextStyle(color: AppColors.text, fontSize: 17, height: 1.45),
 
-    bodyMedium: TextStyle(color: AppColors.text, fontSize: 14, height: 1.45),
+    bodyMedium: TextStyle(color: AppColors.text, fontSize: 15, height: 1.4),
 
     bodySmall: TextStyle(
       color: AppColors.textSecondary,
-      fontSize: 12,
+      fontSize: 13,
       height: 1.4,
     ),
 
     labelLarge: TextStyle(
       color: AppColors.text,
-      fontSize: 14,
+      fontSize: 15,
       fontWeight: FontWeight.w600,
     ),
   ),
@@ -282,8 +301,16 @@ final darkTheme = ThemeData(
 
     surface: Color(0xFF18221C),
     onSurface: Color(0xFFF1F5F0),
+    outline: Color(0xFF2C3A31),
+    outlineVariant: Color(0xFF2C3A31),
 
     surfaceContainerHighest: Color(0xFF263129),
+    primaryContainer: Color(0x332B8052),
+    onPrimaryContainer: Color(0xFFC9F0D4),
+    secondaryContainer: Color(0x333C201A),
+    onSecondaryContainer: Color(0xFFFFD5CB),
+    tertiaryContainer: Color(0x334C4424),
+    onTertiaryContainer: Color(0xFFFFECA7),
 
     error: Color(0xFFF08A70),
     onError: Color(0xFF32120B),
@@ -302,7 +329,7 @@ final darkTheme = ThemeData(
     elevation: 0,
     margin: EdgeInsets.zero,
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(14),
       side: const BorderSide(color: Color(0xFF2C3A31), width: 1),
     ),
   ),
@@ -316,7 +343,7 @@ final darkTheme = ThemeData(
 
       minimumSize: const Size(double.infinity, 52),
 
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
 
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
 
@@ -341,7 +368,7 @@ final darkTheme = ThemeData(
     filled: true,
     fillColor: const Color(0xFF18221C),
 
-    contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
 
     border: OutlineInputBorder(
       borderRadius: BorderRadius.circular(16),
@@ -422,25 +449,25 @@ final darkTheme = ThemeData(
 
     titleLarge: TextStyle(
       color: Color(0xFFEAF2EC),
-      fontSize: 20,
+      fontSize: 21,
       fontWeight: FontWeight.w600,
     ),
 
     titleMedium: TextStyle(
       color: Color(0xFFEAF2EC),
-      fontSize: 16,
+      fontSize: 17,
       fontWeight: FontWeight.w600,
     ),
 
-    bodyLarge: TextStyle(color: Color(0xFFD7E1DA), fontSize: 16, height: 1.5),
+    bodyLarge: TextStyle(color: Color(0xFFD7E1DA), fontSize: 17, height: 1.45),
 
-    bodyMedium: TextStyle(color: Color(0xFFD7E1DA), fontSize: 14, height: 1.45),
+    bodyMedium: TextStyle(color: Color(0xFFD7E1DA), fontSize: 15, height: 1.4),
 
-    bodySmall: TextStyle(color: Color(0xFF91A097), fontSize: 12, height: 1.4),
+    bodySmall: TextStyle(color: Color(0xFF91A097), fontSize: 13, height: 1.4),
 
     labelLarge: TextStyle(
       color: Color(0xFFEAF2EC),
-      fontSize: 14,
+      fontSize: 15,
       fontWeight: FontWeight.w600,
     ),
   ),

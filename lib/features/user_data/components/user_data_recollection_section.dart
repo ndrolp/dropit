@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart' as drift;
 import 'package:dropit/core/components/custom_text_field.dart';
+import 'package:dropit/core/models/currency.dart';
 import 'package:dropit/database/database.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,14 +21,13 @@ class _UserDataRecollectionSectionState
   final cigarettesPerDayController = TextEditingController();
   final pricePerPackController = TextEditingController();
   final cigarettesPerPackController = TextEditingController();
-  final minutesToFirstCigaretteController = TextEditingController();
+  String _currencyCode = 'EUR';
 
   @override
   void dispose() {
     cigarettesPerDayController.dispose();
     pricePerPackController.dispose();
     cigarettesPerPackController.dispose();
-    minutesToFirstCigaretteController.dispose();
     super.dispose();
   }
 
@@ -39,10 +39,7 @@ class _UserDataRecollectionSectionState
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.only(bottom: 24),
       children: [
-        _OnboardingStepIcon(
-          icon: Icons.person_outline,
-          color: Theme.of(context).colorScheme.primary,
-        ),
+        _OnboardingStepIcon(icon: Icons.person_outline),
         const SizedBox(height: 16),
         Text(
           l10n.profileTitle,
@@ -67,15 +64,21 @@ class _UserDataRecollectionSectionState
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
         ),
         const SizedBox(height: 16),
-        CustomTextField(
-          controller: cigarettesPerPackController,
-          label: l10n.cigarettesPerPack,
-          keyboardType: TextInputType.number,
+        DropdownButtonFormField<String>(
+          initialValue: _currencyCode,
+          decoration: InputDecoration(labelText: l10n.currency),
+          items: [
+            for (final code in currencyCodes)
+              DropdownMenuItem(value: code, child: Text(code)),
+          ],
+          onChanged: (value) {
+            if (value != null) setState(() => _currencyCode = value);
+          },
         ),
         const SizedBox(height: 16),
         CustomTextField(
-          controller: minutesToFirstCigaretteController,
-          label: l10n.minutesToFirstCigarette,
+          controller: cigarettesPerPackController,
+          label: l10n.cigarettesPerPack,
           keyboardType: TextInputType.number,
         ),
         const SizedBox(height: 28),
@@ -94,15 +97,10 @@ class _UserDataRecollectionSectionState
               cigarettesPerPackController.text.trim(),
             );
 
-            final firstCigaretteMinutes = int.tryParse(
-              minutesToFirstCigaretteController.text.trim(),
-            );
-
             // Check parsing errors
             if (cigarettesPerDay == null ||
                 pricePerPack == null ||
-                cigarettesPerPack == null ||
-                firstCigaretteMinutes == null) {
+                cigarettesPerPack == null) {
               messenger.showSnackBar(
                 SnackBar(content: Text(l10n.enterValidValues)),
               );
@@ -115,8 +113,8 @@ class _UserDataRecollectionSectionState
                 UserProfileCompanion(
                   cigarettesPerDay: drift.Value(cigarettesPerDay),
                   pricePerPack: drift.Value(pricePerPack),
+                  currencyCode: drift.Value(_currencyCode),
                   cigarettesPerPack: drift.Value(cigarettesPerPack),
-                  firstCigarreteMinutes: drift.Value(firstCigaretteMinutes),
                 ),
               );
 
@@ -142,10 +140,9 @@ class _UserDataRecollectionSectionState
 }
 
 class _OnboardingStepIcon extends StatelessWidget {
-  const _OnboardingStepIcon({required this.icon, required this.color});
+  const _OnboardingStepIcon({required this.icon});
 
   final IconData icon;
-  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -156,7 +153,10 @@ class _OnboardingStepIcon extends StatelessWidget {
         color: Theme.of(context).colorScheme.primaryContainer,
         borderRadius: BorderRadius.circular(14),
       ),
-      child: Icon(icon, color: color),
+      child: Icon(
+        icon,
+        color: Theme.of(context).colorScheme.onPrimaryContainer,
+      ),
     );
   }
 }

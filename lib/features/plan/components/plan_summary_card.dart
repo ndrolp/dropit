@@ -1,4 +1,3 @@
-import 'package:dropit/app/theme.dart';
 import 'package:dropit/core/models/current_smokes.dart';
 import 'package:dropit/features/plan/components/plan_stat_row.dart';
 import 'package:fl_chart/fl_chart.dart';
@@ -25,94 +24,92 @@ class PlanSummaryCard extends StatelessWidget {
     final remaining = total - smoked - missed;
 
     final percentage = total > 0 ? (smoked / total * 100).round() : 0;
+    final colorScheme = Theme.of(context).colorScheme;
 
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8.0),
-        color: AppColors.green.withAlpha(40),
-        border: Border.all(color: AppColors.green, width: 1.0),
-      ),
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l10n.dayPlan,
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-          ),
-
-          const SizedBox(height: 16),
-
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildDonutChart(
-                smoked: smoked,
-                remaining: remaining,
-                missed: missed,
-                extras: extras,
-                percentage: percentage,
-                completed: l10n.completed,
-              ),
-
-              const SizedBox(width: 20),
-
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    PlanStatRow(
-                      label: l10n.planned,
-                      value: '$total',
-                      icon: Icons.event_note,
-                    ),
-
-                    const SizedBox(height: 8),
-
-                    PlanStatRow(
-                      label: l10n.smoked,
-                      value: '$smoked',
-                      icon: Icons.smoking_rooms,
-                    ),
-
-                    const SizedBox(height: 8),
-
-                    PlanStatRow(
-                      label: l10n.pending,
-                      value: '$remaining',
-                      icon: Icons.schedule,
-                    ),
-
-                    const SizedBox(height: 8),
-
-                    PlanStatRow(
-                      label: l10n.notSmoked,
-                      value: '$missed',
-                      icon: Icons.check_circle_outline,
-                    ),
-
-                    if (extras > 0) ...[
-                      const SizedBox(height: 8),
-
-                      PlanStatRow(
-                        label: l10n.extras,
-                        value: '$extras',
-                        icon: Icons.add_circle_outline,
-                      ),
-                    ],
-                  ],
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.todayPlanProgress,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              l10n.planProgressDescription,
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: colorScheme.onSurfaceVariant),
+            ),
+            const SizedBox(height: 20),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildDonutChart(
+                  context: context,
+                  smoked: smoked,
+                  remaining: remaining,
+                  missed: missed,
+                  extras: extras,
+                  percentage: percentage,
+                  completed: l10n.completed,
                 ),
-              ),
-            ],
-          ),
-        ],
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      PlanStatRow(
+                        label: l10n.planned,
+                        value: '$total',
+                        icon: Icons.event_note,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                      const SizedBox(height: 8),
+                      PlanStatRow(
+                        label: l10n.smoked,
+                        value: '$smoked',
+                        icon: Icons.smoking_rooms,
+                        color: colorScheme.error,
+                      ),
+                      const SizedBox(height: 8),
+                      PlanStatRow(
+                        label: l10n.pending,
+                        value: '$remaining',
+                        icon: Icons.schedule,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                      const SizedBox(height: 8),
+                      PlanStatRow(
+                        label: l10n.notSmoked,
+                        value: '$missed',
+                        icon: Icons.check_circle_outline,
+                        color: colorScheme.primary,
+                      ),
+                      if (extras > 0) ...[
+                        const SizedBox(height: 8),
+                        PlanStatRow(
+                          label: l10n.extras,
+                          value: '$extras',
+                          icon: Icons.add_circle_outline,
+                          color: colorScheme.tertiary,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildDonutChart({
+    required BuildContext context,
     required int smoked,
     required int remaining,
     required int missed,
@@ -121,47 +118,49 @@ class PlanSummaryCard extends StatelessWidget {
     required String completed,
   }) {
     return SizedBox(
-      width: 150,
-      height: 150,
+      width: 116,
+      height: 116,
       child: Stack(
         alignment: Alignment.center,
         children: [
           PieChart(
             PieChartData(
               sectionsSpace: 2,
-              centerSpaceRadius: 45,
+              centerSpaceRadius: 36,
               startDegreeOffset: -90,
               sections: [
                 if (smoked > 0)
                   PieChartSectionData(
                     value: smoked.toDouble(),
                     title: '',
-                    radius: 18,
-                    color: AppColors.green,
+                    radius: 14,
+                    color: Theme.of(context).colorScheme.error,
                   ),
 
                 if (remaining > 0)
                   PieChartSectionData(
                     value: remaining.toDouble(),
                     title: '',
-                    radius: 18,
-                    color: Colors.grey.withAlpha(80),
+                    radius: 14,
+                    color: Theme.of(context)
+                        .colorScheme
+                        .surfaceContainerHighest,
                   ),
 
                 if (missed > 0)
                   PieChartSectionData(
                     value: missed.toDouble(),
                     title: '',
-                    radius: 18,
-                    color: Colors.redAccent,
+                    radius: 14,
+                    color: Theme.of(context).colorScheme.primary,
                   ),
 
                 if (extras > 0)
                   PieChartSectionData(
                     value: extras.toDouble(),
                     title: '',
-                    radius: 18,
-                    color: Colors.orangeAccent,
+                    radius: 14,
+                    color: Theme.of(context).colorScheme.tertiary,
                   ),
               ],
             ),
@@ -175,12 +174,12 @@ class PlanSummaryCard extends StatelessWidget {
               Text(
                 '$percentage%',
                 style: const TextStyle(
-                  fontSize: 24,
+                  fontSize: 20,
                   fontWeight: FontWeight.bold,
                 ),
               ),
 
-              Text(completed, style: const TextStyle(fontSize: 11)),
+              Text(completed, style: Theme.of(context).textTheme.labelSmall),
             ],
           ),
         ],

@@ -1,4 +1,5 @@
 import 'package:dropit/core/models/planner_advice.dart';
+import 'package:dropit/app/theme.dart';
 import 'package:dropit/database/tables/planed_cigarrete.dart';
 import 'package:dropit/features/plan/plan_edit_action.dart';
 import 'package:dropit/l10n/app_localizations.dart';
@@ -7,6 +8,7 @@ import 'package:flutter/material.dart';
 class CigaretteListItem extends StatelessWidget {
   final int number;
   final DateTime plannedTime;
+  final DateTime? actualTime;
   final bool isLast;
   final ValueChanged<PlanEditResult>? onAction;
   final CigarreteStatus status;
@@ -16,6 +18,7 @@ class CigaretteListItem extends StatelessWidget {
     super.key,
     required this.number,
     required this.plannedTime,
+    this.actualTime,
     required this.isLast,
     required this.status,
     this.notes,
@@ -27,17 +30,20 @@ class CigaretteListItem extends StatelessWidget {
   Color _statusColor(BuildContext context) {
     switch (status) {
       case CigarreteStatus.smoked:
-        return Colors.green;
+        return Theme.of(context).colorScheme.error;
 
       case CigarreteStatus.missed:
-        return Colors.amber.shade700;
+        return Theme.of(context).colorScheme.primary;
       case CigarreteStatus.pendingConfirmation:
         return Theme.of(context).colorScheme.outline;
 
       case CigarreteStatus.planed:
-        return Colors.grey;
+        return Theme.of(context).colorScheme.onSurfaceVariant;
     }
   }
+
+  String _formatTimeValue(DateTime value) =>
+      '${value.hour.toString().padLeft(2, '0')}:${value.minute.toString().padLeft(2, '0')}';
 
   IconData _statusIcon() {
     switch (status) {
@@ -69,7 +75,7 @@ class CigaretteListItem extends StatelessWidget {
     }
   }
 
-  String _statusSubtitle(AppLocalizations l10n) {
+  String? _statusSubtitle(AppLocalizations l10n) {
     switch (status) {
       case CigarreteStatus.smoked:
         return l10n.youSmokedIt;
@@ -80,8 +86,15 @@ class CigaretteListItem extends StatelessWidget {
         return l10n.reviewPastCigarette;
 
       case CigarreteStatus.planed:
-        return l10n.scheduledFor(_formatTime());
+        return null;
     }
+  }
+
+  bool get _hasDifferentActualTime {
+    final actual = actualTime;
+    return actual != null &&
+        (actual.hour != plannedTime.hour ||
+            actual.minute != plannedTime.minute);
   }
 
   String _formatTime() {
@@ -97,7 +110,7 @@ class CigaretteListItem extends StatelessWidget {
       showDragHandle: true,
       builder: (context) {
         return SafeArea(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -220,7 +233,7 @@ class CigaretteListItem extends StatelessWidget {
       context: context,
       showDragHandle: true,
       builder: (context) => SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -277,6 +290,7 @@ class CigaretteListItem extends StatelessWidget {
     final localizedNotes = PlannerAdvice.localize(l10n, notes);
     final color = _statusColor(context);
     final isPending = status == CigarreteStatus.planed;
+    final statusSubtitle = _statusSubtitle(l10n);
 
     return IntrinsicHeight(
       child: Row(
@@ -336,32 +350,34 @@ class CigaretteListItem extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.only(left: 12, bottom: 16),
               child: Material(
-                color: color.withAlpha(15),
-                borderRadius: BorderRadius.circular(10),
+                color: Theme.of(context).colorScheme.surface,
+                borderRadius: BorderRadius.circular(16),
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(16),
                   onTap: isPending ? () => _showActionModal(context) : null,
                   child: Container(
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: color.withAlpha(45)),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: Theme.of(context).colorScheme.outlineVariant,
+                      ),
                     ),
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
+                      horizontal: 14,
+                      vertical: 12,
                     ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         // STATUS ICON
                         Container(
-                          width: 32,
-                          height: 32,
+                          width: 36,
+                          height: 36,
                           decoration: BoxDecoration(
                             color: color.withAlpha(30),
                             shape: BoxShape.circle,
                           ),
-                          child: Icon(_statusIcon(), size: 18, color: color),
+                          child: Icon(_statusIcon(), size: 19, color: color),
                         ),
 
                         const SizedBox(width: 12),
@@ -376,17 +392,31 @@ class CigaretteListItem extends StatelessWidget {
                                 style: Theme.of(context).textTheme.titleMedium
                                     ?.copyWith(fontWeight: FontWeight.w600),
                               ),
-                              const SizedBox(height: 2),
-                              Text(
-                                _statusSubtitle(l10n),
-                                style: Theme.of(context).textTheme.bodySmall
-                                    ?.copyWith(
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onSurface
-                                          .withAlpha(160),
-                                    ),
-                              ),
+                              if (statusSubtitle != null) ...[
+                                const SizedBox(height: 2),
+                                Text(
+                                  statusSubtitle,
+                                  style: Theme.of(context).textTheme.bodySmall
+                                      ?.copyWith(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .onSurface
+                                            .withAlpha(160),
+                                      ),
+                                ),
+                              ],
+                              if (_hasDifferentActualTime) ...[
+                                const SizedBox(height: 2),
+                                Text(
+                                  l10n.actualAt(_formatTimeValue(actualTime!)),
+                                  style: Theme.of(context).textTheme.bodySmall
+                                      ?.copyWith(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .onSurfaceVariant,
+                                      ),
+                                ),
+                              ],
                               if (_hasNotes) ...[
                                 const SizedBox(height: 4),
                                 Row(
@@ -488,7 +518,7 @@ class UnplannedSmokingEventListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const color = Colors.deepOrange;
+    const color = AppColors.coral;
     final l10n = AppLocalizations.of(context)!;
     final hasTrigger = trigger.trim().isNotEmpty;
     final hasNotes = notes.trim().isNotEmpty;
@@ -544,20 +574,22 @@ class UnplannedSmokingEventListItem extends StatelessWidget {
               padding: const EdgeInsets.only(left: 12, bottom: 16),
               child: Container(
                 decoration: BoxDecoration(
-                  color: color.withAlpha(15),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: color.withAlpha(45)),
+                  color: Theme.of(context).colorScheme.surface,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: Theme.of(context).colorScheme.outlineVariant,
+                  ),
                 ),
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 10,
+                  horizontal: 14,
+                  vertical: 12,
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Container(
-                      width: 32,
-                      height: 32,
+                      width: 36,
+                      height: 36,
                       decoration: BoxDecoration(
                         color: color.withAlpha(30),
                         shape: BoxShape.circle,

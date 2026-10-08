@@ -28,46 +28,60 @@ class RecordsAchievementsCard extends StatelessWidget {
           (achievement) => _awarenessAchievementIds.contains(achievement.id),
         )
         .toList();
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
           children: [
+            Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.primaryContainer
+                    .withValues(alpha: 0.65),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(
+                Icons.emoji_events_outlined,
+                size: 18,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+            ),
+            const SizedBox(width: 10),
             Text(
               l10n.achievements,
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              l10n.achievementsDescription,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            const SizedBox(height: 16),
-            _SkippedCigaretteProgressSection(
-              achievements: skippedAchievements,
-              progress: skippedCigaretteProgress,
-            ),
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 20),
-              child: Divider(),
-            ),
-            Text(
-              l10n.achievementConsistency,
               style: Theme.of(context).textTheme.titleMedium,
             ),
-            const SizedBox(height: 12),
-            _AchievementGrid(achievements: consistencyAchievements),
-            const SizedBox(height: 20),
-            Text(
-              l10n.achievementAwareness,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 12),
-            _AchievementGrid(achievements: awarenessAchievements),
           ],
         ),
-      ),
+        const SizedBox(height: 6),
+        Text(
+          l10n.achievementsDescription,
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+        const SizedBox(height: 16),
+        _SkippedCigaretteProgressSection(
+          achievements: skippedAchievements,
+          progress: skippedCigaretteProgress,
+        ),
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: 20),
+          child: Divider(),
+        ),
+        Text(
+          l10n.achievementConsistency,
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        const SizedBox(height: 12),
+        _AchievementGrid(achievements: consistencyAchievements),
+        const SizedBox(height: 20),
+        Text(
+          l10n.achievementAwareness,
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        const SizedBox(height: 12),
+        _AchievementGrid(achievements: awarenessAchievements),
+      ],
     );
   }
 }
@@ -262,7 +276,7 @@ class _AchievementGrid extends StatelessWidget {
           crossAxisCount: columns,
           mainAxisSpacing: 8,
           crossAxisSpacing: 8,
-          childAspectRatio: compact ? 1.35 : 1,
+          childAspectRatio: compact ? 1.05 : 1,
         ),
         itemBuilder: (context, index) =>
             _AchievementTile(achievement: achievements[index]),

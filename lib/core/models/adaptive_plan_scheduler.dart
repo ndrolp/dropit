@@ -41,13 +41,16 @@ class AdaptivePlanScheduler {
     required List<CravingPattern> cravings,
     required List<DateTime> smokingEvents,
     required List<DateTime> mealTimes,
+    int? targetCigarettes,
   }) {
-    final target = _targetCigarettes(
-      date: date,
-      baselineCigarettes: baselineCigarettes,
-      fagerstromScore: fagerstromScore,
-      smokingEvents: smokingEvents,
-    );
+    final target =
+        targetCigarettes ??
+        _targetCigarettes(
+          date: date,
+          baselineCigarettes: baselineCigarettes,
+          fagerstromScore: fagerstromScore,
+          smokingEvents: smokingEvents,
+        );
     final startMinute = _clampInt(
       firstCigaretteMinutes,
       _earliestMinute,
@@ -199,12 +202,6 @@ class AdaptivePlanScheduler {
     if (matchingSmokingEvents >= 2) {
       notes.add(PlannerAdvice.usualSmokingTime);
     }
-    final mealOffset = _nearestMealOffset(candidate, mealTimes);
-    if (mealOffset != null && mealOffset >= 31 && mealOffset <= 90) {
-      notes.add(PlannerAdvice.afterMeal);
-    } else if (mealOffset != null && mealOffset <= -31 && mealOffset >= -90) {
-      notes.add(PlannerAdvice.beforeMeal);
-    }
     final ideal = DateTime(
       candidate.year,
       candidate.month,
@@ -238,16 +235,6 @@ class AdaptivePlanScheduler {
 
   DateTime _onDate(DateTime time, DateTime date) {
     return DateTime(date.year, date.month, date.day, time.hour, time.minute);
-  }
-
-  int? _nearestMealOffset(DateTime candidate, List<DateTime> mealTimes) {
-    if (mealTimes.isEmpty) {
-      return null;
-    }
-
-    return mealTimes
-        .map((meal) => candidate.difference(_onDate(meal, candidate)).inMinutes)
-        .reduce((closest, next) => next.abs() < closest.abs() ? next : closest);
   }
 
   int _clampInt(int value, int min, int max) => value.clamp(min, max);

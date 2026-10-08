@@ -1,5 +1,6 @@
 import 'package:dropit/app/locale.dart';
 import 'package:dropit/core/components/page_loading_placeholder.dart';
+import 'package:dropit/core/models/currency.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/app/theme.dart';
 import 'package:dropit/core/services/plan_notification_service.dart';
@@ -9,8 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class ProfileSettingsPage extends ConsumerStatefulWidget {
-  const ProfileSettingsPage({super.key, required this.title});
-  final String title;
+  const ProfileSettingsPage({super.key});
 
   @override
   ConsumerState<ProfileSettingsPage> createState() =>
@@ -22,6 +22,7 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
   final _price = TextEditingController();
   final _perPack = TextEditingController();
   final _firstCigarette = TextEditingController();
+  String _currencyCode = 'EUR';
   UserProfileData? _profile;
   bool _loading = true;
   bool _saving = false;
@@ -44,6 +45,7 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
       _price.text = profile?.pricePerPack.toString() ?? '';
       _perPack.text = profile?.cigarettesPerPack.toString() ?? '';
       _firstCigarette.text = profile?.firstCigarreteMinutes.toString() ?? '';
+      _currencyCode = profile?.currencyCode ?? 'EUR';
       _loading = false;
     });
   }
@@ -62,7 +64,7 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
         first == null ||
         first < 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Introduce valores válidos.')),
+        SnackBar(content: Text(AppLocalizations.of(context)!.enterValidValues)),
       );
       return;
     }
@@ -75,6 +77,7 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
           UserProfileCompanion(
             cigarettesPerDay: drift.Value(cigarettes),
             pricePerPack: drift.Value(price),
+            currencyCode: drift.Value(_currencyCode),
             cigarettesPerPack: drift.Value(perPack),
             firstCigarreteMinutes: drift.Value(first),
           ),
@@ -84,6 +87,7 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
           profile.copyWith(
             cigarettesPerDay: cigarettes,
             pricePerPack: price,
+            currencyCode: _currencyCode,
             cigarettesPerPack: perPack,
             firstCigarreteMinutes: first,
           ),
@@ -97,7 +101,9 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
       debugPrintStack(stackTrace: stackTrace);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No se pudo guardar el perfil.')),
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.saveProfileError),
+          ),
         );
       }
     } finally {
@@ -118,36 +124,47 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     if (_loading) {
       return Scaffold(
-        appBar: AppBar(title: Text(widget.title)),
+        appBar: AppBar(title: Text(l10n.profile)),
         body: const PageLoadingPlaceholder(showHeader: false),
       );
     }
     return Scaffold(
-      appBar: AppBar(title: Text(widget.title)),
+      appBar: AppBar(title: Text(l10n.profile)),
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(16),
         children: [
-          const Text(
-            'Actualiza los datos que usa tu plan y el cálculo de ahorro.',
-          ),
+          Text(l10n.profileSettingsDescription),
           const SizedBox(height: 20),
-          _NumberField(controller: _cigarettes, label: 'Cigarrillos al día'),
+          _NumberField(controller: _cigarettes, label: l10n.cigarettesPerDay),
           _NumberField(
             controller: _price,
-            label: 'Precio por paquete',
+            label: l10n.pricePerPack,
             decimal: true,
           ),
-          _NumberField(controller: _perPack, label: 'Cigarrillos por paquete'),
+          DropdownButtonFormField<String>(
+            initialValue: _currencyCode,
+            decoration: InputDecoration(labelText: l10n.currency),
+            items: [
+              for (final code in currencyCodes)
+                DropdownMenuItem(value: code, child: Text(code)),
+            ],
+            onChanged: (value) {
+              if (value != null) setState(() => _currencyCode = value);
+            },
+          ),
+          const SizedBox(height: 16),
+          _NumberField(controller: _perPack, label: l10n.cigarettesPerPack),
           _NumberField(
             controller: _firstCigarette,
-            label: 'Minutos hasta el primer cigarrillo',
+            label: l10n.minutesToFirstCigarette,
           ),
           const SizedBox(height: 24),
           FilledButton(
             onPressed: _saving ? null : _save,
-            child: Text(_saving ? 'Guardando...' : 'Guardar cambios'),
+            child: Text(_saving ? l10n.saving : l10n.saveChanges),
           ),
         ],
       ),
@@ -216,30 +233,31 @@ class _GoalsSettingsPageState extends ConsumerState<GoalsSettingsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     if (_loading) {
       return const Scaffold(body: PageLoadingPlaceholder());
     }
     return Scaffold(
-      appBar: AppBar(title: const Text('Objetivos')),
+      appBar: AppBar(title: Text(l10n.goals)),
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(16),
         children: [
-          const Text('Define la fecha hacia la que quieres avanzar.'),
+          Text(l10n.goalsSettingsDescription),
           const SizedBox(height: 20),
           ListTile(
             leading: const Icon(Icons.flag_outlined),
             title: Text(
               _targetDate == null
-                  ? 'Sin fecha objetivo'
+                  ? l10n.noTargetDate
                   : '${_targetDate!.day}/${_targetDate!.month}/${_targetDate!.year}',
             ),
-            subtitle: const Text('Toca para cambiarla'),
+            subtitle: Text(l10n.tapToChange),
             onTap: _pickDate,
           ),
           const SizedBox(height: 24),
           FilledButton(
             onPressed: _profile == null ? null : _save,
-            child: const Text('Guardar objetivo'),
+            child: Text(l10n.saveGoal),
           ),
         ],
       ),
@@ -300,6 +318,7 @@ class _PreferencesSettingsPageState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     if (_loading) {
       return Scaffold(
         appBar: AppBar(),
@@ -310,26 +329,24 @@ class _PreferencesSettingsPageState
     final minutes = settings?.reminderTimeMinutes ?? 20 * 60;
     final time = TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60);
     return Scaffold(
-      appBar: AppBar(title: const Text('Recordatorios y notificaciones')),
+      appBar: AppBar(title: Text(l10n.remindersNotifications)),
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(16),
         children: [
-          const Text(
-            'Guarda tus preferencias. Las notificaciones del sistema se configurarán más adelante.',
-          ),
+          Text(l10n.remindersSettingsDescription),
           SwitchListTile(
-            title: const Text('Recordatorios activados'),
+            title: Text(l10n.remindersEnabled),
             value: settings?.remindersEnabled ?? false,
             onChanged: (value) => _save(reminders: value),
           ),
           SwitchListTile(
-            title: const Text('Notificaciones activadas'),
+            title: Text(l10n.notificationsEnabled),
             value: settings?.notificationsEnabled ?? true,
             onChanged: (value) => _save(notifications: value),
           ),
           ListTile(
             leading: const Icon(Icons.schedule_outlined),
-            title: Text('Hora: ${time.format(context)}'),
+            title: Text(l10n.timeLabel(time.format(context))),
             enabled: settings?.remindersEnabled ?? false,
             onTap: () async {
               final selected = await showTimePicker(
@@ -354,11 +371,10 @@ class ThemeSettingsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final themeMode = ref.watch(themeProvider);
-    final locale = ref.watch(localeProvider);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.appearance)),
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(16),
         children: [
           Text(l10n.appearanceDescription),
           const SizedBox(height: 20),
@@ -390,27 +406,40 @@ class ThemeSettingsPage extends ConsumerWidget {
               ),
             ),
           ),
-          const SizedBox(height: 24),
-          Text(l10n.language, style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 8),
-          Card(
-            child: RadioGroup<String?>(
-              groupValue: locale?.languageCode,
-              onChanged: (value) => _setLocale(ref, value),
-              child: Column(
-                children: [
+        ],
+      ),
+    );
+  }
+}
+
+class LanguageSettingsPage extends ConsumerWidget {
+  const LanguageSettingsPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final locale = ref.watch(localeProvider);
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.language)),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          RadioGroup<String?>(
+            groupValue: locale?.languageCode,
+            onChanged: (value) => _setLocale(ref, value),
+            child: Column(
+              children: [
+                RadioListTile<String?>(
+                  value: null,
+                  title: Text(l10n.systemLanguage),
+                  secondary: const Icon(Icons.language_outlined),
+                ),
+                for (final supportedLocale in supportedLocales)
                   RadioListTile<String?>(
-                    value: null,
-                    title: Text(l10n.systemLanguage),
-                    secondary: const Icon(Icons.language_outlined),
+                    value: supportedLocale.languageCode,
+                    title: Text(_languageLabel(l10n, supportedLocale)),
                   ),
-                  for (final supportedLocale in supportedLocales)
-                    RadioListTile<String?>(
-                      value: supportedLocale.languageCode,
-                      title: Text(_languageLabel(l10n, supportedLocale)),
-                    ),
-                ],
-              ),
+              ],
             ),
           ),
         ],
@@ -442,37 +471,28 @@ class MoreInformationPage extends StatelessWidget {
   final MoreInformationKind kind;
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final content = switch (kind) {
       MoreInformationKind.security => (
-        'Seguridad',
+        l10n.security,
         Icons.lock_outline,
-        [
-          'Tus datos se guardan localmente en este dispositivo.',
-          'La aplicación no envía tus registros a un servidor.',
-        ],
+        [l10n.securityText1, l10n.securityText2],
       ),
       MoreInformationKind.help => (
-        'Ayuda y soporte',
+        l10n.helpSupport,
         Icons.help_outline,
-        [
-          'Registra cigarrillos y antojos desde el botón Añadir.',
-          'Consulta el plan para marcar cada cigarrillo como fumado u omitido.',
-          'Usa Registros para revisar tu evolución.',
-        ],
+        [l10n.helpText1, l10n.helpText2, l10n.helpText3],
       ),
       MoreInformationKind.about => (
-        'Acerca de',
+        l10n.about,
         Icons.info_outline,
-        [
-          'DropIt te ayuda a reducir el consumo de tabaco paso a paso.',
-          'Versión 1.0.0',
-        ],
+        [l10n.aboutText1, l10n.version],
       ),
     };
     return Scaffold(
       appBar: AppBar(title: Text(content.$1)),
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(16),
         children: [
           Icon(
             content.$2,

@@ -123,4 +123,17 @@ void main() {
     expect(analytics.records.last.date, today);
     expect(analytics.totalPlanned, 0);
   });
+
+  test('calculates net daily skips without counting extras as savings', () {
+    final record = DailySmokingRecord(
+      date: DateTime(2026, 10, 7),
+      planned: 5,
+      plannedSmoked: 1,
+      unplannedSmoked: 2,
+      missed: 3,
+      pendingConfirmation: 0,
+    );
+
+    expect(record.netSkipped, 1);
+  });
 }

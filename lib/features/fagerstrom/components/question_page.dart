@@ -19,7 +19,7 @@ class QuestionPage extends StatelessWidget {
     final primaryColor = theme.colorScheme.primary;
 
     return Padding(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

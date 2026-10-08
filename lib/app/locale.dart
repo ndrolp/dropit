@@ -10,3 +10,14 @@ const supportedLocales = [
   Locale('fr'),
   Locale('de'),
 ];
+
+Locale resolveDeviceLocale(List<Locale>? deviceLocales) {
+  for (final deviceLocale in deviceLocales ?? const <Locale>[]) {
+    for (final supportedLocale in supportedLocales) {
+      if (supportedLocale.languageCode == deviceLocale.languageCode) {
+        return supportedLocale;
+      }
+    }
+  }
+  return const Locale('en');
+}

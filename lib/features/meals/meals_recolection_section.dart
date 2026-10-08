@@ -30,7 +30,6 @@ class _MealsRecollectionSectionState
   Future<void> _saveMeals() async {
     if (_saving) return;
 
-    // Solo guardamos las comidas para las que se ha seleccionado una hora.
     final selectedMeals = _mealTimes.entries
         .where((entry) => entry.value != null)
         .toList();

@@ -19,28 +19,38 @@ class WeeklyReviewCard extends StatelessWidget {
       WeeklyRecommendation.triggerSupport => l10n.weeklyRecommendationTrigger,
       WeeklyRecommendation.timeSupport => l10n.weeklyRecommendationTime,
     };
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.weeklyReview,
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 12),
-            Text(l10n.weeklyReduction(review.reduction)),
-            Text(l10n.smokeFreeStreak(review.smokeFreeStreak)),
-            if (review.hardestTrigger != null)
-              Text(l10n.hardestTrigger(review.hardestTrigger!)),
-            if (time != null) Text(l10n.hardestTime(time)),
-            Text(l10n.achievementsEarned(review.unlockedAchievements)),
-            const SizedBox(height: 12),
-            Text(recommendation, style: Theme.of(context).textTheme.bodyMedium),
-          ],
+    final metrics = [
+      l10n.weeklyReduction(review.reduction),
+      l10n.smokeFreeStreak(review.smokeFreeStreak),
+      if (review.hardestTrigger != null)
+        l10n.hardestTrigger(review.hardestTrigger!),
+      if (time != null) l10n.hardestTime(time),
+      l10n.achievementsEarned(review.unlockedAchievements),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l10n.weeklyReview, style: Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height: 6),
+        Text(
+          recommendation,
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
-      ),
+        const SizedBox(height: 10),
+        for (var index = 0; index < metrics.length; index++) ...[
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            child: Text(
+              metrics[index],
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ),
+          if (index < metrics.length - 1)
+            Divider(color: Theme.of(context).colorScheme.outlineVariant),
+        ],
+      ],
     );
   }
 }

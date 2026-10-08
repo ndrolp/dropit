@@ -60,6 +60,7 @@ class LocalDataBackup {
         ],
         numbers: ['pricePerPack'],
         dates: ['createdAt', 'targetDate'],
+        optionalStrings: ['currencyCode'],
       );
     }
     for (final row in value['dailyPlans'] as List) {
@@ -176,12 +177,16 @@ class LocalDataBackup {
     List<String> bools = const [],
     List<String> dates = const [],
     List<String> nullableStrings = const [],
+    List<String> optionalStrings = const [],
   }) {
     if (integers.any((key) => value[key] is! int) ||
         numbers.any((key) => value[key] is! num) ||
         strings.any((key) => value[key] is! String) ||
         nullableStrings.any(
           (key) => value[key] != null && value[key] is! String,
+        ) ||
+        optionalStrings.any(
+          (key) => value.containsKey(key) && value[key] is! String,
         ) ||
         bools.any((key) => value[key] is! bool) ||
         dates.any(
@@ -219,6 +224,7 @@ class LocalDataTransfer {
               'id': v.id,
               'cigarettesPerDay': v.cigarettesPerDay,
               'pricePerPack': v.pricePerPack,
+              'currencyCode': v.currencyCode,
               'cigarettesPerPack': v.cigarettesPerPack,
               'firstCigarreteMinutes': v.firstCigarreteMinutes,
               'targetDate': v.targetDate?.toIso8601String(),
@@ -321,6 +327,7 @@ class LocalDataTransfer {
               id: drift.Value(v['id'] as int),
               cigarettesPerDay: drift.Value(v['cigarettesPerDay'] as int),
               pricePerPack: drift.Value((v['pricePerPack'] as num).toDouble()),
+              currencyCode: drift.Value(v['currencyCode'] as String? ?? 'EUR'),
               cigarettesPerPack: drift.Value(v['cigarettesPerPack'] as int),
               firstCigarreteMinutes: drift.Value(
                 v['firstCigarreteMinutes'] as int,

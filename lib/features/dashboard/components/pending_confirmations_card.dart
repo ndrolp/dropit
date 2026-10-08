@@ -1,3 +1,4 @@
+import 'package:dropit/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 class PendingConfirmationsCard extends StatelessWidget {
@@ -13,9 +14,10 @@ class PendingConfirmationsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -28,7 +30,7 @@ class PendingConfirmationsCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Revisa días anteriores',
+                    l10n.reviewPastDays,
                     style: Theme.of(context).textTheme.titleMedium
                         ?.copyWith(fontWeight: FontWeight.w700),
                   ),
@@ -37,7 +39,7 @@ class PendingConfirmationsCard extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              'Estos cigarrillos no quedaron registrados. Confírmalos para que tus datos sean precisos.',
+              l10n.reviewDescription,
               style: Theme.of(context).textTheme.bodySmall
                   ?.copyWith(color: colors.onSurfaceVariant),
             ),
@@ -45,7 +47,7 @@ class PendingConfirmationsCard extends StatelessWidget {
             FilledButton.tonalIcon(
               onPressed: onReview,
               icon: const Icon(Icons.fact_check_outlined),
-              label: Text('Revisar $count cigarrillo${count == 1 ? '' : 's'}'),
+              label: Text(l10n.reviewCigarettes(count)),
             ),
           ],
         ),

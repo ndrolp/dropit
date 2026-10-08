@@ -22,43 +22,48 @@ class _SettingsMenuState extends ConsumerState<SettingsMenu> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
       children: [
         Text(
-          'Configura tu experiencia',
+          l10n.settingsExperience,
           style: Theme.of(context).textTheme.bodyLarge,
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 16),
         _SettingsSection(
-          title: 'Tu plan',
+          title: l10n.yourPlan,
           icon: Icons.track_changes_outlined,
           children: [
             SettingsTile(
-              title: 'Perfil',
-              subtitle: 'Consumo, precio y hábitos',
-              onTap: () => _open(const ProfileSettingsPage(title: 'Perfil')),
+              title: l10n.profile,
+              subtitle: l10n.profileMenuDescription,
+              onTap: () => _open(const ProfileSettingsPage()),
             ),
             SettingsTile(
-              title: 'Objetivos',
-              subtitle: 'Tu fecha objetivo',
+              title: l10n.goals,
+              subtitle: l10n.goalsDescription,
               onTap: () => _open(const GoalsSettingsPage()),
             ),
           ],
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 16),
         _SettingsSection(
-          title: 'Preferencias',
+          title: l10n.preferences,
           icon: Icons.tune_outlined,
           children: [
             SettingsTile(
-              title: 'Recordatorios y notificaciones',
-              subtitle: 'Elige cuándo recibir avisos',
+              title: l10n.remindersNotifications,
+              subtitle: l10n.remindersDescription,
               onTap: () => _open(const PreferencesSettingsPage()),
             ),
             SettingsTile(
-              title: 'Apariencia',
-              subtitle: 'Modo claro u oscuro',
+              title: l10n.appearance,
+              subtitle: l10n.appearanceDescriptionShort,
               onTap: () => _open(const ThemeSettingsPage()),
+            ),
+            SettingsTile(
+              title: l10n.language,
+              subtitle: l10n.systemLanguage,
+              onTap: () => _open(const LanguageSettingsPage()),
             ),
             SettingsTile(
               title: l10n.dataManagement,
@@ -67,28 +72,28 @@ class _SettingsMenuState extends ConsumerState<SettingsMenu> {
             ),
           ],
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 16),
         _SettingsSection(
-          title: 'Soporte e información',
+          title: l10n.supportInformation,
           icon: Icons.support_agent_outlined,
           children: [
             SettingsTile(
-              title: 'Seguridad',
-              subtitle: 'Protección de tus datos',
+              title: l10n.security,
+              subtitle: l10n.securityDescription,
               onTap: () => _open(
                 const MoreInformationPage(kind: MoreInformationKind.security),
               ),
             ),
             SettingsTile(
-              title: 'Ayuda y soporte',
-              subtitle: 'Resuelve tus dudas',
+              title: l10n.helpSupport,
+              subtitle: l10n.helpDescription,
               onTap: () => _open(
                 const MoreInformationPage(kind: MoreInformationKind.help),
               ),
             ),
             SettingsTile(
-              title: 'Acerca de',
-              subtitle: 'Información de Dropit',
+              title: l10n.about,
+              subtitle: l10n.aboutDescription,
               onTap: () => _open(
                 const MoreInformationPage(kind: MoreInformationKind.about),
               ),
@@ -122,7 +127,8 @@ class _SettingsSection extends StatelessWidget {
               width: 32,
               height: 32,
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                color: Theme.of(context).colorScheme.primaryContainer
+                    .withValues(alpha: 0.65),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(

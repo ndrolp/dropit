@@ -1,5 +1,6 @@
 import 'package:dropit/features/statistic/components/records_daily_chart.dart';
 import 'package:dropit/features/statistic/records_analytics.dart';
+import 'package:dropit/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -15,6 +16,8 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: RecordsDailyChart(
             records: [

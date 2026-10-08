@@ -1,6 +1,9 @@
 {
   "@@locale": "fr",
   "appTitle": "DropIt",
+  "plannedVsSmoked": "Prévues ou fumées",
+  "plannedVsSmokedDescription": "Vert : prévues · Corail : réellement fumées",
+  "currency": "Devise",
   "appearance": "Apparence",
   "appearanceDescription": "Choisissez l’apparence de DropIt et la langue utilisée.",
   "language": "Langue",
@@ -18,6 +21,8 @@
   "records": "Records",
   "more": "More",
   "cancel": "Cancel",
+  "regeneratePlan": "Régénérer le plan",
+  "regeneratePlanDescription": "Seules les cigarettes en attente seront remplacées. Les cigarettes enregistrées et ignorées resteront inchangées.",
   "confirm": "Confirm",
   "save": "Save",
   "continueLabel": "Continue",
@@ -50,6 +55,22 @@
   "loadingProgress": "Preparing your progress",
   "loadingDescription": "We are checking your plan and records.",
   "profileTitle": "We will create your profile",
+  "fagerstromQuestionFirstCigarette": "Combien de temps après votre réveil fumez-vous votre première cigarette ?",
+  "fagerstromWithinFiveMinutes": "Dans les 5 minutes",
+  "fagerstromSixToThirtyMinutes": "Entre 6 et 30 minutes",
+  "fagerstromThirtyOneToSixtyMinutes": "Entre 31 et 60 minutes",
+  "fagerstromAfterSixtyMinutes": "Après 60 minutes",
+  "fagerstromQuestionForbidden": "Vous est-il difficile de ne pas fumer là où c’est interdit ?",
+  "fagerstromQuestionHardestToGiveUp": "Quelle cigarette serait la plus difficile à abandonner ?",
+  "fagerstromFirstInMorning": "La première du matin",
+  "fagerstromAnyOther": "N’importe quelle autre",
+  "fagerstromQuestionCigarettesPerDay": "Combien de cigarettes fumez-vous par jour ?",
+  "fagerstromTenOrFewer": "10 ou moins",
+  "fagerstromElevenToTwenty": "11–20",
+  "fagerstromTwentyOneToThirty": "21–30",
+  "fagerstromThirtyOneOrMore": "31 ou plus",
+  "fagerstromQuestionMorningMore": "Fumez-vous davantage dans les premières heures après le réveil que le reste de la journée ?",
+  "fagerstromQuestionSmokeWhenIll": "Fumez-vous même lorsque vous êtes si malade que vous devez rester au lit ?",
   "profileDescription": "We will use this information to adapt your plan and calculate your savings.",
   "cigarettesPerDay": "Cigarettes per day",
   "pricePerPack": "Price per pack",
@@ -191,9 +212,9 @@
     }
   },
   "reviewSaveError": "Could not save the review.",
-  "cigaretteSmoked": "Cigarette smoked",
-  "cigaretteSkipped": "Cigarette skipped",
-  "unconfirmed": "Unconfirmed",
+  "cigaretteSmoked": "Cigarette fumée",
+  "cigaretteSkipped": "Cigarette non fumée",
+  "unconfirmed": "Non confirmée",
   "cigaretteNumber": "Cigarette {number}",
   "@cigaretteNumber": {
     "placeholders": {
@@ -202,10 +223,10 @@
       }
     }
   },
-  "youSmokedIt": "You smoked it",
-  "youDidNotSmoke": "You did not smoke it",
-  "reviewPastCigarette": "Review this past cigarette",
-  "scheduledFor": "Scheduled for {time}",
+  "youSmokedIt": "Vous l’avez fumée",
+  "youDidNotSmoke": "Vous ne l’avez pas fumée",
+  "reviewPastCigarette": "Examinez cette cigarette passée",
+  "scheduledFor": "Prévue à {time}",
   "@scheduledFor": {
     "placeholders": {
       "time": {
@@ -213,12 +234,12 @@
       }
     }
   },
-  "whatHappened": "What happened to this cigarette?",
+  "whatHappened": "Qu’est-il arrivé à cette cigarette ?",
   "suggestion": "Suggestion",
-  "smokedThisCigarette": "I smoked this cigarette",
-  "choseNotToSmoke": "I decided not to smoke it",
-  "unplannedCigarette": "Unplanned cigarette",
-  "triggerLabel": "Trigger: {trigger}",
+  "smokedThisCigarette": "J’ai fumé cette cigarette",
+  "choseNotToSmoke": "J’ai décidé de ne pas la fumer",
+  "unplannedCigarette": "Cigarette non prévue",
+  "triggerLabel": "Déclencheur : {trigger}",
   "@triggerLabel": {
     "placeholders": {
       "trigger": {
@@ -226,12 +247,12 @@
       }
     }
   },
-  "recordedOutsidePlan": "Recorded outside the plan",
-  "noPlanAvailable": "No plan available",
-  "dayPlan": "Day plan",
-  "planned": "Planned",
-  "notSmoked": "Not smoked",
-  "completed": "completed",
+  "recordedOutsidePlan": "Enregistrée hors du plan",
+  "noPlanAvailable": "Aucun plan disponible",
+  "dayPlan": "Plan du jour",
+  "planned": "Prévues",
+  "notSmoked": "Non fumée",
+  "completed": "terminé",
   "registerCigarette": "Log cigarette",
   "registerCigaretteHeading": "Log what you smoked",
   "registerCigaretteDescription": "Your records help adjust the next plan.",
@@ -383,73 +404,120 @@
   "achievementsDescription": "Célébrez chaque étape de vos progrès.",
   "achievementSkippedCigarettes": "Cigarettes non fumées",
   "achievementNextLevel": "Niveau suivant : {count} cigarettes évitées",
-  "@achievementNextLevel": {"placeholders": {"count": {"type": "int"}}},
+  "@achievementNextLevel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "achievementTopLevel": "Chaque cigarette évitée est un progrès. Vous avez atteint le niveau maximal.",
   "achievementOtherProgress": "Autres progrès",
   "achievementConsistency": "Régularité",
   "achievementAwareness": "Connaissance de soi",
   "achievementPlanActions": "{count} actions du plan",
-  "@achievementPlanActions": {"placeholders": {"count": {"type": "int"}}},
+  "@achievementPlanActions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "achievementNoExtrasStreak": "Série de {days} jours sans extras",
-  "@achievementNoExtrasStreak": {"placeholders": {"days": {"type": "int"}}},
+  "@achievementNoExtrasStreak": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "achievementFirstLog": "Premier enregistrement",
   "achievementFirstPlanResolution": "Action du plan",
   "achievementFirstSkip": "Première omission",
   "achievementNoExtrasDay": "Journée sans extras",
   "achievementSkips": "{count} omissions",
-  "@achievementSkips": {"placeholders": {"count": {"type": "int"}}},
+  "@achievementSkips": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "achievementSmokeFree": "Série de {days} jours sans fumer",
-  "@achievementSmokeFree": {"placeholders": {"days": {"type": "int"}}},
+  "@achievementSmokeFree": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "achievementFirstCraving": "Première envie enregistrée",
   "achievementCravings": "{count} envies enregistrées",
-  "@achievementCravings": {"placeholders": {"count": {"type": "int"}}},
+  "@achievementCravings": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "plannerHighCraving": "Une forte envie est habituelle à cette heure : attendez 10 minutes, buvez de l’eau et respirez lentement pendant 2 minutes.",
   "plannerUsualSmokingTime": "C’est une heure habituelle pour fumer : changez d’activité pendant 10 minutes avant de décider.",
   "plannerAfterMeal": "Après le repas, brossez-vous les dents ou faites une courte promenade.",
   "plannerBeforeMeal": "Avant le repas, essayez de reporter cela après avoir mangé.",
-  "plannerMealBuffer": "Cette heure a été ajustée pour laisser une marge avant le repas."
-,
-"smokeFreeLapseTitle": "Un écart n’efface pas vos progrès",
-"smokeFreeLapseDescription": "Voulez-vous rester sans fumer avec du soutien ou créer un court plan de reprise pour le reste de la journée ?",
-"remainSmokeFree": "Rester sans fumer",
-"createRecoveryPlan": "Créer un plan de reprise",
-"notificationPlanTitle": "Votre cigarette planifiée",
-"notificationPlanBody": "Prenez un moment avant de décider de fumer.",
-"notificationPlanChannel": "Rappels du plan quotidien",
-"notificationLogCraving": "Noter une envie",
-"notificationSmoked": "Fumée",
-"notificationSkipped": "Passée",
-"dataManagement": "Données et confidentialité",
-"dataManagementDescription": "Vos informations restent sur cet appareil. Exportez-les ou restaurez-les avec un fichier JSON.",
-"exportData": "Exporter les données",
-"exportDataDescription": "Enregistrez tous les dossiers locaux dans un fichier JSON.",
-"importData": "Importer les données",
-"importDataDescription": "Remplacez les données locales par une sauvegarde JSON validée.",
-"deleteAllData": "Supprimer toutes les données",
-"deleteAllDataDescription": "Supprime définitivement votre profil, plans, dossiers et préférences de cet appareil.",
-"exportComplete": "Données exportées.",
-"importComplete": "Données importées.",
-"invalidBackup": "Ce fichier n’est pas une sauvegarde DropIt valide.",
-"dataOperationError": "Impossible de terminer cette opération.",
-"weeklyReview": "Bilan hebdomadaire",
-"weeklyReduction": "{count} cigarettes de moins que votre référence",
-"smokeFreeStreak": "Série de {count} jours sans fumer",
-"hardestTrigger": "Déclencheur le plus difficile : {trigger}",
-"hardestTime": "Moment le plus difficile : {time}",
-"achievementsEarned": "{count} succès obtenus",
-"weeklyRecommendationCelebrate": "Continuez à protéger les routines qui vous conviennent.",
-"weeklyRecommendationTrigger": "Préparez une courte alternative à ce déclencheur avant qu’il n’apparaisse.",
-"weeklyRecommendationTime": "Prévoyez une pause de cinq minutes avant ce moment.",
-"healthProgress": "Progrès de santé",
-"smokeFreeDays": "{days} jours sans fumer",
-"@smokeFreeDays": {"placeholders": {"days": {"type": "int"}}},
-"healthProgressStart": "Chaque réduction est un pas vers une meilleure santé.",
-"healthMilestoneFirstDay": "Le premier jour sans fumer est un début important pour votre corps.",
-"healthMilestoneWeeks": "Au cours des prochaines semaines, la toux et l’essoufflement peuvent diminuer.",
-"healthMilestoneYear": "Avec le temps, arrêter de fumer réduit considérablement le risque cardiovasculaire.",
-"healthProgressLongTerm": "Rester sans fumer favorise durablement la santé du cœur et des poumons.",
-"healthInspirationStart": "Chaque décision de ne pas fumer soutient votre santé. Un instant à la fois.",
-"healthInspirationToday": "Chaque jour sans fumer donne à votre corps le temps de récupérer.",
-"healthInspirationWeeks": "Votre routine sans tabac se construit. Protégez ce qui fonctionne pour vous.",
-"healthInspirationReduction": "Chaque cigarette non fumée est un pas important vers une meilleure santé."
+  "plannerMealBuffer": "Cette heure a été ajustée pour laisser une marge avant le repas.",
+  "smokeFreeLapseTitle": "Un écart n’efface pas vos progrès",
+  "smokeFreeLapseDescription": "Voulez-vous rester sans fumer avec du soutien ou créer un court plan de reprise pour le reste de la journée ?",
+  "remainSmokeFree": "Rester sans fumer",
+  "createRecoveryPlan": "Créer un plan de reprise",
+  "notificationPlanTitle": "Votre cigarette planifiée",
+  "notificationPlanBody": "Prenez un moment avant de décider de fumer.",
+  "notificationPlanChannel": "Rappels du plan quotidien",
+  "notificationLogCraving": "Noter une envie",
+  "notificationSmoked": "Fumée",
+  "notificationSkipped": "Passée",
+  "dataManagement": "Données et confidentialité",
+  "dataManagementDescription": "Vos informations restent sur cet appareil. Exportez-les ou restaurez-les avec un fichier JSON.",
+  "exportData": "Exporter les données",
+  "exportDataDescription": "Enregistrez tous les dossiers locaux dans un fichier JSON.",
+  "importData": "Importer les données",
+  "importDataDescription": "Remplacez les données locales par une sauvegarde JSON validée.",
+  "deleteAllData": "Supprimer toutes les données",
+  "deleteAllDataDescription": "Supprime définitivement votre profil, plans, dossiers et préférences de cet appareil.",
+  "exportComplete": "Données exportées.",
+  "importComplete": "Données importées.",
+  "invalidBackup": "Ce fichier n’est pas une sauvegarde DropIt valide.",
+  "dataOperationError": "Impossible de terminer cette opération.",
+  "weeklyReview": "Bilan hebdomadaire",
+  "weeklyReduction": "{count} cigarettes de moins que votre référence",
+  "smokeFreeStreak": "Série de {count} jours sans fumer",
+  "hardestTrigger": "Déclencheur le plus difficile : {trigger}",
+  "hardestTime": "Moment le plus difficile : {time}",
+  "achievementsEarned": "{count} succès obtenus",
+  "weeklyRecommendationCelebrate": "Continuez à protéger les routines qui vous conviennent.",
+  "weeklyRecommendationTrigger": "Préparez une courte alternative à ce déclencheur avant qu’il n’apparaisse.",
+  "weeklyRecommendationTime": "Prévoyez une pause de cinq minutes avant ce moment.",
+  "healthProgress": "Progrès de santé",
+  "smokeFreeDays": "{days} jours sans fumer",
+  "@smokeFreeDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "healthProgressStart": "Chaque réduction est un pas vers une meilleure santé.",
+  "healthMilestoneFirstDay": "Le premier jour sans fumer est un début important pour votre corps.",
+  "healthMilestoneWeeks": "Au cours des prochaines semaines, la toux et l’essoufflement peuvent diminuer.",
+  "healthMilestoneYear": "Avec le temps, arrêter de fumer réduit considérablement le risque cardiovasculaire.",
+  "healthProgressLongTerm": "Rester sans fumer favorise durablement la santé du cœur et des poumons.",
+  "healthInspirationStart": "Chaque décision de ne pas fumer soutient votre santé. Un instant à la fois.",
+  "healthInspirationToday": "Chaque jour sans fumer donne à votre corps le temps de récupérer.",
+  "healthInspirationWeeks": "Votre routine sans tabac se construit. Protégez ce qui fonctionne pour vous.",
+  "healthInspirationReduction": "Chaque cigarette non fumée est un pas important vers une meilleure santé.",
+  "planPageDescription": "Suivez votre journée à votre rythme.",
+  "planTimeline": "Chronologie du jour",
+  "planTimelineDescription": "Touchez une cigarette en attente pour la mettre à jour.",
+  "planProgressDescription": "Un aperçu rapide de l’avancement de votre plan.",
+  "selectDate": "Sélectionnez une date",
+  "selectTime": "Sélectionnez une heure"
 }

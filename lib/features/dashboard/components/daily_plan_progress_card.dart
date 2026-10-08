@@ -13,7 +13,7 @@ class DailyPlanProgressCard extends StatelessWidget {
     if (metrics.planned == 0) {
       return Card(
         child: Padding(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(16),
           child: Row(
             children: [
               Icon(
@@ -45,7 +45,7 @@ class DailyPlanProgressCard extends StatelessWidget {
     }
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

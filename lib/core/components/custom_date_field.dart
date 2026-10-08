@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:dropit/l10n/app_localizations.dart';
 
 class CustomDateField extends StatelessWidget {
   final String label;
@@ -38,7 +39,7 @@ class CustomDateField extends StatelessWidget {
         child: Text(
           selectedDate != null
               ? '${selectedDate!.day}/${selectedDate!.month}/${selectedDate!.year}'
-              : 'Selecciona una fecha',
+              : AppLocalizations.of(context)!.selectDate,
           style: TextStyle(
             color: selectedDate == null
                 ? Colors.grey

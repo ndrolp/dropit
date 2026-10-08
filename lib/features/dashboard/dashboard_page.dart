@@ -29,6 +29,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
   DashboardInsights? _insights;
   HealthProgress? _healthProgress;
   List<PlanedCigarreteData> _pendingConfirmations = [];
+  String _currencyCode = 'EUR';
   bool _loading = true;
   bool _loadingDashboard = false;
 
@@ -117,6 +118,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
         _insights = insights;
         _healthProgress = healthProgress;
         _pendingConfirmations = pendingConfirmations;
+        _currencyCode = profile?.currencyCode ?? 'EUR';
         _loading = false;
       });
     } on Exception catch (error, stackTrace) {
@@ -149,7 +151,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
       onRefresh: _loadDashboard,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
         children: [
           Text(
             l10n.today,
@@ -161,16 +163,16 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
             l10n.todaySubtitle,
             style: Theme.of(context).textTheme.bodyMedium,
           ),
-          const SizedBox(height: 28),
-          DashboardSavingsCard(metrics: metrics),
-          const SizedBox(height: 16),
+          const SizedBox(height: 20),
+          DashboardSavingsCard(metrics: metrics, currencyCode: _currencyCode),
+          const SizedBox(height: 12),
           HealthProgressCard(progress: healthProgress),
           const SizedBox(height: 12),
           HealthInspirationCard(
             daysSmokeFree: healthProgress.daysSmokeFree,
             netSkipped: metrics.netSkipped,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           if (_pendingConfirmations.isNotEmpty) ...[
             PendingConfirmationsCard(
               count: _pendingConfirmations.length,
@@ -179,7 +181,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
             const SizedBox(height: 16),
           ],
           DailyPlanProgressCard(metrics: metrics),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           DashboardInsightsCard(insights: insights, now: DateTime.now()),
         ],
       ),
