@@ -3,7 +3,8 @@ import 'package:dropit/core/models/planner_advice.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/domain/smoking_tracker.dart';
 import 'package:dropit/domain/smoking_tracker_provider.dart';
-import 'package:dropit/database/tables/planned_cigarette.dart';
+import 'package:dropit/domain/clock.dart';
+import 'package:dropit/domain/today_snapshot.dart';
 import 'package:dropit/features/smoking/planned_cigarette_selection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -123,14 +124,11 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
       _loadingPlannedCigarettes = true;
     });
 
-    final database = ref.read(databaseProvider);
-    final plan = await database.dailyPlanDao.getTodayPlan();
-    final cigarettes = plan == null
-        ? <PlannedCigaretteData>[]
-        : await database.plannedCigaretteDao.getForPlanId(plan.id);
-    final pending = cigarettes
-        .where((cigarette) => cigarette.status == CigaretteStatus.scheduled)
-        .toList();
+    final today = await loadTodaySnapshot(
+      ref.read(databaseProvider),
+      ref.read(clockProvider)(),
+    );
+    final pending = today.scheduled;
 
     if (!mounted) {
       return;

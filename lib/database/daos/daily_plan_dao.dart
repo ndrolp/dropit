@@ -44,15 +44,14 @@ class DailyPlanDao extends DatabaseAccessor<AppDatabase>
     return result.read(countExp) ?? 0;
   }
 
-  Future<DailyPlanData?> getTodayPlan() async {
-    final today = DateTime.now();
-    final todayStart = DateTime(today.year, today.month, today.day);
-    final todayEnd = todayStart.add(const Duration(days: 1));
-
-    return await (select(dailyPlan)..where(
+  /// The Daily plan for the calendar day containing [day], if any.
+  Future<DailyPlanData?> getPlanForDay(DateTime day) {
+    final start = DateTime(day.year, day.month, day.day);
+    final end = start.add(const Duration(days: 1));
+    return (select(dailyPlan)..where(
           (tbl) =>
-              tbl.date.isBiggerOrEqualValue(todayStart) &
-              tbl.date.isSmallerThanValue(todayEnd),
+              tbl.date.isBiggerOrEqualValue(start) &
+              tbl.date.isSmallerThanValue(end),
         ))
         .getSingleOrNull();
   }

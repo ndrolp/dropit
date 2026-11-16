@@ -21,38 +21,29 @@ class PlannedCigaretteDao extends DatabaseAccessor<AppDatabase>
     await update(plannedCigarette).replace(data);
   }
 
-  Future<void> markPreviousDaysPlannedCigarettesForConfirmation(
-    DateTime now,
-  ) async {
-    final todayStart = DateTime(now.year, now.month, now.day);
-    final previousDaysCigarettes =
-        await (select(plannedCigarette)..where(
-              (cigarette) =>
-                  cigarette.plannedTime.isSmallerThanValue(todayStart),
-            ))
-            .get();
+  /// Turns every Scheduled cigarette planned before [cutoff] into a Pending
+  /// confirmation. Returns how many changed.
+  Future<int> markScheduledBeforeAsPending(DateTime cutoff) =>
+      (update(plannedCigarette)..where(
+            (tbl) =>
+                tbl.plannedTime.isSmallerThanValue(cutoff) &
+                tbl.status.equalsValue(CigaretteStatus.scheduled),
+          ))
+          .write(
+            const PlannedCigaretteCompanion(
+              status: Value(CigaretteStatus.pendingConfirmation),
+            ),
+          );
 
-    for (final cigarette in previousDaysCigarettes) {
-      if (cigarette.status == CigaretteStatus.scheduled) {
-        await updatePlannedCigarette(
-          cigarette.copyWith(status: CigaretteStatus.pendingConfirmation),
-        );
-      }
-    }
-  }
-
-  Future<List<PlannedCigaretteData>> getPendingConfirmations() async {
-    final cigarettes = await getAllPlannedCigarettes();
-    return cigarettes
-        .where(
-          (cigarette) =>
-              cigarette.status == CigaretteStatus.pendingConfirmation,
-        )
-        .toList()
-      ..sort(
-        (first, second) => second.plannedTime.compareTo(first.plannedTime),
-      );
-  }
+  /// Newest first.
+  Future<List<PlannedCigaretteData>> getPendingConfirmations() =>
+      (select(plannedCigarette)
+            ..where(
+              (tbl) =>
+                  tbl.status.equalsValue(CigaretteStatus.pendingConfirmation),
+            )
+            ..orderBy([(tbl) => OrderingTerm.desc(tbl.plannedTime)]))
+          .get();
 
   Future<void> deletePlannedCigarette(int id) async {
     await (delete(plannedCigarette)..where((tbl) => tbl.id.equals(id))).go();

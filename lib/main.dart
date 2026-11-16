@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:dropit/app/router.dart';
 import 'package:dropit/app/router_destinations.dart';
 import 'package:dropit/app/locale.dart';
 import 'package:dropit/app/theme.dart';
 import 'package:dropit/core/services/plan_notification_service.dart';
 import 'package:dropit/database/database.dart';
+import 'package:dropit/domain/clock.dart';
 import 'package:dropit/domain/smoking_tracker_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -30,11 +33,44 @@ class MyApp extends ConsumerStatefulWidget {
   ConsumerState<MyApp> createState() => _MyAppState();
 }
 
-class _MyAppState extends ConsumerState<MyApp> {
+class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
+  Timer? _midnight;
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _initializeApp();
+  }
+
+  @override
+  void dispose() {
+    _midnight?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _startDay();
+  }
+
+  /// Opens the current day now and again at each local midnight while the
+  /// app stays open.
+  Future<void> _startDay() async {
+    _midnight?.cancel();
+    try {
+      await ref.read(smokingTrackerProvider).startDay();
+    } on Exception catch (error, stackTrace) {
+      debugPrint('Error starting the day: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    }
+    final now = ref.read(clockProvider)();
+    final nextMidnight = DateTime(now.year, now.month, now.day + 1);
+    _midnight = Timer(
+      nextMidnight.difference(now) + const Duration(seconds: 1),
+      _startDay,
+    );
   }
 
   Future<void> _initializeApp() async {
@@ -58,8 +94,7 @@ class _MyAppState extends ConsumerState<MyApp> {
           '${Routes.register}/${Routes.registerCraving}?returnTo=${Routes.plan}',
         ),
       );
-      await database.plannedCigaretteDao
-          .markPreviousDaysPlannedCigarettesForConfirmation(DateTime.now());
+      await _startDay();
       await PlanNotificationService.instance.sync(database);
     } on Exception catch (error, stackTrace) {
       debugPrint('Error initializing planned-cigarette notifications: $error');
