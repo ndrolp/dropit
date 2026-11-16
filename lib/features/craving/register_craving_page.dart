@@ -1,5 +1,6 @@
 import 'package:dropit/app/router_destinations.dart';
 import 'package:dropit/domain/smoking_tracker_provider.dart';
+import 'package:dropit/domain/trigger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -16,21 +17,9 @@ class RegisterCravingPage extends ConsumerStatefulWidget {
 class _RegisterCravingPageState extends ConsumerState<RegisterCravingPage> {
   DateTime _selectedDateTime = DateTime.now();
   double _intensity = 5;
-  String? _selectedTrigger;
+  Trigger? _selectedTrigger;
   bool _resolved = false;
   bool _saving = false;
-
-  static const _triggers = <String>[
-    'Después de comer',
-    'Estrés',
-    'Aburrimiento',
-    'Situación social',
-    'Café',
-    'Alcohol',
-    'Trabajo',
-    'Hábito',
-    'Otro',
-  ];
 
   String get _returnRoute {
     final route = GoRouterState.of(context).uri.queryParameters['returnTo'];
@@ -100,7 +89,7 @@ class _RegisterCravingPageState extends ConsumerState<RegisterCravingPage> {
           .recordCraving(
             at: _selectedDateTime,
             intensity: _intensity.round(),
-            trigger: _selectedTrigger ?? '',
+            trigger: _selectedTrigger,
             resolved: _resolved,
           );
 
@@ -226,7 +215,7 @@ class _RegisterCravingPageState extends ConsumerState<RegisterCravingPage> {
                   ),
                 ),
                 const SizedBox(height: 10),
-                DropdownButtonFormField<String>(
+                DropdownButtonFormField<Trigger>(
                   initialValue: _selectedTrigger,
                   isExpanded: true,
                   decoration: InputDecoration(
@@ -235,11 +224,11 @@ class _RegisterCravingPageState extends ConsumerState<RegisterCravingPage> {
                       Icons.local_fire_department_outlined,
                     ),
                   ),
-                  items: _triggers
+                  items: Trigger.forCravings
                       .map(
                         (trigger) => DropdownMenuItem(
                           value: trigger,
-                          child: Text(_localizedTrigger(l10n, trigger)),
+                          child: Text(trigger.label(l10n)),
                         ),
                       )
                       .toList(),
@@ -290,19 +279,6 @@ class _RegisterCravingPageState extends ConsumerState<RegisterCravingPage> {
       ),
     );
   }
-
-  String _localizedTrigger(AppLocalizations l10n, String trigger) =>
-      switch (trigger) {
-        'Después de comer' => l10n.afterMeal,
-        'Estrés' => l10n.stress,
-        'Aburrimiento' => l10n.boredom,
-        'Situación social' => l10n.socialSituation,
-        'Café' => l10n.coffee,
-        'Alcohol' => l10n.alcohol,
-        'Trabajo' => l10n.work,
-        'Hábito' => l10n.habit,
-        _ => l10n.other,
-      };
 }
 
 class _SettingsTile extends StatelessWidget {

@@ -67,7 +67,7 @@ class DashboardInsightsCard extends StatelessWidget {
               _InsightRow(
                 icon: Icons.local_fire_department_outlined,
                 title: l10n.mostFrequentTrigger,
-                subtitle: insights.topUnplannedTrigger,
+                subtitle: insights.topUnplannedTrigger!.label(l10n),
                 color: Theme.of(context).colorScheme.error,
               ),
             ],

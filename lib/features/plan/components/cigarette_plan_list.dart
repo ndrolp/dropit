@@ -4,6 +4,7 @@ import 'package:dropit/features/plan/plan_edit_action.dart';
 import 'package:dropit/features/plan/components/cigarette_list_item.dart';
 import 'package:dropit/features/plan/components/plan_timeline_entry.dart';
 import 'package:dropit/l10n/app_localizations.dart';
+import 'package:dropit/domain/trigger.dart';
 import 'package:flutter/material.dart';
 
 /// Today's timeline: Planned cigarettes and Unplanned smokes in time
@@ -119,7 +120,7 @@ class _CigarettePlanListState extends State<CigarettePlanList> {
             UnplannedSmokingTimelineEntry(:final event) =>
               UnplannedSmokingEventListItem(
                 smokedAt: event.timestamp,
-                trigger: event.trigger,
+                trigger: event.triggerKind,
                 notes: event.notes,
                 isLast: isLast,
               ),

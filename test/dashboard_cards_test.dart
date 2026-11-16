@@ -8,6 +8,7 @@ import 'package:dropit/database/tables/planned_cigarette.dart';
 import 'package:dropit/domain/today_snapshot.dart';
 import 'package:dropit/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:dropit/domain/trigger.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -110,7 +111,7 @@ void main() {
                 insights: DashboardInsights(
                   pendingTime: DateTime(2026, 10, 1, 9),
                   pendingAdvice: 'Intenta omitirlo y espera 10 minutos.',
-                  topUnplannedTrigger: 'Situación social',
+                  topUnplannedTrigger: Trigger.social,
                   totalUnplanned: 12,
                   daysUntilTarget: 15,
                 ),

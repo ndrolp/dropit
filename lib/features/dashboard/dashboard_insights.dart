@@ -1,4 +1,5 @@
 import 'package:dropit/database/database.dart';
+import 'package:dropit/domain/trigger.dart';
 import 'package:dropit/database/tables/planned_cigarette.dart';
 
 class DashboardInsights {
@@ -12,7 +13,7 @@ class DashboardInsights {
 
   final DateTime? pendingTime;
   final String? pendingAdvice;
-  final String? topUnplannedTrigger;
+  final Trigger? topUnplannedTrigger;
   final int totalUnplanned;
   final int? daysUntilTarget;
 
@@ -32,19 +33,18 @@ DashboardInsights buildDashboardInsights({
         ..sort(
           (first, second) => first.plannedTime.compareTo(second.plannedTime),
         );
-  final triggerCounts = <String, int>{};
+  final triggerCounts = <Trigger, int>{};
   var totalUnplanned = 0;
   for (final event in allSmokingEvents) {
     if (event.planned) {
       continue;
     }
     totalUnplanned++;
-    final trigger = event.trigger.trim();
-    if (trigger.isNotEmpty) {
+    if (event.triggerKind case final trigger?) {
       triggerCounts[trigger] = (triggerCounts[trigger] ?? 0) + 1;
     }
   }
-  final topTrigger = triggerCounts.entries.fold<MapEntry<String, int>?>(
+  final topTrigger = triggerCounts.entries.fold<MapEntry<Trigger, int>?>(
     null,
     (current, entry) =>
         current == null || entry.value > current.value ? entry : current,

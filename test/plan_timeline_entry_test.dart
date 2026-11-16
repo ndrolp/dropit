@@ -19,7 +19,7 @@ void main() {
         SmokingEventData(
           id: 1,
           timestamp: DateTime(2026, 10, 1, 9),
-          trigger: 'Stress',
+          trigger: 'stress',
           notes: 'Meeting ran late',
         ),
         SmokingEventData(

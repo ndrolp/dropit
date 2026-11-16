@@ -3,8 +3,14 @@ import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/planned_cigarette.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// The two tables v7 changes, exactly as v6 created them.
+/// The tables the upgrade from v6 touches (v7 links smoking events, v8
+/// rewrites triggers), exactly as v6 created them.
 const _v6Schema = [
+  'CREATE TABLE "craving_event" ("id" INTEGER NOT NULL PRIMARY KEY '
+      'AUTOINCREMENT, "timestamp" INTEGER NOT NULL DEFAULT (CAST(strftime('
+      "'%s', CURRENT_TIMESTAMP) AS INTEGER)), \"intensity\" INTEGER NOT NULL "
+      "DEFAULT 0, \"trigger\" TEXT NOT NULL DEFAULT '', \"resolved\" INTEGER "
+      'NOT NULL DEFAULT 0 CHECK ("resolved" IN (0, 1)))',
   'CREATE TABLE "planed_cigarrete" ("id" INTEGER NOT NULL PRIMARY KEY '
       'AUTOINCREMENT, "plan_id" INTEGER NOT NULL, "planed_time" INTEGER NOT '
       'NULL, "status" TEXT NOT NULL, "notes" TEXT NULL, "action_reason" TEXT '
@@ -28,8 +34,8 @@ void main() {
     db = AppDatabase(
       NativeDatabase.memory(
         setup: (raw) {
-          // Upgrading from v6 runs only the v7 step, which touches only
-          // these two tables.
+          // Upgrading from v6 runs only the v7 and v8 steps, which touch
+          // only these tables.
           for (final ddl in _v6Schema) {
             raw.execute(ddl);
           }

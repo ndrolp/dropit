@@ -1,6 +1,7 @@
 import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/planned_cigarette.dart';
 import 'package:dropit/features/dashboard/dashboard_insights.dart';
+import 'package:dropit/domain/trigger.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -24,13 +25,13 @@ void main() {
         ),
       ],
       allSmokingEvents: [
-        SmokingEventData(id: 1, timestamp: now, trigger: 'Estrés', notes: ''),
-        SmokingEventData(id: 2, timestamp: now, trigger: 'Estrés', notes: ''),
+        SmokingEventData(id: 1, timestamp: now, trigger: 'stress', notes: ''),
+        SmokingEventData(id: 2, timestamp: now, trigger: 'stress', notes: ''),
         SmokingEventData(
           id: 3,
           timestamp: now,
           plannedCigaretteId: 1,
-          trigger: 'Café',
+          trigger: 'coffee',
           notes: '',
         ),
       ],
@@ -40,7 +41,7 @@ void main() {
     expect(insights.pendingTime, DateTime(2026, 10, 1, 9));
     expect(insights.pendingAdvice, 'Espera 10 minutos.');
     expect(insights.totalUnplanned, 2);
-    expect(insights.topUnplannedTrigger, 'Estrés');
+    expect(insights.topUnplannedTrigger, Trigger.stress);
     expect(insights.daysUntilTarget, 5);
   });
 }
