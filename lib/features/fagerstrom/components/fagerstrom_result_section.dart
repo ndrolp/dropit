@@ -94,7 +94,11 @@ class FagerstromResultSection extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text('$score', style: theme.textTheme.displayLarge),
-                    Text(l10n.pointsOutOfTen, style: theme.textTheme.bodySmall),
+                    Text(
+                      l10n.pointsOutOfTen,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodySmall,
+                    ),
                   ],
                 ),
               ],
