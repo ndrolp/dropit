@@ -251,7 +251,7 @@ void main() {
     });
 
     test('offers recovery when it breaks today\'s zero-target plan', () async {
-      final plan = (await db.dailyPlanDao.getTodayPlan())!;
+      final plan = (await db.dailyPlanDao.getPlanForDay(now))!;
       await db.dailyPlanDao.updateDailyPlan(plan.copyWith(targetCigarettes: 0));
 
       expect((await tracker.recordSmoke(at: now)).offerRecovery, isTrue);
@@ -265,7 +265,7 @@ void main() {
 
   group('createRecoveryPlan', () {
     test('fills only an empty zero-target plan for today', () async {
-      final plan = (await db.dailyPlanDao.getTodayPlan())!;
+      final plan = (await db.dailyPlanDao.getPlanForDay(now))!;
       await db.dailyPlanDao.updateDailyPlan(plan.copyWith(targetCigarettes: 0));
       final historical = await db.plannedCigaretteDao.insertPlannedCigarette(
         PlannedCigaretteCompanion.insert(
@@ -283,7 +283,10 @@ void main() {
       final created = await tracker.createRecoveryPlan();
 
       expect(created, greaterThan(0));
-      expect((await db.dailyPlanDao.getTodayPlan())!.targetCigarettes, created);
+      expect(
+        (await db.dailyPlanDao.getPlanForDay(now))!.targetCigarettes,
+        created,
+      );
       expect(
         await db.plannedCigaretteDao.getForPlanId(planId),
         hasLength(created),

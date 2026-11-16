@@ -1,0 +1,212 @@
+import 'package:drift/drift.dart' as drift;
+import 'package:drift/native.dart';
+import 'package:dropit/database/database.dart';
+import 'package:dropit/database/tables/daily_plan.dart';
+import 'package:dropit/database/tables/planned_cigarette.dart';
+import 'package:dropit/domain/smoking_tracker.dart';
+import 'package:dropit/domain/today_snapshot.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+class RecordingNotifications implements PlanNotifications {
+  int syncs = 0;
+
+  @override
+  Future<void> sync(AppDatabase database) async => syncs++;
+}
+
+void main() {
+  late AppDatabase db;
+  late RecordingNotifications notifications;
+  late DateTime now;
+  late SmokingTracker tracker;
+
+  setUp(() {
+    db = AppDatabase(NativeDatabase.memory());
+    notifications = RecordingNotifications();
+    now = DateTime(2026, 10, 1, 9);
+    tracker = SmokingTracker(
+      db,
+      notifications: notifications,
+      clock: () => now,
+    );
+  });
+  tearDown(() => db.close());
+
+  Future<int> plan(DateTime day, {int target = 2}) =>
+      db.dailyPlanDao.insertDailyPlan(
+        DailyPlanCompanion.insert(
+          date: drift.Value(day),
+          targetCigarettes: drift.Value(target),
+          status: Status.inProgress,
+        ),
+      );
+
+  Future<int> cigarette(int planId, CigaretteStatus status, DateTime at) =>
+      db.plannedCigaretteDao.insertPlannedCigarette(
+        PlannedCigaretteCompanion.insert(
+          planId: planId,
+          plannedTime: at,
+          status: status,
+        ),
+      );
+
+  Future<CigaretteStatus> statusOf(int id) async =>
+      (await db.plannedCigaretteDao.getById(id))!.status;
+
+  group('startDay', () {
+    test(
+      'creates today\'s Daily plan with Scheduled cigarettes once',
+      () async {
+        await tracker.startDay();
+        await tracker.startDay();
+
+        final plans = await db.dailyPlanDao.getAllDailyPlans();
+        expect(plans, hasLength(1));
+        final cigarettes = await db.plannedCigaretteDao.getForPlanId(
+          plans.single.id,
+        );
+        expect(cigarettes, isNotEmpty);
+        expect(
+          cigarettes.every((c) => c.status == CigaretteStatus.scheduled),
+          isTrue,
+        );
+        expect(notifications.syncs, 1);
+      },
+    );
+
+    test('concurrent calls still create a single plan', () async {
+      await Future.wait([tracker.startDay(), tracker.startDay()]);
+
+      expect(await db.dailyPlanDao.getAllDailyPlans(), hasLength(1));
+    });
+
+    test('turns only earlier Scheduled cigarettes into Pending '
+        'confirmations', () async {
+      final yesterday = now.subtract(const Duration(days: 1));
+      final oldPlan = await plan(yesterday);
+      final stale = await cigarette(
+        oldPlan,
+        CigaretteStatus.scheduled,
+        yesterday,
+      );
+      final resolved = await cigarette(
+        oldPlan,
+        CigaretteStatus.smoked,
+        yesterday,
+      );
+      final todayPlan = await plan(now);
+      final earlierToday = await cigarette(
+        todayPlan,
+        CigaretteStatus.scheduled,
+        now.subtract(const Duration(hours: 2)),
+      );
+
+      await tracker.startDay();
+
+      expect(await statusOf(stale), CigaretteStatus.pendingConfirmation);
+      expect(await statusOf(resolved), CigaretteStatus.smoked);
+      expect(await statusOf(earlierToday), CigaretteStatus.scheduled);
+      expect(await db.dailyPlanDao.getAllDailyPlans(), hasLength(2));
+    });
+
+    test('across midnight closes the old day and opens the new one', () async {
+      now = DateTime(2026, 10, 1, 23, 59);
+      await tracker.startDay();
+      final first = (await db.dailyPlanDao.getPlanForDay(now))!;
+      await cigarette(first.id, CigaretteStatus.scheduled, now);
+
+      now = DateTime(2026, 10, 2, 0, 1);
+      await tracker.startDay();
+
+      expect(await db.dailyPlanDao.getAllDailyPlans(), hasLength(2));
+      expect(
+        (await db.plannedCigaretteDao.getForPlanId(first.id))
+            .map((c) => c.status),
+        everyElement(CigaretteStatus.pendingConfirmation),
+      );
+      final today = await loadTodaySnapshot(db, now);
+      expect(today.plan!.id, isNot(first.id));
+      expect(today.pendingConfirmations, greaterThan(0));
+    });
+  });
+
+  test('regenerateToday keeps resolved cigarettes and the target, and '
+      'reschedules the rest from now on', () async {
+    final planId = await plan(now, target: 4);
+    final smoked = await cigarette(
+      planId,
+      CigaretteStatus.smoked,
+      now.subtract(const Duration(hours: 1)),
+    );
+    await cigarette(
+      planId,
+      CigaretteStatus.scheduled,
+      now.add(const Duration(hours: 1)),
+    );
+    await cigarette(
+      planId,
+      CigaretteStatus.scheduled,
+      now.add(const Duration(hours: 2)),
+    );
+
+    await tracker.regenerateToday();
+
+    final cigarettes = await db.plannedCigaretteDao.getForPlanId(planId);
+    expect(cigarettes.where((c) => c.id == smoked), hasLength(1));
+    final scheduled = cigarettes.where(
+      (c) => c.status == CigaretteStatus.scheduled,
+    );
+    expect(scheduled.length, lessThanOrEqualTo(3));
+    expect(scheduled.every((c) => !c.plannedTime.isBefore(now)), isTrue);
+    expect((await db.dailyPlanDao.getPlanForDay(now))!.targetCigarettes, 4);
+    expect(notifications.syncs, 1);
+  });
+
+  group('loadTodaySnapshot', () {
+    test('reads today at one instant without writing', () async {
+      final today = await loadTodaySnapshot(db, now);
+
+      expect(today.plan, isNull);
+      expect(today.cigarettes, isEmpty);
+      expect(await db.dailyPlanDao.getAllDailyPlans(), isEmpty);
+    });
+
+    test('counts today and leaves other days out', () async {
+      await db.userProfileDao.insertUserProfile(
+        UserProfileCompanion.insert(
+          pricePerPack: const drift.Value(6),
+          cigarettesPerPack: const drift.Value(20),
+          currencyCode: const drift.Value('USD'),
+        ),
+      );
+      final yesterday = now.subtract(const Duration(days: 1));
+      final oldPlan = await plan(yesterday);
+      await cigarette(oldPlan, CigaretteStatus.pendingConfirmation, yesterday);
+      final todayPlan = await plan(now, target: 4);
+      await cigarette(todayPlan, CigaretteStatus.smoked, now);
+      await cigarette(todayPlan, CigaretteStatus.skipped, now);
+      await cigarette(
+        todayPlan,
+        CigaretteStatus.scheduled,
+        now.add(const Duration(hours: 3)),
+      );
+      for (final at in [now, yesterday]) {
+        await db.smokingEventDao.insertSmokingEvent(
+          SmokingEventCompanion(timestamp: drift.Value(at)),
+        );
+      }
+
+      final today = await loadTodaySnapshot(db, now);
+
+      expect(today.target, 4);
+      expect(today.cigarettes, hasLength(3));
+      expect(today.smoked, 1);
+      expect(today.skipped, 1);
+      expect(today.scheduled, hasLength(1));
+      expect(today.unplanned, 1);
+      expect(today.pendingConfirmations, 1);
+      expect(today.pricePerCigarette, closeTo(0.3, 1e-9));
+      expect(today.currencyCode, 'USD');
+    });
+  });
+}

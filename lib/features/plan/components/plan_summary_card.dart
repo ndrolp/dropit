@@ -1,25 +1,26 @@
-import 'package:dropit/core/models/current_smokes.dart';
+import 'package:dropit/domain/today_snapshot.dart';
 import 'package:dropit/features/plan/components/plan_stat_row.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:dropit/l10n/app_localizations.dart';
 
 class PlanSummaryCard extends StatelessWidget {
-  final CurrentSmokes? currentSmokes;
+  final TodaySnapshot? today;
 
-  const PlanSummaryCard({super.key, required this.currentSmokes});
+  const PlanSummaryCard({super.key, required this.today});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    if (currentSmokes == null) {
+    final today = this.today;
+    if (today == null) {
       return const SizedBox.shrink();
     }
 
-    final total = currentSmokes!.totalSmokes;
-    final smoked = currentSmokes!.smoked;
-    final missed = currentSmokes!.missed;
-    final extras = currentSmokes!.extras;
+    final total = today.cigarettes.length;
+    final smoked = today.smoked;
+    final missed = today.skipped;
+    final extras = today.unplanned;
 
     final remaining = total - smoked - missed;
 

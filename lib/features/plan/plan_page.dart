@@ -1,6 +1,4 @@
 import 'package:dropit/app/route_activation.dart';
-import 'package:dropit/core/models/plan_manager.dart';
-import 'package:dropit/core/models/current_smokes.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/features/plan/components/cigarette_plan_list.dart';
 import 'package:dropit/features/plan/components/plan_timeline_entry.dart';
@@ -8,6 +6,8 @@ import 'package:dropit/features/plan/components/plan_summary_card.dart';
 import 'package:dropit/features/plan/plan_edit_action.dart';
 import 'package:dropit/domain/smoking_tracker.dart';
 import 'package:dropit/domain/smoking_tracker_provider.dart';
+import 'package:dropit/domain/clock.dart';
+import 'package:dropit/domain/today_snapshot.dart';
 import 'package:dropit/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,28 +22,23 @@ class PlanPage extends ConsumerStatefulWidget {
 class _PlanPageState extends ConsumerState<PlanPage> {
   final ScrollController _scrollController = ScrollController();
 
-  List<PlannedCigaretteData> _plannedCigarettes = [];
-  List<SmokingEventData> _unplannedSmokingEvents = [];
-
+  TodaySnapshot? _today;
   List<GlobalKey> _itemKeys = [];
-
-  CurrentSmokes? _currentSmokes;
+  int? _nearestIndex;
 
   bool _loading = true;
-  bool _loadingPlan = false;
+  bool _reloading = false;
   bool _regenerating = false;
-
-  int? _nearestIndex;
 
   @override
   void initState() {
     super.initState();
     ref.listenManual(routeActivationProvider, (_, activation) {
       if (activation?.branchIndex == 1) {
-        _refreshPlan();
+        _load();
       }
     });
-    _loadPlan();
+    _load();
   }
 
   @override
@@ -52,92 +47,38 @@ class _PlanPageState extends ConsumerState<PlanPage> {
     super.dispose();
   }
 
-  CurrentSmokes _getCurrentSmokes() {
-    final db = ref.read(databaseProvider);
-
-    return CurrentSmokes(
-      totalSmokes: 0,
-      smoked: 0,
-      missed: 0,
-      extras: 0,
-      db: db,
-    );
-  }
-
-  Future<List<PlannedCigaretteData>> _getPlannedCigarettes(
-    AppDatabase db,
-  ) async {
-    await db.plannedCigaretteDao
-        .markPreviousDaysPlannedCigarettesForConfirmation(DateTime.now());
-    var plan = await db.dailyPlanDao.getTodayPlan();
-
-    if (plan == null) {
-      final manager = PlanManager(db);
-
-      await manager.createPlanCigarettes();
-
-      plan = await db.dailyPlanDao.getTodayPlan();
-    }
-
-    if (plan == null) {
-      return [];
-    }
-
-    debugPrint('Plan: $plan');
-
-    return db.plannedCigaretteDao.getForPlanId(plan.id);
-  }
-
-  Future<List<SmokingEventData>> _getUnplannedSmokingEvents(AppDatabase db) {
-    return db.smokingEventDao.getUnplannedEventsForDate(DateTime.now());
-  }
-
-  int? _getNearestCigaretteIndex(List<PlanTimelineEntry> entries) {
+  int? _getNearestCigaretteIndex(
+    List<PlanTimelineEntry> entries,
+    DateTime now,
+  ) {
     if (entries.isEmpty) {
       return null;
     }
-
-    final now = DateTime.now();
-
-    int nearestIndex = 0;
-
-    Duration nearestDifference = entries[0].time.difference(now).abs();
-
+    var nearestIndex = 0;
+    var nearestDifference = entries[0].time.difference(now).abs();
     for (var i = 1; i < entries.length; i++) {
       final difference = entries[i].time.difference(now).abs();
-
       if (difference < nearestDifference) {
         nearestDifference = difference;
         nearestIndex = i;
       }
     }
-
     return nearestIndex;
   }
 
   void _scrollToNearestCigarette() {
     final index = _nearestIndex;
-
-    if (index == null) {
+    if (index == null || index < 0 || index >= _itemKeys.length) {
       return;
     }
-
-    if (index < 0 || index >= _itemKeys.length) {
-      return;
-    }
-
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) {
         return;
       }
-
       final targetContext = _itemKeys[index].currentContext;
-
       if (targetContext == null) {
-        debugPrint('Could not find context for cigarette $index');
         return;
       }
-
       Scrollable.ensureVisible(
         targetContext,
         duration: const Duration(milliseconds: 600),
@@ -147,106 +88,38 @@ class _PlanPageState extends ConsumerState<PlanPage> {
     });
   }
 
-  Future<void> _loadPlan() async {
-    if (_loadingPlan) {
+  Future<void> _load() async {
+    if (_reloading) {
       return;
     }
-    _loadingPlan = true;
-    final db = ref.read(databaseProvider);
-
+    _reloading = true;
     try {
-      final cigarettes = await _getPlannedCigarettes(db);
-      final unplannedEvents = await _getUnplannedSmokingEvents(db);
+      final now = ref.read(clockProvider)();
+      await ref.read(smokingTrackerProvider).startDay();
+      final today = await loadTodaySnapshot(ref.read(databaseProvider), now);
       final entries = buildPlanTimelineEntries(
-        cigarettes: cigarettes,
-        unplannedEvents: unplannedEvents,
+        cigarettes: today.cigarettes,
+        unplannedEvents: today.unplannedSmokes,
       );
-
-      final currentSmokes = _getCurrentSmokes();
-
-      await currentSmokes.getPieChartData();
-
       if (!mounted) {
         return;
       }
-
-      final nearestIndex = _getNearestCigaretteIndex(entries);
-
       setState(() {
-        _plannedCigarettes = cigarettes;
-        _unplannedSmokingEvents = unplannedEvents;
-        _currentSmokes = currentSmokes;
-        _nearestIndex = nearestIndex;
-
+        _today = today;
+        _nearestIndex = _getNearestCigaretteIndex(entries, now);
         _itemKeys = List.generate(entries.length, (_) => GlobalKey());
-
         _loading = false;
       });
-
       _scrollToNearestCigarette();
-    } catch (e, stackTrace) {
-      debugPrint('Error loading plan: $e');
+    } catch (error, stackTrace) {
+      debugPrint('Error loading plan: $error');
       debugPrintStack(stackTrace: stackTrace);
-
-      if (!mounted) {
-        return;
+      if (mounted) {
+        setState(() => _loading = false);
       }
-
-      setState(() {
-        _loading = false;
-      });
     } finally {
-      _loadingPlan = false;
+      _reloading = false;
     }
-  }
-
-  Future<void> _refreshPlan() async {
-    if (_loadingPlan) {
-      return;
-    }
-    _loadingPlan = true;
-    debugPrint('REFRESH START');
-
-    final db = ref.read(databaseProvider);
-
-    try {
-      final cigarettes = await _getPlannedCigarettes(db);
-      final unplannedEvents = await _getUnplannedSmokingEvents(db);
-      final entries = buildPlanTimelineEntries(
-        cigarettes: cigarettes,
-        unplannedEvents: unplannedEvents,
-      );
-
-      final currentSmokes = _getCurrentSmokes();
-
-      await currentSmokes.getPieChartData();
-
-      if (!mounted) {
-        return;
-      }
-
-      final nearestIndex = _getNearestCigaretteIndex(entries);
-
-      setState(() {
-        _plannedCigarettes = cigarettes;
-        _unplannedSmokingEvents = unplannedEvents;
-        _currentSmokes = currentSmokes;
-        _nearestIndex = nearestIndex;
-
-        _itemKeys = List.generate(entries.length, (_) => GlobalKey());
-      });
-
-      debugPrint('REFRESHED: ${cigarettes.length} cigarettes');
-
-      // Wait for the refreshed list to actually be built.
-      _scrollToNearestCigarette();
-    } catch (e, stackTrace) {
-      debugPrint('Error refreshing plan: $e');
-      debugPrintStack(stackTrace: stackTrace);
-    }
-
-    debugPrint('REFRESH END');
-    _loadingPlan = false;
   }
 
   Future<void> _handleCigaretteAction(
@@ -269,7 +142,7 @@ class _PlanPageState extends ConsumerState<PlanPage> {
       // The row changed elsewhere (e.g. a notification); the refresh shows it.
       debugPrint('$rejected');
     }
-    await _refreshPlan();
+    await _load();
   }
 
   Future<void> _regeneratePlan() async {
@@ -301,9 +174,8 @@ class _PlanPageState extends ConsumerState<PlanPage> {
 
     setState(() => _regenerating = true);
     try {
-      await PlanManager(ref.read(databaseProvider))
-          .regeneratePendingCigarettes();
-      await _refreshPlan();
+      await ref.read(smokingTrackerProvider).regenerateToday();
+      await _load();
     } catch (error, stackTrace) {
       debugPrint('Error regenerating plan: $error');
       debugPrintStack(stackTrace: stackTrace);
@@ -354,11 +226,11 @@ class _PlanPageState extends ConsumerState<PlanPage> {
             ),
           ),
           const SizedBox(height: 20),
-          PlanSummaryCard(currentSmokes: _currentSmokes),
+          PlanSummaryCard(today: _today),
           const SizedBox(height: 24),
           Expanded(
             child: RefreshIndicator(
-              onRefresh: _refreshPlan,
+              onRefresh: _load,
               child: SingleChildScrollView(
                 controller: _scrollController,
                 physics: const AlwaysScrollableScrollPhysics(),
@@ -381,8 +253,8 @@ class _PlanPageState extends ConsumerState<PlanPage> {
                     ),
                     const SizedBox(height: 16),
                     CigarettePlanList(
-                      cigarettes: _plannedCigarettes,
-                      unplannedEvents: _unplannedSmokingEvents,
+                      cigarettes: _today?.cigarettes ?? const [],
+                      unplannedEvents: _today?.unplannedSmokes ?? const [],
                       loading: _loading,
                       itemKeys: _itemKeys,
                       onAction: _handleCigaretteAction,

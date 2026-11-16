@@ -1,0 +1,68 @@
+import 'package:dropit/database/database.dart';
+import 'package:dropit/database/tables/planned_cigarette.dart';
+
+/// Everything the Today and Plan screens show about the current day, read
+/// at one instant. Immutable and read-only: run [SmokingTracker.startDay]
+/// first so today's Daily plan exists and earlier days are closed.
+class TodaySnapshot {
+  const TodaySnapshot({
+    required this.now,
+    required this.plan,
+    required this.cigarettes,
+    required this.unplannedSmokes,
+    required this.pendingConfirmations,
+    required this.profile,
+  });
+
+  final DateTime now;
+
+  /// Null only before onboarding has produced a plan.
+  final DailyPlanData? plan;
+
+  /// Today's Planned cigarettes, earliest first.
+  final List<PlannedCigaretteData> cigarettes;
+
+  /// Today's Unplanned smokes, earliest first.
+  final List<SmokingEventData> unplannedSmokes;
+
+  /// Pending confirmations from earlier days.
+  final int pendingConfirmations;
+  final UserProfileData? profile;
+
+  int get target => plan?.targetCigarettes ?? 0;
+  int get smoked => _count(CigaretteStatus.smoked);
+  int get skipped => _count(CigaretteStatus.skipped);
+  int get unplanned => unplannedSmokes.length;
+
+  List<PlannedCigaretteData> get scheduled => [
+    for (final c in cigarettes)
+      if (c.status == CigaretteStatus.scheduled) c,
+  ];
+
+  double get pricePerCigarette {
+    final p = profile;
+    return p == null || p.cigarettesPerPack == 0
+        ? 0
+        : p.pricePerPack / p.cigarettesPerPack;
+  }
+
+  String get currencyCode => profile?.currencyCode ?? 'EUR';
+
+  int _count(CigaretteStatus status) =>
+      cigarettes.where((c) => c.status == status).length;
+}
+
+Future<TodaySnapshot> loadTodaySnapshot(AppDatabase db, DateTime now) async {
+  final plan = await db.dailyPlanDao.getPlanForDay(now);
+  return TodaySnapshot(
+    now: now,
+    plan: plan,
+    cigarettes: plan == null
+        ? const []
+        : await db.plannedCigaretteDao.getForPlanId(plan.id),
+    unplannedSmokes: await db.smokingEventDao.getUnplannedEventsForDate(now),
+    pendingConfirmations:
+        (await db.plannedCigaretteDao.getPendingConfirmations()).length,
+    profile: await db.userProfileDao.getLastUserProfile(),
+  );
+}
