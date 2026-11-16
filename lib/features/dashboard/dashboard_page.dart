@@ -1,11 +1,11 @@
 import 'package:dropit/app/router_destinations.dart';
-import 'package:dropit/app/route_activation.dart';
 import 'package:dropit/core/components/page_loading_placeholder.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/domain/clock.dart';
-import 'package:dropit/domain/smoking_tracker_provider.dart';
 import 'package:dropit/domain/progress_ledger.dart';
+import 'package:dropit/domain/smoking_tracker_provider.dart';
 import 'package:dropit/domain/today_snapshot.dart';
+import 'package:dropit/domain/watch_database.dart';
 import 'package:dropit/features/dashboard/components/dashboard_savings_card.dart';
 import 'package:dropit/features/dashboard/components/dashboard_insights_card.dart';
 import 'package:dropit/features/dashboard/components/daily_plan_progress_card.dart';
@@ -18,96 +18,66 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-class DashboardPage extends ConsumerStatefulWidget {
+/// Everything the Today screen shows, read at one instant.
+typedef DashboardData = ({
+  TodaySnapshot today,
+  ProgressLedger ledger,
+  DashboardInsights insights,
+  HealthProgress healthProgress,
+});
+
+/// Opens the day, then rebuilds the Today screen after every write.
+final dashboardDataProvider = StreamProvider<DashboardData>((ref) async* {
+  final db = ref.watch(databaseProvider);
+  await ref.read(smokingTrackerProvider).startDay();
+  yield* watchDatabase(db, () async {
+    final now = ref.read(clockProvider)();
+    final today = await loadTodaySnapshot(db, now);
+    final ledger = await loadProgressLedger(db, now);
+    return (
+      today: today,
+      ledger: ledger,
+      insights: buildDashboardInsights(
+        now: now,
+        todayCigarettes: today.cigarettes,
+        allSmokingEvents: await db.smokingEventDao.getAllSmokingEvents(),
+        targetDate: today.profile?.targetDate,
+      ),
+      healthProgress: buildHealthProgress(
+        now: now,
+        smokeFreeSince: ledger.smokeFreeSince,
+      ),
+    );
+  });
+});
+
+class DashboardPage extends ConsumerWidget {
   const DashboardPage({super.key});
 
   @override
-  ConsumerState<DashboardPage> createState() => _DashboardPageState();
-}
-
-class _DashboardPageState extends ConsumerState<DashboardPage> {
-  TodaySnapshot? _today;
-  ProgressLedger? _ledger;
-  DashboardInsights? _insights;
-  HealthProgress? _healthProgress;
-  bool _loading = true;
-  bool _loadingDashboard = false;
-
-  @override
-  void initState() {
-    super.initState();
-    ref.listenManual(routeActivationProvider, (_, activation) {
-      if (activation?.branchIndex == 0) {
-        _loadDashboard();
-      }
-    });
-    _loadDashboard();
-  }
-
-  Future<void> _loadDashboard() async {
-    if (_loadingDashboard) {
-      return;
-    }
-    _loadingDashboard = true;
-    final database = ref.read(databaseProvider);
-    try {
-      final now = ref.read(clockProvider)();
-      await ref.read(smokingTrackerProvider).startDay();
-      final today = await loadTodaySnapshot(database, now);
-      final ledger = await loadProgressLedger(database, now);
-      final insights = buildDashboardInsights(
-        now: now,
-        todayCigarettes: today.cigarettes,
-        allSmokingEvents: await database.smokingEventDao.getAllSmokingEvents(),
-        targetDate: today.profile?.targetDate,
-      );
-      final healthProgress = buildHealthProgress(
-        now: now,
-        smokeFreeSince: ledger.smokeFreeSince,
-      );
-
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _today = today;
-        _ledger = ledger;
-        _insights = insights;
-        _healthProgress = healthProgress;
-        _loading = false;
-      });
-    } on Exception catch (error, stackTrace) {
-      debugPrint('Error loading dashboard: $error');
-      debugPrintStack(stackTrace: stackTrace);
-      if (mounted) {
-        setState(() {
-          _loading = false;
-        });
-      }
-    } finally {
-      _loadingDashboard = false;
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final today = _today;
-    final ledger = _ledger;
-    final insights = _insights;
-    final healthProgress = _healthProgress;
-    if (_loading) {
-      return const PageLoadingPlaceholder();
-    }
-    if (today == null ||
-        ledger == null ||
-        insights == null ||
-        healthProgress == null) {
-      return Center(child: Text(l10n.todaySummaryError));
-    }
+    return switch (ref.watch(dashboardDataProvider)) {
+      AsyncValue(:final value?) => _content(context, ref, l10n, value),
+      AsyncValue(:final error?) => _error(l10n, error),
+      _ => const PageLoadingPlaceholder(),
+    };
+  }
 
+  Widget _error(AppLocalizations l10n, Object error) {
+    debugPrint('Error loading dashboard: $error');
+    return Center(child: Text(l10n.todaySummaryError));
+  }
+
+  Widget _content(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+    DashboardData data,
+  ) {
+    final (:today, :ledger, :insights, :healthProgress) = data;
     return RefreshIndicator(
-      onRefresh: _loadDashboard,
+      onRefresh: () => ref.refresh(dashboardDataProvider.future),
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),

@@ -7,6 +7,9 @@ import 'package:dropit/app/theme.dart';
 import 'package:dropit/core/services/plan_notification_service.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/domain/clock.dart';
+import 'package:dropit/domain/live_providers.dart';
+import 'package:dropit/features/dashboard/dashboard_page.dart';
+import 'package:dropit/features/statistic/records_page.dart';
 import 'package:dropit/domain/smoking_tracker_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -52,7 +55,17 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _startDay();
+    if (state == AppLifecycleState.resumed) _resume();
+  }
+
+  /// Screens update on writes; after time away they also need a fresh "now"
+  /// (e.g. "pending since"), so reload them once the day is open.
+  Future<void> _resume() async {
+    await _startDay();
+    ref
+      ..invalidate(dashboardDataProvider)
+      ..invalidate(todaySnapshotProvider)
+      ..invalidate(recordsDataProvider);
   }
 
   /// Opens the current day now and again at each local midnight while the

@@ -7,33 +7,27 @@ void showAddActionSheet(
   BuildContext context,
   StatefulNavigationShell routerShell,
 ) {
+  // Registration returns to wherever the user opened the sheet from.
+  final returnTo = GoRouterState.of(context).uri.path;
   showModalBottomSheet(
     context: context,
     useSafeArea: true,
     showDragHandle: true,
     backgroundColor: Theme.of(context).colorScheme.surface,
     builder: (context) {
-      return AddActionSheet(navigationShell: routerShell);
+      return AddActionSheet(returnTo: returnTo);
     },
   );
 }
 
 class AddActionSheet extends StatelessWidget {
-  final StatefulNavigationShell navigationShell;
-  const AddActionSheet({super.key, required this.navigationShell});
+  const AddActionSheet({super.key, required this.returnTo});
 
-  String get _returnRoute => switch (navigationShell.currentIndex) {
-    1 => Routes.plan,
-    3 => Routes.records,
-    4 => Routes.more,
-    _ => Routes.dashboard,
-  };
+  /// Location to go back to after registering.
+  final String returnTo;
 
   String _registrationRoute(String path) {
-    return Uri(
-      path: path,
-      queryParameters: {'returnTo': _returnRoute},
-    ).toString();
+    return Uri(path: path, queryParameters: {'returnTo': returnTo}).toString();
   }
 
   @override
