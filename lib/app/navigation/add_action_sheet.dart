@@ -1,3 +1,5 @@
+import 'package:dropit/app/theme.dart';
+import 'package:dropit/core/components/tone_badge.dart';
 import 'package:dropit/app/router_destinations.dart';
 import 'package:dropit/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -33,7 +35,6 @@ class AddActionSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
     final l10n = AppLocalizations.of(context)!;
 
     return Padding(
@@ -52,8 +53,8 @@ class AddActionSheet extends StatelessWidget {
           const SizedBox(height: 16),
 
           _AddActionTile(
-            icon: Icons.smoking_rooms,
-            iconColor: colorScheme.primary,
+            icon: Icons.smoking_rooms_rounded,
+            tone: StatusColors.of(context).smoked,
             title: l10n.addCigarette,
             subtitle: l10n.addCigaretteSubtitle,
             onTap: () {
@@ -63,8 +64,8 @@ class AddActionSheet extends StatelessWidget {
           ),
 
           _AddActionTile(
-            icon: Icons.local_fire_department,
-            iconColor: Colors.deepOrange,
+            icon: Icons.local_fire_department_rounded,
+            tone: Pastels.of(context).lavender,
             title: l10n.addCraving,
             subtitle: l10n.addCravingSubtitle,
             onTap: () {
@@ -73,11 +74,7 @@ class AddActionSheet extends StatelessWidget {
             },
           ),
 
-          const SizedBox(height: 8),
-
-          const Divider(),
-
-          const SizedBox(height: 8),
+          const SizedBox(height: 4),
 
           SizedBox(
             width: double.infinity,
@@ -98,14 +95,14 @@ class AddActionSheet extends StatelessWidget {
 class _AddActionTile extends StatelessWidget {
   const _AddActionTile({
     required this.icon,
-    required this.iconColor,
+    required this.tone,
     required this.title,
     required this.subtitle,
     required this.onTap,
   });
 
   final IconData icon;
-  final Color iconColor;
+  final StatusTone tone;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
@@ -114,31 +111,37 @@ class _AddActionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-
-      leading: Container(
-        width: 48,
-        height: 48,
-        decoration: BoxDecoration(
-          color: iconColor.withValues(alpha: 0.12),
-          shape: BoxShape.circle,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: theme.colorScheme.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: BorderSide(color: theme.colorScheme.outlineVariant),
         ),
-        child: Icon(icon, color: iconColor),
-      ),
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 6,
+          ),
 
-      title: Text(
-        title,
-        style: theme.textTheme.titleMedium?.copyWith(
-          fontWeight: FontWeight.w600,
+          leading: ToneBadge(icon: icon, tone: tone, size: 46),
+
+          title: Text(
+            title,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+
+          subtitle: Text(subtitle, style: theme.textTheme.bodySmall),
+
+          trailing: const Icon(Icons.chevron_right_rounded),
+
+          onTap: onTap,
         ),
       ),
-
-      subtitle: Text(subtitle, style: theme.textTheme.bodySmall),
-
-      trailing: const Icon(Icons.chevron_right),
-
-      onTap: onTap,
     );
   }
 }

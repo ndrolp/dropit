@@ -26,51 +26,44 @@ class AppBottomNavigation extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
 
-    return NavigationBar(
-      height: 72,
-      elevation: 8,
-      backgroundColor: colorScheme.surface,
-      surfaceTintColor: Colors.transparent,
-      shadowColor: Colors.black26,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: colorScheme.outlineVariant)),
+      ),
+      child: NavigationBar(
+        selectedIndex: navigationShell.currentIndex,
 
-      selectedIndex: navigationShell.currentIndex,
+        onDestinationSelected: (index) {
+          _onDestinationSelected(context, index);
+        },
 
-      onDestinationSelected: (index) {
-        _onDestinationSelected(context, index);
-      },
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
 
-      indicatorColor: colorScheme.primary.withValues(alpha: 0.12),
+        destinations: List.generate(destinations.length, (index) {
+          final destination = destinations[index];
 
-      labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+          if (index == addIndex) {
+            return const NavigationDestination(
+              label: '',
+              icon: AddNavigationButton(),
+              selectedIcon: AddNavigationButton(),
+            );
+          }
 
-      destinations: List.generate(destinations.length, (index) {
-        final destination = destinations[index];
-
-        if (index == addIndex) {
-          return const NavigationDestination(
-            label: '',
-            icon: AddNavigationButton(),
-            selectedIcon: AddNavigationButton(),
+          return NavigationDestination(
+            icon: Icon(destination.icon, size: 24),
+            selectedIcon: Icon(destination.icon, size: 24),
+            label: switch (destination.labelKey) {
+              'home' => l10n.home,
+              'plan' => l10n.plan,
+              'add' => l10n.add,
+              'records' => l10n.records,
+              'more' => l10n.more,
+              _ => destination.labelKey,
+            },
           );
-        }
-
-        return NavigationDestination(
-          icon: Icon(destination.icon, size: 24),
-          selectedIcon: Icon(
-            destination.icon,
-            size: 24,
-            color: colorScheme.primary,
-          ),
-          label: switch (destination.labelKey) {
-            'home' => l10n.home,
-            'plan' => l10n.plan,
-            'add' => l10n.add,
-            'records' => l10n.records,
-            'more' => l10n.more,
-            _ => destination.labelKey,
-          },
-        );
-      }),
+        }),
+      ),
     );
   }
 }

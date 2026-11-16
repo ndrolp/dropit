@@ -1,5 +1,6 @@
+import 'package:dropit/app/theme.dart';
 import 'package:dropit/domain/today_snapshot.dart';
-import 'package:dropit/features/plan/components/plan_stat_row.dart';
+import 'package:dropit/core/components/stat_tile.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:dropit/l10n/app_localizations.dart';
@@ -27,7 +28,20 @@ class PlanSummaryCard extends StatelessWidget {
     // Same definition as the Today screen: resolved (smoked or skipped)
     // out of the Daily plan's target.
     final percentage = today.progressPercent;
-    final colorScheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final status = StatusColors.of(context);
+
+    final tiles = [
+      StatTile(label: l10n.smoked, value: '$smoked', tone: status.smoked),
+      StatTile(label: l10n.skipped, value: '$missed', tone: status.skipped),
+      StatTile(
+        label: l10n.pending,
+        value: '$remaining',
+        tone: status.scheduled,
+      ),
+      if (extras > 0)
+        StatTile(label: l10n.extras, value: '$extras', tone: status.unplanned),
+    ];
 
     return Card(
       child: Padding(
@@ -35,74 +49,71 @@ class PlanSummaryCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              l10n.todayPlanProgress,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              l10n.planProgressDescription,
-              style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: colorScheme.onSurfaceVariant),
-            ),
-            const SizedBox(height: 20),
             Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildDonutChart(
-                  context: context,
+                _ProgressDonut(
                   smoked: smoked,
                   remaining: remaining,
                   missed: missed,
                   extras: extras,
                   percentage: percentage,
-                  completed: l10n.completed,
+                  status: status,
                 ),
                 const SizedBox(width: 16),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      PlanStatRow(
-                        label: l10n.planned,
-                        value: '$total',
-                        icon: Icons.event_note,
-                        color: colorScheme.onSurfaceVariant,
+                      Text(
+                        l10n.todayPlanProgress,
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        l10n.planProgressDescription,
+                        style: theme.textTheme.bodySmall,
                       ),
                       const SizedBox(height: 8),
-                      PlanStatRow(
-                        label: l10n.smoked,
-                        value: '$smoked',
-                        icon: Icons.smoking_rooms,
-                        color: colorScheme.error,
-                      ),
-                      const SizedBox(height: 8),
-                      PlanStatRow(
-                        label: l10n.pending,
-                        value: '$remaining',
-                        icon: Icons.schedule,
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                      const SizedBox(height: 8),
-                      PlanStatRow(
-                        label: l10n.notSmoked,
-                        value: '$missed',
-                        icon: Icons.check_circle_outline,
-                        color: colorScheme.primary,
-                      ),
-                      if (extras > 0) ...[
-                        const SizedBox(height: 8),
-                        PlanStatRow(
-                          label: l10n.extras,
-                          value: '$extras',
-                          icon: Icons.add_circle_outline,
-                          color: colorScheme.tertiary,
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
                         ),
-                      ],
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.surfaceContainer,
+                          borderRadius: BorderRadius.circular(99),
+                          border: Border.all(
+                            color: theme.colorScheme.outlineVariant,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.event_note_rounded,
+                              size: 14,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              '${l10n.planned} · $total',
+                              style: theme.textTheme.labelMedium,
+                            ),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
                 ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                for (final (i, tile) in tiles.indexed) ...[
+                  if (i > 0) const SizedBox(width: 8),
+                  Expanded(child: tile),
+                ],
               ],
             ),
           ],
@@ -110,80 +121,63 @@ class PlanSummaryCard extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _buildDonutChart({
-    required BuildContext context,
-    required int smoked,
-    required int remaining,
-    required int missed,
-    required int extras,
-    required int percentage,
-    required String completed,
-  }) {
+class _ProgressDonut extends StatelessWidget {
+  const _ProgressDonut({
+    required this.smoked,
+    required this.remaining,
+    required this.missed,
+    required this.extras,
+    required this.percentage,
+    required this.status,
+  });
+
+  final int smoked;
+  final int remaining;
+  final int missed;
+  final int extras;
+  final int percentage;
+  final StatusColors status;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    PieChartSectionData section(int value, Color color) => PieChartSectionData(
+      value: value.toDouble(),
+      title: '',
+      radius: 10,
+      color: color,
+    );
+
     return SizedBox(
-      width: 116,
-      height: 116,
+      width: 92,
+      height: 92,
       child: Stack(
         alignment: Alignment.center,
         children: [
           PieChart(
             PieChartData(
               sectionsSpace: 2,
-              centerSpaceRadius: 36,
+              centerSpaceRadius: 34,
               startDegreeOffset: -90,
               sections: [
-                if (smoked > 0)
-                  PieChartSectionData(
-                    value: smoked.toDouble(),
-                    title: '',
-                    radius: 14,
-                    color: Theme.of(context).colorScheme.error,
-                  ),
-
+                if (smoked > 0) section(smoked, status.smoked.solid),
+                if (missed > 0) section(missed, status.skipped.solid),
+                if (extras > 0) section(extras, status.unplanned.solid),
                 if (remaining > 0)
-                  PieChartSectionData(
-                    value: remaining.toDouble(),
-                    title: '',
-                    radius: 14,
-                    color: Theme.of(context)
-                        .colorScheme
-                        .surfaceContainerHighest,
-                  ),
-
-                if (missed > 0)
-                  PieChartSectionData(
-                    value: missed.toDouble(),
-                    title: '',
-                    radius: 14,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-
-                if (extras > 0)
-                  PieChartSectionData(
-                    value: extras.toDouble(),
-                    title: '',
-                    radius: 14,
-                    color: Theme.of(context).colorScheme.tertiary,
-                  ),
+                  section(remaining, theme.colorScheme.surfaceContainerHigh),
               ],
             ),
             duration: const Duration(milliseconds: 400),
             curve: Curves.easeInOut,
           ),
-
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                '$percentage%',
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-
-              Text(completed, style: Theme.of(context).textTheme.labelSmall),
-            ],
+          Text(
+            '$percentage%',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
           ),
         ],
       ),

@@ -1,3 +1,5 @@
+import 'package:dropit/app/theme.dart';
+import 'package:dropit/core/components/tone_badge.dart';
 import 'package:dropit/core/models/planner_advice.dart';
 import 'package:dropit/features/dashboard/dashboard_insights.dart';
 import 'package:dropit/l10n/app_localizations.dart';
@@ -24,6 +26,8 @@ class DashboardInsightsCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final pendingTime = insights.pendingTime;
     final isOverdue = pendingTime != null && pendingTime.isBefore(now);
+    final pastels = Pastels.of(context);
+    final status = StatusColors.of(context);
 
     return Card(
       child: Padding(
@@ -31,21 +35,10 @@ class DashboardInsightsCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Icon(
-                  Icons.insights_outlined,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    l10n.moreDataToday,
-                    style: Theme.of(context).textTheme.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.bold),
-                  ),
-                ),
-              ],
+            CardHeader(
+              icon: Icons.insights_rounded,
+              title: l10n.moreDataToday,
+              tone: pastels.sky,
             ),
             if (pendingTime != null) ...[
               const SizedBox(height: 18),
@@ -57,9 +50,7 @@ class DashboardInsightsCard extends StatelessWidget {
                     ? l10n.pendingSince(_formatTime(pendingTime))
                     : l10n.nextCigaretteAt(_formatTime(pendingTime)),
                 subtitle: PlannerAdvice.localize(l10n, insights.pendingAdvice),
-                color: isOverdue
-                    ? Theme.of(context).colorScheme.error
-                    : Theme.of(context).colorScheme.primary,
+                tone: isOverdue ? status.pending : status.scheduled,
               ),
             ],
             if (insights.topUnplannedTrigger != null) ...[
@@ -68,7 +59,7 @@ class DashboardInsightsCard extends StatelessWidget {
                 icon: Icons.local_fire_department_outlined,
                 title: l10n.mostFrequentTrigger,
                 subtitle: insights.topUnplannedTrigger!.label(l10n),
-                color: Theme.of(context).colorScheme.error,
+                tone: status.smoked,
               ),
             ],
             if (insights.totalUnplanned > 0) ...[
@@ -77,7 +68,7 @@ class DashboardInsightsCard extends StatelessWidget {
                 icon: Icons.add_alert_outlined,
                 title: l10n.unplannedCigarettes(insights.totalUnplanned),
                 subtitle: l10n.recordedTotal,
-                color: Theme.of(context).colorScheme.tertiary,
+                tone: status.unplanned,
               ),
             ],
             if (insights.daysUntilTarget != null) ...[
@@ -88,7 +79,7 @@ class DashboardInsightsCard extends StatelessWidget {
                     ? l10n.targetToday
                     : l10n.daysUntilTarget(insights.daysUntilTarget!),
                 subtitle: l10n.keepProgress,
-                color: Theme.of(context).colorScheme.primary,
+                tone: pastels.mint,
               ),
             ],
           ],
@@ -103,20 +94,20 @@ class _InsightRow extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.subtitle,
-    required this.color,
+    required this.tone,
   });
 
   final IconData icon;
   final String title;
   final String? subtitle;
-  final Color color;
+  final StatusTone tone;
 
   @override
   Widget build(BuildContext context) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 22, color: color),
+        ToneBadge(icon: icon, tone: tone, size: 32),
         const SizedBox(width: 12),
         Expanded(
           child: Column(

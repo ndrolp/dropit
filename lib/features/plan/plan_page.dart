@@ -135,36 +135,47 @@ class _PlanPageState extends ConsumerState<PlanPage> {
           ),
           const SizedBox(height: 20),
           PlanSummaryCard(today: today),
-          const SizedBox(height: 24),
+          const SizedBox(height: 12),
           Expanded(
-            child: RefreshIndicator(
-              onRefresh: () => ref.refresh(todaySnapshotProvider.future),
-              child: SingleChildScrollView(
-                controller: _scrollController,
-                physics: const AlwaysScrollableScrollPhysics(),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Semantics(
-                      header: true,
-                      child: Text(
-                        l10n.planTimeline,
-                        style: Theme.of(context).textTheme.titleLarge,
+            child: ShaderMask(
+              // Soften the edge where the timeline scrolls under the summary.
+              shaderCallback: (bounds) => const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Colors.transparent, Colors.black],
+                stops: [0, 0.05],
+              ).createShader(bounds),
+              blendMode: BlendMode.dstIn,
+              child: RefreshIndicator(
+                onRefresh: () => ref.refresh(todaySnapshotProvider.future),
+                child: SingleChildScrollView(
+                  controller: _scrollController,
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          l10n.planTimeline,
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      l10n.planTimelineDescription,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      const SizedBox(height: 4),
+                      Text(
+                        l10n.planTimelineDescription,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 16),
-                    CigarettePlanList(
-                      today: today,
-                      onAction: _handleCigaretteAction,
-                    ),
-                  ],
+                      const SizedBox(height: 16),
+                      CigarettePlanList(
+                        today: today,
+                        onAction: _handleCigaretteAction,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

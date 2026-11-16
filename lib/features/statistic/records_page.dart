@@ -94,19 +94,20 @@ class RecordsPage extends ConsumerWidget {
         children: [
           Text(
             l10n.yourRecords,
-            style: Theme.of(context).textTheme.headlineSmall
-                ?.copyWith(fontWeight: FontWeight.bold),
+            style: Theme.of(context).textTheme.displayMedium,
           ),
           const SizedBox(height: 4),
           Text(
             l10n.recordsDescription,
-            style: Theme.of(context).textTheme.bodyMedium,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 20),
           RecordsSummary(analytics: analytics),
           const SizedBox(height: 20),
           WeeklyReviewCard(review: data.weeklyReview),
-          const SizedBox(height: 20),
+          const SizedBox(height: 12),
           RecordsDailyChart(records: analytics.records),
           const SizedBox(height: 20),
           RecordsSavingsChart(

@@ -3,6 +3,7 @@ import 'package:dropit/database/tables/daily_plan.dart';
 import 'package:dropit/database/tables/planned_cigarette.dart';
 import 'package:dropit/domain/today_snapshot.dart';
 import 'package:dropit/features/plan/components/cigarette_plan_list.dart';
+import 'package:dropit/features/plan/components/plan_timeline_row.dart';
 import 'package:dropit/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -137,5 +138,41 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(controller.offset, 0);
+  });
+
+  testWidgets('the rail joins every row and ends at the first and last dots', (
+    tester,
+  ) async {
+    // Smoked before 15:00, Scheduled after, with an Unplanned smoke between.
+    await pumpList(
+      tester,
+      snapshot(
+        resolvedBefore: day.copyWith(hour: 15),
+        unplannedAt: [day.copyWith(hour: 15, minute: 9)],
+      ),
+    );
+
+    final rows = tester
+        .widgetList<PlanTimelineRow>(
+          find.byType(PlanTimelineRow, skipOffstage: false),
+        )
+        .toList();
+    expect(rows, hasLength(21));
+
+    expect(rows.first.above, RailConnector.none);
+    expect(rows.first.below, isNot(RailConnector.none));
+    expect(rows.last.above, isNot(RailConnector.none));
+    expect(rows.last.below, RailConnector.none);
+
+    // Each row's bottom stretch matches the next row's top stretch, so the
+    // line never breaks or changes style at a row boundary.
+    for (var i = 0; i < rows.length - 1; i++) {
+      expect(rows[i].below, rows[i + 1].above, reason: 'rows $i and ${i + 1}');
+    }
+
+    // Solid up to the Unplanned smoke, dashed into Scheduled cigarettes.
+    final unplanned = rows.indexWhere((r) => r.time == '15:09');
+    expect(rows[unplanned].above, RailConnector.past);
+    expect(rows[unplanned].below, RailConnector.upcoming);
   });
 }
