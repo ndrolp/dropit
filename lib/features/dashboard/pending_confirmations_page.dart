@@ -1,6 +1,8 @@
 import 'package:dropit/core/components/page_loading_placeholder.dart';
 import 'package:dropit/database/database.dart';
-import 'package:dropit/database/tables/planed_cigarrete.dart';
+import 'package:dropit/domain/smoking_tracker.dart';
+import 'package:dropit/domain/smoking_tracker_provider.dart';
+import 'package:dropit/database/tables/planned_cigarette.dart';
 import 'package:dropit/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,7 +17,7 @@ class PendingConfirmationsPage extends ConsumerStatefulWidget {
 
 class _PendingConfirmationsPageState
     extends ConsumerState<PendingConfirmationsPage> {
-  List<PlanedCigarreteData> _cigarettes = [];
+  List<PlannedCigaretteData> _cigarettes = [];
   bool _loading = true;
   bool _resolving = false;
 
@@ -28,7 +30,7 @@ class _PendingConfirmationsPageState
   Future<void> _load() async {
     final cigarettes = await ref
         .read(databaseProvider)
-        .planedCigarreteDao
+        .plannedCigaretteDao
         .getPendingConfirmations();
     if (!mounted) {
       return;
@@ -40,22 +42,20 @@ class _PendingConfirmationsPageState
   }
 
   Future<void> _resolve(
-    Iterable<PlanedCigarreteData> cigarettes,
-    CigarreteStatus status,
+    Iterable<PlannedCigaretteData> cigarettes,
+    CigaretteStatus status,
   ) async {
     if (_resolving) {
       return;
     }
     setState(() => _resolving = true);
     try {
-      final database = ref.read(databaseProvider);
-      await database.transaction(() async {
-        for (final cigarette in cigarettes) {
-          await database.planedCigarreteDao.updatePlanedCigarrete(
-            cigarette.copyWith(status: status),
+      await ref
+          .read(smokingTrackerProvider)
+          .resolveAll(
+            cigarettes.map((cigarette) => cigarette.id),
+            status == CigaretteStatus.smoked ? const Smoked() : const Skipped(),
           );
-        }
-      });
       await _load();
     } on Exception catch (error, stackTrace) {
       debugPrint('Error resolving pending cigarette confirmations: $error');
@@ -74,9 +74,9 @@ class _PendingConfirmationsPageState
     }
   }
 
-  Future<void> _confirmBulk(CigarreteStatus status) async {
+  Future<void> _confirmBulk(CigaretteStatus status) async {
     final l10n = AppLocalizations.of(context)!;
-    final action = status == CigarreteStatus.smoked
+    final action = status == CigaretteStatus.smoked
         ? l10n.cigaretteSmoked
         : l10n.cigaretteSkipped;
     final confirmed = await showDialog<bool>(
@@ -156,14 +156,14 @@ class _PendingConfirmationsPageState
                 OutlinedButton.icon(
                   onPressed: _resolving
                       ? null
-                      : () => _confirmBulk(CigarreteStatus.smoked),
+                      : () => _confirmBulk(CigaretteStatus.smoked),
                   icon: const Icon(Icons.smoking_rooms_outlined, size: 18),
                   label: Text(l10n.markAllSmoked),
                 ),
                 OutlinedButton.icon(
                   onPressed: _resolving
                       ? null
-                      : () => _confirmBulk(CigarreteStatus.missed),
+                      : () => _confirmBulk(CigaretteStatus.skipped),
                   icon: const Icon(Icons.check_outlined, size: 18),
                   label: Text(l10n.markAllSkipped),
                 ),
@@ -175,8 +175,8 @@ class _PendingConfirmationsPageState
                 cigarette: cigarette,
                 formatDateTime: _formatDateTime,
                 resolving: _resolving,
-                onSmoked: () => _resolve([cigarette], CigarreteStatus.smoked),
-                onMissed: () => _resolve([cigarette], CigarreteStatus.missed),
+                onSmoked: () => _resolve([cigarette], CigaretteStatus.smoked),
+                onMissed: () => _resolve([cigarette], CigaretteStatus.skipped),
               ),
           ],
         ],
@@ -194,7 +194,7 @@ class _ConfirmationItem extends StatelessWidget {
     required this.onMissed,
   });
 
-  final PlanedCigarreteData cigarette;
+  final PlannedCigaretteData cigarette;
   final String Function(DateTime) formatDateTime;
   final bool resolving;
   final VoidCallback onSmoked;
@@ -211,7 +211,7 @@ class _ConfirmationItem extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              formatDateTime(cigarette.planedTime),
+              formatDateTime(cigarette.plannedTime),
               style: Theme.of(context).textTheme.titleMedium
                   ?.copyWith(fontWeight: FontWeight.w600),
             ),

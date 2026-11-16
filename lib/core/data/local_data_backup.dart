@@ -3,20 +3,23 @@ import 'dart:convert';
 import 'package:drift/drift.dart' as drift;
 import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/daily_plan.dart';
-import 'package:dropit/database/tables/planed_cigarrete.dart';
+import 'package:dropit/database/tables/planned_cigarette.dart';
+import 'package:dropit/domain/legacy_smoke_links.dart';
 
 class LocalDataBackup {
   const LocalDataBackup._(this._data);
 
-  static const formatVersion = 1;
+  /// v2: Smoking events link to Planned cigarettes and statuses are
+  /// `scheduled` / `skipped` (docs/adr/0001, 0002). v1 is upgraded on import.
+  static const formatVersion = 2;
   final Map<String, Object?> _data;
 
   String encode() => const JsonEncoder.withIndent('  ').convert(_data);
 
   static LocalDataBackup fromJson(String source) {
-    final decoded = jsonDecode(source);
+    var decoded = jsonDecode(source);
     if (decoded is! Map<String, dynamic> ||
-        decoded['version'] != formatVersion) {
+        (decoded['version'] != formatVersion && decoded['version'] != 1)) {
       throw const FormatException('Unsupported backup format.');
     }
     for (final key in _tableKeys) {
@@ -24,8 +27,77 @@ class LocalDataBackup {
         throw FormatException('Missing or invalid $key.');
       }
     }
+    if (decoded['version'] == 1) decoded = _upgradeFromV1(decoded);
     _validateRows(decoded);
     return LocalDataBackup._(decoded);
+  }
+
+  static Map<String, dynamic> _upgradeFromV1(Map<String, dynamic> v1) {
+    try {
+      const statuses = {'planed': 'scheduled', 'missed': 'skipped'};
+      final cigarettes = [
+        for (final row in v1['plannedCigarettes'] as List)
+          {
+            for (final MapEntry(:key, :value)
+                in (row as Map<String, dynamic>).entries)
+              if (key != 'planedTime') key: value,
+            'plannedTime': row['planedTime'],
+            'status': statuses[row['status']] ?? row['status'],
+          },
+      ];
+      final events = [
+        for (final row in v1['smokingEvents'] as List)
+          row as Map<String, dynamic>,
+      ];
+      final result = linkLegacyPlannedSmokes(
+        smokedCigarettes: [
+          for (final c in cigarettes)
+            if (c['status'] == 'smoked')
+              LegacySmokedCigarette(
+                id: c['id'] as int,
+                plannedTime: DateTime.parse(c['plannedTime'] as String),
+                actualTime: DateTime.tryParse(c['actualTime'] as String? ?? ''),
+              ),
+        ],
+        plannedEvents: [
+          for (final e in events)
+            if (e['planned'] == true)
+              LegacyPlannedEvent(
+                id: e['id'] as int,
+                timestamp: DateTime.parse(e['timestampt'] as String),
+              ),
+        ],
+      );
+      var nextId = events.fold(
+        0,
+        (max, e) => e['id'] as int > max ? e['id'] as int : max,
+      );
+      return {
+        ...v1,
+        'version': formatVersion,
+        'plannedCigarettes': cigarettes,
+        'smokingEvents': [
+          for (final e in events)
+            {
+              'id': e['id'],
+              'timestamp': e['timestampt'],
+              'plannedCigaretteId': result.links[e['id']],
+              'trigger': e['trigger'],
+              'notes': e['notes'],
+            },
+          for (final missing in result.backfill)
+            {
+              'id': ++nextId,
+              'timestamp': missing.at.toIso8601String(),
+              'plannedCigaretteId': missing.cigaretteId,
+              'trigger': '',
+              'notes': '',
+            },
+        ],
+      };
+    } on Object {
+      throw const FormatException('Invalid backup row.');
+    }
   }
 
   static const _tableKeys = [
@@ -79,7 +151,7 @@ class LocalDataBackup {
       final v = _row(row, [
         'id',
         'planId',
-        'planedTime',
+        'plannedTime',
         'status',
         'notes',
         'actionReason',
@@ -89,22 +161,28 @@ class LocalDataBackup {
         v,
         integers: ['id', 'planId'],
         strings: ['status'],
-        dates: ['planedTime', 'actualTime'],
+        dates: ['plannedTime', 'actualTime'],
         nullableStrings: ['notes', 'actionReason'],
       );
       final status = v['status'];
-      if (!CigarreteStatus.values.any((value) => value.name == status)) {
+      if (!CigaretteStatus.values.any((value) => value.name == status)) {
         throw const FormatException('Invalid planned cigarette status.');
       }
     }
     for (final row in value['smokingEvents'] as List) {
-      final v = _row(row, ['id', 'timestampt', 'planned', 'trigger', 'notes']);
+      final v = _row(row, [
+        'id',
+        'timestamp',
+        'plannedCigaretteId',
+        'trigger',
+        'notes',
+      ]);
       _typed(
         v,
         integers: ['id'],
-        bools: ['planned'],
+        nullableIntegers: ['plannedCigaretteId'],
         strings: ['trigger', 'notes'],
-        dates: ['timestampt'],
+        dates: ['timestamp'],
       );
     }
     for (final row in value['cravingEvents'] as List) {
@@ -172,6 +250,7 @@ class LocalDataBackup {
   static void _typed(
     Map<String, dynamic> value, {
     List<String> integers = const [],
+    List<String> nullableIntegers = const [],
     List<String> numbers = const [],
     List<String> strings = const [],
     List<String> bools = const [],
@@ -180,6 +259,9 @@ class LocalDataBackup {
     List<String> optionalStrings = const [],
   }) {
     if (integers.any((key) => value[key] is! int) ||
+        nullableIntegers.any(
+          (key) => value[key] != null && value[key] is! int,
+        ) ||
         numbers.any((key) => value[key] is! num) ||
         strings.any((key) => value[key] is! String) ||
         nullableStrings.any(
@@ -208,8 +290,8 @@ class LocalDataTransfer {
   Future<LocalDataBackup> exportBackup() async {
     final profiles = await database.userProfileDao.getAllUserProfiles();
     final plans = await database.dailyPlanDao.getAllDailyPlans();
-    final cigarettes = await database.planedCigarreteDao
-        .getAllPlanedCigarretes();
+    final cigarettes = await database.plannedCigaretteDao
+        .getAllPlannedCigarettes();
     final events = await database.smokingEventDao.getAllSmokingEvents();
     final cravings = await database.cravingEventsDao.getAllCravingEvents();
     final meals = await database.mealScheduleDao.getAllMealSchedules();
@@ -247,7 +329,7 @@ class LocalDataTransfer {
             (v) => {
               'id': v.id,
               'planId': v.planId,
-              'planedTime': v.planedTime.toIso8601String(),
+              'plannedTime': v.plannedTime.toIso8601String(),
               'status': v.status.name,
               'notes': v.notes,
               'actionReason': v.actionReason,
@@ -259,8 +341,8 @@ class LocalDataTransfer {
           .map(
             (v) => {
               'id': v.id,
-              'timestampt': v.timestampt.toIso8601String(),
-              'planned': v.planned,
+              'timestamp': v.timestamp.toIso8601String(),
+              'plannedCigaretteId': v.plannedCigaretteId,
               'trigger': v.trigger,
               'notes': v.notes,
             },
@@ -353,13 +435,13 @@ class LocalDataTransfer {
     for (final row in data['plannedCigarettes']! as List) {
       final v = row as Map<String, dynamic>;
       await database
-          .into(database.planedCigarrete)
+          .into(database.plannedCigarette)
           .insert(
-            PlanedCigarreteCompanion.insert(
+            PlannedCigaretteCompanion.insert(
               id: drift.Value(v['id'] as int),
               planId: v['planId'] as int,
-              planedTime: _date(v['planedTime'])!,
-              status: CigarreteStatus.values.byName(v['status'] as String),
+              plannedTime: _date(v['plannedTime'])!,
+              status: CigaretteStatus.values.byName(v['status'] as String),
               notes: drift.Value(v['notes'] as String?),
               actionReason: drift.Value(v['actionReason'] as String?),
               actualTime: drift.Value(_date(v['actualTime'])),
@@ -373,8 +455,8 @@ class LocalDataTransfer {
           .insert(
             SmokingEventCompanion.insert(
               id: drift.Value(v['id'] as int),
-              timestampt: drift.Value(_date(v['timestampt'])!),
-              planned: drift.Value(v['planned'] as bool),
+              timestamp: drift.Value(_date(v['timestamp'])!),
+              plannedCigaretteId: drift.Value(v['plannedCigaretteId'] as int?),
               trigger: drift.Value(v['trigger'] as String),
               notes: drift.Value(v['notes'] as String),
             ),
@@ -442,7 +524,7 @@ class LocalDataTransfer {
 
   Future<void> deleteAll() => database.transaction(_deleteAll);
   Future<void> _deleteAll() async {
-    await database.delete(database.planedCigarrete).go();
+    await database.delete(database.plannedCigarette).go();
     await database.delete(database.dailyPlan).go();
     await database.delete(database.smokingEvent).go();
     await database.delete(database.cravingEvent).go();

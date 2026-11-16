@@ -1,11 +1,10 @@
 import 'package:dropit/app/router_destinations.dart';
 import 'package:dropit/core/models/planner_advice.dart';
 import 'package:dropit/database/database.dart';
-import 'package:dropit/core/services/plan_notification_service.dart';
-import 'package:dropit/core/services/smoke_free_recovery_service.dart';
-import 'package:dropit/database/tables/planed_cigarrete.dart';
+import 'package:dropit/domain/smoking_tracker.dart';
+import 'package:dropit/domain/smoking_tracker_provider.dart';
+import 'package:dropit/database/tables/planned_cigarette.dart';
 import 'package:dropit/features/smoking/planned_cigarette_selection.dart';
-import 'package:drift/drift.dart' as drift;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -25,8 +24,8 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
   bool _saving = false;
   bool _loadingPlannedCigarettes = true;
   String? _selectedTrigger;
-  List<PlanedCigarreteData> _pendingCigarettes = [];
-  PlanedCigarreteData? _selectedPlannedCigarette;
+  List<PlannedCigaretteData> _pendingCigarettes = [];
+  PlannedCigaretteData? _selectedPlannedCigarette;
 
   final TextEditingController _notesController = TextEditingController();
 
@@ -127,10 +126,10 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
     final database = ref.read(databaseProvider);
     final plan = await database.dailyPlanDao.getTodayPlan();
     final cigarettes = plan == null
-        ? <PlanedCigarreteData>[]
-        : await database.planedCigarreteDao.getForPlanId(plan.id);
+        ? <PlannedCigaretteData>[]
+        : await database.plannedCigaretteDao.getForPlanId(plan.id);
     final pending = cigarettes
-        .where((cigarette) => cigarette.status == CigarreteStatus.planed)
+        .where((cigarette) => cigarette.status == CigaretteStatus.scheduled)
         .toList();
 
     if (!mounted) {
@@ -149,7 +148,7 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
 
   Future<void> _selectPlannedCigarette() async {
     final l10n = AppLocalizations.of(context)!;
-    final selected = await showModalBottomSheet<PlanedCigarreteData>(
+    final selected = await showModalBottomSheet<PlannedCigaretteData>(
       context: context,
       showDragHandle: true,
       builder: (context) {
@@ -167,7 +166,7 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
                 ListTile(
                   leading: const Icon(Icons.schedule),
                   title: Text(
-                    '${l10n.cigaretteNumber(index + 1)} · ${_formatTime(_pendingCigarettes[index].planedTime)}',
+                    '${l10n.cigaretteNumber(index + 1)} · ${_formatTime(_pendingCigarettes[index].plannedTime)}',
                   ),
                   subtitle:
                       _pendingCigarettes[index].notes?.trim().isNotEmpty ??
@@ -226,40 +225,27 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
     });
 
     try {
-      final database = ref.read(databaseProvider);
-      final shouldOfferRecovery =
-          !_planned &&
-          _isToday(_selectedDateTime) &&
-          await SmokeFreeRecoveryService(database).isTodaySmokeFreePlan();
-      await database.transaction(() async {
-        await database.smokingEventDao.insertSmokingEvent(
-          SmokingEventCompanion(
-            timestampt: drift.Value(_selectedDateTime),
-            planned: drift.Value(_planned),
-            trigger: drift.Value(_selectedTrigger ?? ''),
-            notes: drift.Value(_notesController.text.trim()),
-          ),
+      final tracker = ref.read(smokingTrackerProvider);
+      final trigger = _selectedTrigger ?? '';
+      final notes = _notesController.text.trim();
+      var offerRecovery = false;
+      if (selectedPlannedCigarette != null) {
+        await tracker.resolve(
+          selectedPlannedCigarette.id,
+          Smoked(at: _selectedDateTime, trigger: trigger, notes: notes),
         );
-        if (selectedPlannedCigarette != null) {
-          await database.planedCigarreteDao.updatePlanedCigarrete(
-            selectedPlannedCigarette.copyWith(
-              status: CigarreteStatus.smoked,
-              actualTime: drift.Value(_selectedDateTime),
-            ),
-          );
-        }
-      });
-      await PlanNotificationService.instance.syncPlanNotifications(database);
+      } else {
+        final recorded = await tracker.recordSmoke(
+          at: _selectedDateTime,
+          trigger: trigger,
+          notes: notes,
+        );
+        offerRecovery = recorded.offerRecovery;
+      }
 
       if (mounted) {
-        if (shouldOfferRecovery) {
-          final createRecovery = await _askAboutRecovery();
-          if (createRecovery == true) {
-            await SmokeFreeRecoveryService(database).createTemporaryPlan();
-            await PlanNotificationService.instance.syncPlanNotifications(
-              database,
-            );
-          }
+        if (offerRecovery && await _askAboutRecovery() == true) {
+          await tracker.createRecoveryPlan();
         }
         _leaveRegistration();
       }
@@ -446,7 +432,7 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
                     _SettingsTile(
                       icon: Icons.schedule_rounded,
                       title: l10n.scheduledFor(
-                        _formatTime(_selectedPlannedCigarette!.planedTime),
+                        _formatTime(_selectedPlannedCigarette!.plannedTime),
                       ),
                       subtitle: l10n.tapToChange,
                       onTap: _selectPlannedCigarette,

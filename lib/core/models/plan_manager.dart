@@ -2,7 +2,7 @@ import 'package:dropit/core/models/adaptive_plan_scheduler.dart';
 import 'package:dropit/core/services/plan_notification_service.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/daily_plan.dart';
-import 'package:dropit/database/tables/planed_cigarrete.dart';
+import 'package:dropit/database/tables/planned_cigarette.dart';
 import 'package:drift/drift.dart';
 
 class PlanManager {
@@ -11,7 +11,7 @@ class PlanManager {
   final AppDatabase _db;
   final AdaptivePlanScheduler _scheduler = const AdaptivePlanScheduler();
 
-  Future<void> createPlanCigarretes() async {
+  Future<void> createPlanCigarettes() async {
     final todaysPlan = await _db.dailyPlanDao.getTodayPlan();
     if (todaysPlan != null) {
       return;
@@ -37,7 +37,7 @@ class PlanManager {
             ),
           )
           .toList(),
-      smokingEvents: smokingEvents.map((event) => event.timestampt).toList(),
+      smokingEvents: smokingEvents.map((event) => event.timestamp).toList(),
       mealTimes: mealSchedules
           .where((meal) => meal.enabled)
           .map((meal) => _mealDateTime(now, meal.time))
@@ -52,29 +52,29 @@ class PlanManager {
     );
 
     for (final slot in schedule.slots) {
-      await _db.planedCigarreteDao.insertPlanedCigarrete(
-        PlanedCigarreteCompanion(
+      await _db.plannedCigaretteDao.insertPlannedCigarette(
+        PlannedCigaretteCompanion(
           planId: Value(planId),
-          status: const Value(CigarreteStatus.planed),
-          planedTime: Value(slot.time),
+          status: const Value(CigaretteStatus.scheduled),
+          plannedTime: Value(slot.time),
           notes: Value(slot.notes),
         ),
       );
     }
-    await PlanNotificationService.instance.syncPlanNotifications(_db);
+    await PlanNotificationService.instance.sync(_db);
   }
 
-  Future<void> regeneratePendingCigarretes() async {
+  Future<void> regeneratePendingCigarettes() async {
     final plan = await _db.dailyPlanDao.getTodayPlan();
     if (plan == null) {
-      await createPlanCigarretes();
+      await createPlanCigarettes();
       return;
     }
 
     final now = DateTime.now();
-    final cigarettes = await _db.planedCigarreteDao.getForPlanId(plan.id);
+    final cigarettes = await _db.plannedCigaretteDao.getForPlanId(plan.id);
     final preserved = cigarettes
-        .where((cigarette) => cigarette.status != CigarreteStatus.planed)
+        .where((cigarette) => cigarette.status != CigaretteStatus.scheduled)
         .length;
     final remainingTarget = (plan.targetCigarettes - preserved).clamp(0, 100);
     final userData = await _db.userProfileDao.getLastUserProfile();
@@ -99,7 +99,7 @@ class PlanManager {
             ),
           )
           .toList(),
-      smokingEvents: smokingEvents.map((event) => event.timestampt).toList(),
+      smokingEvents: smokingEvents.map((event) => event.timestamp).toList(),
       mealTimes: mealSchedules
           .where((meal) => meal.enabled)
           .map((meal) => _mealDateTime(now, meal.time))
@@ -109,22 +109,22 @@ class PlanManager {
 
     await _db.transaction(() async {
       for (final cigarette in cigarettes) {
-        if (cigarette.status == CigarreteStatus.planed) {
-          await _db.planedCigarreteDao.deletePlanedCigarrete(cigarette.id);
+        if (cigarette.status == CigaretteStatus.scheduled) {
+          await _db.plannedCigaretteDao.deletePlannedCigarette(cigarette.id);
         }
       }
       for (final slot in schedule.slots) {
-        await _db.planedCigarreteDao.insertPlanedCigarrete(
-          PlanedCigarreteCompanion(
+        await _db.plannedCigaretteDao.insertPlannedCigarette(
+          PlannedCigaretteCompanion(
             planId: Value(plan.id),
-            status: const Value(CigarreteStatus.planed),
-            planedTime: Value(slot.time),
+            status: const Value(CigaretteStatus.scheduled),
+            plannedTime: Value(slot.time),
             notes: Value(slot.notes),
           ),
         );
       }
     });
-    await PlanNotificationService.instance.syncPlanNotifications(_db);
+    await PlanNotificationService.instance.sync(_db);
   }
 
   int _nextSlotMinute(DateTime now, int firstCigaretteMinutes) {

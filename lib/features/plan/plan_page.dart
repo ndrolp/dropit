@@ -1,17 +1,16 @@
 import 'package:dropit/app/route_activation.dart';
 import 'package:dropit/core/models/plan_manager.dart';
 import 'package:dropit/core/models/current_smokes.dart';
-import 'package:dropit/core/services/plan_notification_service.dart';
 import 'package:dropit/database/database.dart';
-import 'package:dropit/database/tables/planed_cigarrete.dart';
 import 'package:dropit/features/plan/components/cigarette_plan_list.dart';
 import 'package:dropit/features/plan/components/plan_timeline_entry.dart';
 import 'package:dropit/features/plan/components/plan_summary_card.dart';
 import 'package:dropit/features/plan/plan_edit_action.dart';
+import 'package:dropit/domain/smoking_tracker.dart';
+import 'package:dropit/domain/smoking_tracker_provider.dart';
 import 'package:dropit/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:drift/drift.dart' as drift;
 
 class PlanPage extends ConsumerStatefulWidget {
   const PlanPage({super.key});
@@ -23,7 +22,7 @@ class PlanPage extends ConsumerStatefulWidget {
 class _PlanPageState extends ConsumerState<PlanPage> {
   final ScrollController _scrollController = ScrollController();
 
-  List<PlanedCigarreteData> _plannedCigarettes = [];
+  List<PlannedCigaretteData> _plannedCigarettes = [];
   List<SmokingEventData> _unplannedSmokingEvents = [];
 
   List<GlobalKey> _itemKeys = [];
@@ -65,17 +64,17 @@ class _PlanPageState extends ConsumerState<PlanPage> {
     );
   }
 
-  Future<List<PlanedCigarreteData>> _getPlannedCigarettes(
+  Future<List<PlannedCigaretteData>> _getPlannedCigarettes(
     AppDatabase db,
   ) async {
-    await db.planedCigarreteDao
+    await db.plannedCigaretteDao
         .markPreviousDaysPlannedCigarettesForConfirmation(DateTime.now());
     var plan = await db.dailyPlanDao.getTodayPlan();
 
     if (plan == null) {
       final manager = PlanManager(db);
 
-      await manager.createPlanCigarretes();
+      await manager.createPlanCigarettes();
 
       plan = await db.dailyPlanDao.getTodayPlan();
     }
@@ -86,7 +85,7 @@ class _PlanPageState extends ConsumerState<PlanPage> {
 
     debugPrint('Plan: $plan');
 
-    return db.planedCigarreteDao.getForPlanId(plan.id);
+    return db.plannedCigaretteDao.getForPlanId(plan.id);
   }
 
   Future<List<SmokingEventData>> _getUnplannedSmokingEvents(AppDatabase db) {
@@ -251,63 +250,25 @@ class _PlanPageState extends ConsumerState<PlanPage> {
   }
 
   Future<void> _handleCigaretteAction(
-    PlanedCigarreteData cigarette,
+    PlannedCigaretteData cigarette,
     PlanEditResult result,
   ) async {
-    final db = ref.read(databaseProvider);
-
-    debugPrint(
-      'Updating cigarette ${cigarette.id}: '
-      '${cigarette.status} -> ${result.action}',
-    );
-
-    switch (result.action) {
-      case PlanEditAction.smoked:
-        await db.planedCigarreteDao.updatePlanedCigarrete(
-          cigarette.copyWith(
-            status: CigarreteStatus.smoked,
-            actualTime: drift.Value(DateTime.now()),
-          ),
-        );
-        break;
-
-      case PlanEditAction.skipped:
-        await db.planedCigarreteDao.updatePlanedCigarrete(
-          cigarette.copyWith(
-            status: CigarreteStatus.missed,
-            actionReason: drift.Value(result.reason),
-          ),
-        );
-        break;
-
-      case PlanEditAction.delay15:
-      case PlanEditAction.delay30:
-      case PlanEditAction.chooseTime:
-        final delayBase = cigarette.planedTime.isAfter(DateTime.now())
-            ? cigarette.planedTime
-            : DateTime.now();
-        final plannedTime = switch (result.action) {
-          PlanEditAction.delay15 => delayBase.add(const Duration(minutes: 15)),
-          PlanEditAction.delay30 => delayBase.add(const Duration(minutes: 30)),
-          PlanEditAction.chooseTime => result.plannedTime!,
-          _ => cigarette.planedTime,
-        };
-        await db.planedCigarreteDao.updatePlanedCigarrete(
-          cigarette.copyWith(
-            planedTime: plannedTime,
-            actionReason: drift.Value(result.reason),
-          ),
-        );
-        break;
+    final resolution = switch (result.action) {
+      PlanEditAction.smoked => Smoked(reason: result.reason),
+      PlanEditAction.skipped => Skipped(reason: result.reason),
+      PlanEditAction.delay15 => Delayed(15, reason: result.reason),
+      PlanEditAction.delay30 => Delayed(30, reason: result.reason),
+      PlanEditAction.chooseTime => Rescheduled(
+        result.plannedTime!,
+        reason: result.reason,
+      ),
+    };
+    try {
+      await ref.read(smokingTrackerProvider).resolve(cigarette.id, resolution);
+    } on ResolutionRejected catch (rejected) {
+      // The row changed elsewhere (e.g. a notification); the refresh shows it.
+      debugPrint('$rejected');
     }
-
-    final updated = await db.planedCigarreteDao.getForPlanId(cigarette.planId);
-    await PlanNotificationService.instance.syncPlanNotifications(db);
-
-    final updatedCigarette = updated.firstWhere((c) => c.id == cigarette.id);
-
-    debugPrint('DB STATUS AFTER UPDATE: ${updatedCigarette.status}');
-
     await _refreshPlan();
   }
 
@@ -341,7 +302,7 @@ class _PlanPageState extends ConsumerState<PlanPage> {
     setState(() => _regenerating = true);
     try {
       await PlanManager(ref.read(databaseProvider))
-          .regeneratePendingCigarretes();
+          .regeneratePendingCigarettes();
       await _refreshPlan();
     } catch (error, stackTrace) {
       debugPrint('Error regenerating plan: $error');

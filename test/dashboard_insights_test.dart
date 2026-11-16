@@ -1,5 +1,5 @@
 import 'package:dropit/database/database.dart';
-import 'package:dropit/database/tables/planed_cigarrete.dart';
+import 'package:dropit/database/tables/planned_cigarette.dart';
 import 'package:dropit/features/dashboard/dashboard_insights.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -9,39 +9,27 @@ void main() {
     final insights = buildDashboardInsights(
       now: now,
       todayCigarettes: [
-        PlanedCigarreteData(
+        PlannedCigaretteData(
           id: 1,
           planId: 1,
-          planedTime: DateTime(2026, 10, 1, 9),
-          status: CigarreteStatus.planed,
+          plannedTime: DateTime(2026, 10, 1, 9),
+          status: CigaretteStatus.scheduled,
           notes: 'Espera 10 minutos.',
         ),
-        PlanedCigarreteData(
+        PlannedCigaretteData(
           id: 2,
           planId: 1,
-          planedTime: DateTime(2026, 10, 1, 11),
-          status: CigarreteStatus.planed,
+          plannedTime: DateTime(2026, 10, 1, 11),
+          status: CigaretteStatus.scheduled,
         ),
       ],
       allSmokingEvents: [
-        SmokingEventData(
-          id: 1,
-          timestampt: now,
-          planned: false,
-          trigger: 'Estrés',
-          notes: '',
-        ),
-        SmokingEventData(
-          id: 2,
-          timestampt: now,
-          planned: false,
-          trigger: 'Estrés',
-          notes: '',
-        ),
+        SmokingEventData(id: 1, timestamp: now, trigger: 'Estrés', notes: ''),
+        SmokingEventData(id: 2, timestamp: now, trigger: 'Estrés', notes: ''),
         SmokingEventData(
           id: 3,
-          timestampt: now,
-          planned: true,
+          timestamp: now,
+          plannedCigaretteId: 1,
           trigger: 'Café',
           notes: '',
         ),

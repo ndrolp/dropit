@@ -1,6 +1,6 @@
 import 'package:dropit/core/models/planner_advice.dart';
 import 'package:dropit/app/theme.dart';
-import 'package:dropit/database/tables/planed_cigarrete.dart';
+import 'package:dropit/database/tables/planned_cigarette.dart';
 import 'package:dropit/features/plan/plan_edit_action.dart';
 import 'package:dropit/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -11,7 +11,7 @@ class CigaretteListItem extends StatelessWidget {
   final DateTime? actualTime;
   final bool isLast;
   final ValueChanged<PlanEditResult>? onAction;
-  final CigarreteStatus status;
+  final CigaretteStatus status;
   final String? notes;
 
   const CigaretteListItem({
@@ -29,15 +29,15 @@ class CigaretteListItem extends StatelessWidget {
 
   Color _statusColor(BuildContext context) {
     switch (status) {
-      case CigarreteStatus.smoked:
+      case CigaretteStatus.smoked:
         return Theme.of(context).colorScheme.error;
 
-      case CigarreteStatus.missed:
+      case CigaretteStatus.skipped:
         return Theme.of(context).colorScheme.primary;
-      case CigarreteStatus.pendingConfirmation:
+      case CigaretteStatus.pendingConfirmation:
         return Theme.of(context).colorScheme.outline;
 
-      case CigarreteStatus.planed:
+      case CigaretteStatus.scheduled:
         return Theme.of(context).colorScheme.onSurfaceVariant;
     }
   }
@@ -47,45 +47,45 @@ class CigaretteListItem extends StatelessWidget {
 
   IconData _statusIcon() {
     switch (status) {
-      case CigarreteStatus.smoked:
+      case CigaretteStatus.smoked:
         return Icons.check;
 
-      case CigarreteStatus.missed:
+      case CigaretteStatus.skipped:
         return Icons.close;
-      case CigarreteStatus.pendingConfirmation:
+      case CigaretteStatus.pendingConfirmation:
         return Icons.help_outline;
 
-      case CigarreteStatus.planed:
+      case CigaretteStatus.scheduled:
         return Icons.schedule;
     }
   }
 
   String _statusTitle(AppLocalizations l10n) {
     switch (status) {
-      case CigarreteStatus.smoked:
+      case CigaretteStatus.smoked:
         return l10n.cigaretteSmoked;
 
-      case CigarreteStatus.missed:
+      case CigaretteStatus.skipped:
         return l10n.cigaretteSkipped;
-      case CigarreteStatus.pendingConfirmation:
+      case CigaretteStatus.pendingConfirmation:
         return l10n.unconfirmed;
 
-      case CigarreteStatus.planed:
+      case CigaretteStatus.scheduled:
         return l10n.cigaretteNumber(number);
     }
   }
 
   String? _statusSubtitle(AppLocalizations l10n) {
     switch (status) {
-      case CigarreteStatus.smoked:
+      case CigaretteStatus.smoked:
         return l10n.youSmokedIt;
 
-      case CigarreteStatus.missed:
+      case CigaretteStatus.skipped:
         return l10n.youDidNotSmoke;
-      case CigarreteStatus.pendingConfirmation:
+      case CigaretteStatus.pendingConfirmation:
         return l10n.reviewPastCigarette;
 
-      case CigarreteStatus.planed:
+      case CigaretteStatus.scheduled:
         return null;
     }
   }
@@ -289,7 +289,7 @@ class CigaretteListItem extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final localizedNotes = PlannerAdvice.localize(l10n, notes);
     final color = _statusColor(context);
-    final isPending = status == CigarreteStatus.planed;
+    final isPending = status == CigaretteStatus.scheduled;
     final statusSubtitle = _statusSubtitle(l10n);
 
     return IntrinsicHeight(

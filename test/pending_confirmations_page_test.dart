@@ -2,7 +2,7 @@ import 'package:drift/drift.dart' as drift;
 import 'package:drift/native.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/daily_plan.dart';
-import 'package:dropit/database/tables/planed_cigarrete.dart';
+import 'package:dropit/database/tables/planned_cigarette.dart';
 import 'package:dropit/features/dashboard/pending_confirmations_page.dart';
 import 'package:dropit/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -24,11 +24,11 @@ void main() {
       ),
     );
     for (var id = 0; id < 2; id++) {
-      await database.planedCigarreteDao.insertPlanedCigarrete(
-        PlanedCigarreteCompanion(
+      await database.plannedCigaretteDao.insertPlannedCigarette(
+        PlannedCigaretteCompanion(
           planId: drift.Value(planId),
-          planedTime: drift.Value(DateTime(2026, 10, 1, 9 + id)),
-          status: const drift.Value(CigarreteStatus.pendingConfirmation),
+          plannedTime: drift.Value(DateTime(2026, 10, 1, 9 + id)),
+          status: const drift.Value(CigaretteStatus.pendingConfirmation),
         ),
       );
     }
@@ -57,7 +57,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      await database.planedCigarreteDao.getPendingConfirmations(),
+      await database.plannedCigaretteDao.getPendingConfirmations(),
       isEmpty,
     );
   });

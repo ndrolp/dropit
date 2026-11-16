@@ -1,5 +1,5 @@
 import 'package:dropit/database/database.dart';
-import 'package:dropit/database/tables/planed_cigarrete.dart';
+import 'package:dropit/database/tables/planned_cigarette.dart';
 
 class DailySmokingRecord {
   const DailySmokingRecord({
@@ -67,7 +67,7 @@ class RecordsAnalytics {
 RecordsAnalytics buildRecordsAnalytics({
   required DateTime now,
   required List<DailyPlanData> plans,
-  required List<PlanedCigarreteData> plannedCigarettes,
+  required List<PlannedCigaretteData> plannedCigarettes,
   required List<SmokingEventData> smokingEvents,
 }) {
   final today = DateTime(now.year, now.month, now.day);
@@ -98,11 +98,11 @@ RecordsAnalytics buildRecordsAnalytics({
     if (record == null) {
       continue;
     }
-    if (cigarette.status == CigarreteStatus.smoked) {
+    if (cigarette.status == CigaretteStatus.smoked) {
       record.plannedSmoked++;
-    } else if (cigarette.status == CigarreteStatus.missed) {
+    } else if (cigarette.status == CigaretteStatus.skipped) {
       record.missed++;
-    } else if (cigarette.status == CigarreteStatus.pendingConfirmation) {
+    } else if (cigarette.status == CigaretteStatus.pendingConfirmation) {
       record.pendingConfirmation++;
     }
   }
@@ -111,7 +111,7 @@ RecordsAnalytics buildRecordsAnalytics({
     if (event.planned) {
       continue;
     }
-    final record = records[_day(event.timestampt)];
+    final record = records[_day(event.timestamp)];
     if (record == null) {
       continue;
     }

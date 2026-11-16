@@ -1,5 +1,5 @@
 import 'package:dropit/database/database.dart';
-import 'package:dropit/database/tables/planed_cigarrete.dart';
+import 'package:dropit/database/tables/planned_cigarette.dart';
 
 class DashboardInsights {
   const DashboardInsights({
@@ -21,16 +21,16 @@ class DashboardInsights {
 
 DashboardInsights buildDashboardInsights({
   required DateTime now,
-  required List<PlanedCigarreteData> todayCigarettes,
+  required List<PlannedCigaretteData> todayCigarettes,
   required List<SmokingEventData> allSmokingEvents,
   required DateTime? targetDate,
 }) {
   final pending =
       todayCigarettes
-          .where((cigarette) => cigarette.status == CigarreteStatus.planed)
+          .where((cigarette) => cigarette.status == CigaretteStatus.scheduled)
           .toList()
         ..sort(
-          (first, second) => first.planedTime.compareTo(second.planedTime),
+          (first, second) => first.plannedTime.compareTo(second.plannedTime),
         );
   final triggerCounts = <String, int>{};
   var totalUnplanned = 0;
@@ -55,7 +55,7 @@ DashboardInsights buildDashboardInsights({
       : DateTime(targetDate.year, targetDate.month, targetDate.day);
 
   return DashboardInsights(
-    pendingTime: pending.isEmpty ? null : pending.first.planedTime,
+    pendingTime: pending.isEmpty ? null : pending.first.plannedTime,
     pendingAdvice: pending.isEmpty ? null : pending.first.notes,
     topUnplannedTrigger: topTrigger?.key,
     totalUnplanned: totalUnplanned,

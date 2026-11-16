@@ -1,0 +1,309 @@
+import 'package:drift/drift.dart' as drift;
+import 'package:drift/native.dart';
+import 'package:dropit/database/database.dart';
+import 'package:dropit/database/tables/daily_plan.dart';
+import 'package:dropit/database/tables/planned_cigarette.dart';
+import 'package:dropit/domain/smoking_tracker.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+class RecordingNotifications implements PlanNotifications {
+  int syncs = 0;
+
+  @override
+  Future<void> sync(AppDatabase database) async => syncs++;
+}
+
+void main() {
+  // Today-based so the DAO's own "today" queries agree with the fake clock.
+  final today = DateTime.now();
+  final now = DateTime(today.year, today.month, today.day, 12);
+
+  late AppDatabase db;
+  late RecordingNotifications notifications;
+  late SmokingTracker tracker;
+  late int planId;
+
+  Future<int> cigarette(CigaretteStatus status, DateTime at) =>
+      db.plannedCigaretteDao.insertPlannedCigarette(
+        PlannedCigaretteCompanion.insert(
+          planId: planId,
+          plannedTime: at,
+          status: status,
+        ),
+      );
+
+  Future<PlannedCigaretteData> reload(int id) async =>
+      (await db.plannedCigaretteDao.getById(id))!;
+
+  setUp(() async {
+    db = AppDatabase(NativeDatabase.memory());
+    notifications = RecordingNotifications();
+    tracker = SmokingTracker(
+      db,
+      notifications: notifications,
+      clock: () => now,
+    );
+    planId = await db.dailyPlanDao.insertDailyPlan(
+      DailyPlanCompanion.insert(
+        date: drift.Value(now),
+        targetCigarettes: const drift.Value(3),
+        status: Status.inProgress,
+      ),
+    );
+  });
+  tearDown(() => db.close());
+
+  group('Smoked', () {
+    test('marks a Scheduled cigarette smoked now and records a linked '
+        'Smoking event', () async {
+      final id = await cigarette(CigaretteStatus.scheduled, now);
+
+      await tracker.resolve(id, const Smoked(trigger: 'stress', notes: 'n'));
+
+      final smoked = await reload(id);
+      expect(smoked.status, CigaretteStatus.smoked);
+      expect(smoked.actualTime, now);
+      final event = (await db.smokingEventDao.getAllSmokingEvents()).single;
+      expect(event.plannedCigaretteId, id);
+      expect(event.planned, isTrue);
+      expect(event.timestamp, now);
+      expect(event.trigger, 'stress');
+      expect(event.notes, 'n');
+      expect(notifications.syncs, 1);
+    });
+
+    test('uses the given time when the user says when they smoked', () async {
+      final id = await cigarette(CigaretteStatus.scheduled, now);
+      final at = now.subtract(const Duration(minutes: 20));
+
+      await tracker.resolve(id, Smoked(at: at));
+
+      expect((await reload(id)).actualTime, at);
+      expect(
+        (await db.smokingEventDao.getAllSmokingEvents()).single.timestamp,
+        at,
+      );
+    });
+
+    test(
+      'times a confirmed Pending confirmation at its planned time',
+      () async {
+        final yesterday = now.subtract(const Duration(days: 1));
+        final id = await cigarette(
+          CigaretteStatus.pendingConfirmation,
+          yesterday,
+        );
+
+        await tracker.resolve(id, const Smoked());
+
+        expect((await reload(id)).actualTime, yesterday);
+        expect(
+          (await db.smokingEventDao.getAllSmokingEvents()).single.timestamp,
+          yesterday,
+        );
+      },
+    );
+  });
+
+  test('Skipped keeps the reason and records no Smoking event', () async {
+    final id = await cigarette(CigaretteStatus.scheduled, now);
+
+    await tracker.resolve(id, const Skipped(reason: 'walked instead'));
+
+    final skipped = await reload(id);
+    expect(skipped.status, CigaretteStatus.skipped);
+    expect(skipped.actionReason, 'walked instead');
+    expect(await db.smokingEventDao.getAllSmokingEvents(), isEmpty);
+  });
+
+  group('Delayed', () {
+    test('counts from now when the cigarette is overdue', () async {
+      final id = await cigarette(
+        CigaretteStatus.scheduled,
+        now.subtract(const Duration(hours: 1)),
+      );
+
+      await tracker.resolve(id, const Delayed(15));
+
+      expect(
+        (await reload(id)).plannedTime,
+        now.add(const Duration(minutes: 15)),
+      );
+    });
+
+    test('counts from the planned time when it is still ahead', () async {
+      final planned = now.add(const Duration(hours: 1));
+      final id = await cigarette(CigaretteStatus.scheduled, planned);
+
+      await tracker.resolve(id, const Delayed(30, reason: 'meeting'));
+
+      final delayed = await reload(id);
+      expect(delayed.plannedTime, planned.add(const Duration(minutes: 30)));
+      expect(delayed.actionReason, 'meeting');
+      expect(delayed.status, CigaretteStatus.scheduled);
+    });
+  });
+
+  test('Rescheduled moves a Scheduled cigarette to the chosen time', () async {
+    final id = await cigarette(CigaretteStatus.scheduled, now);
+    final to = now.add(const Duration(hours: 3));
+
+    await tracker.resolve(id, Rescheduled(to));
+
+    expect((await reload(id)).plannedTime, to);
+  });
+
+  group('rejects', () {
+    for (final status in [CigaretteStatus.smoked, CigaretteStatus.skipped]) {
+      test('any Resolution of a ${status.name} cigarette', () async {
+        final id = await cigarette(status, now);
+        for (final resolution in [
+          const Smoked(),
+          const Skipped(),
+          const Delayed(15),
+          Rescheduled(now),
+        ]) {
+          await expectLater(
+            tracker.resolve(id, resolution),
+            throwsA(isA<ResolutionRejected>()),
+          );
+        }
+        expect((await reload(id)).status, status);
+        expect(notifications.syncs, 0);
+      });
+    }
+
+    test('delaying or rescheduling a Pending confirmation', () async {
+      final id = await cigarette(
+        CigaretteStatus.pendingConfirmation,
+        now.subtract(const Duration(days: 1)),
+      );
+      await expectLater(
+        tracker.resolve(id, const Delayed(15)),
+        throwsA(isA<ResolutionRejected>()),
+      );
+      await expectLater(
+        tracker.resolve(id, Rescheduled(now)),
+        throwsA(isA<ResolutionRejected>()),
+      );
+    });
+
+    test('a missing cigarette', () async {
+      await expectLater(
+        tracker.resolve(404, const Skipped()),
+        throwsA(
+          isA<ResolutionRejected>().having((r) => r.status, 'status', isNull),
+        ),
+      );
+    });
+  });
+
+  test('resolveAll is all-or-nothing', () async {
+    final yesterday = now.subtract(const Duration(days: 1));
+    final pending = await cigarette(
+      CigaretteStatus.pendingConfirmation,
+      yesterday,
+    );
+    final alreadySmoked = await cigarette(CigaretteStatus.smoked, yesterday);
+
+    await expectLater(
+      tracker.resolveAll([pending, alreadySmoked], const Smoked()),
+      throwsA(isA<ResolutionRejected>()),
+    );
+
+    expect((await reload(pending)).status, CigaretteStatus.pendingConfirmation);
+    expect(await db.smokingEventDao.getAllSmokingEvents(), isEmpty);
+  });
+
+  test(
+    'resolveAll resolves every Pending confirmation and syncs once',
+    () async {
+      final yesterday = now.subtract(const Duration(days: 1));
+      final first = await cigarette(
+        CigaretteStatus.pendingConfirmation,
+        yesterday,
+      );
+      final second = await cigarette(
+        CigaretteStatus.pendingConfirmation,
+        yesterday.add(const Duration(hours: 2)),
+      );
+
+      await tracker.resolveAll([first, second], const Smoked());
+
+      final events = await db.smokingEventDao.getAllSmokingEvents();
+      expect(
+        events.map((e) => e.plannedCigaretteId),
+        unorderedEquals([first, second]),
+      );
+      expect(notifications.syncs, 1);
+    },
+  );
+
+  group('recordSmoke', () {
+    test('records an Unplanned smoke', () async {
+      final recorded = await tracker.recordSmoke(at: now, trigger: 'coffee');
+
+      final event = (await db.smokingEventDao.getAllSmokingEvents()).single;
+      expect(event.planned, isFalse);
+      expect(event.trigger, 'coffee');
+      expect(recorded.offerRecovery, isFalse);
+      expect(notifications.syncs, 1);
+    });
+
+    test('offers recovery when it breaks today\'s zero-target plan', () async {
+      final plan = (await db.dailyPlanDao.getTodayPlan())!;
+      await db.dailyPlanDao.updateDailyPlan(plan.copyWith(targetCigarettes: 0));
+
+      expect((await tracker.recordSmoke(at: now)).offerRecovery, isTrue);
+      expect(
+        (await tracker.recordSmoke(at: now.subtract(const Duration(days: 1))))
+            .offerRecovery,
+        isFalse,
+      );
+    });
+  });
+
+  group('createRecoveryPlan', () {
+    test('fills only an empty zero-target plan for today', () async {
+      final plan = (await db.dailyPlanDao.getTodayPlan())!;
+      await db.dailyPlanDao.updateDailyPlan(plan.copyWith(targetCigarettes: 0));
+      final historical = await db.plannedCigaretteDao.insertPlannedCigarette(
+        PlannedCigaretteCompanion.insert(
+          planId: 999,
+          plannedTime: now.subtract(const Duration(days: 1)),
+          status: CigaretteStatus.smoked,
+        ),
+      );
+      tracker = SmokingTracker(
+        db,
+        notifications: notifications,
+        clock: () => now.copyWith(hour: 10),
+      );
+
+      final created = await tracker.createRecoveryPlan();
+
+      expect(created, greaterThan(0));
+      expect((await db.dailyPlanDao.getTodayPlan())!.targetCigarettes, created);
+      expect(
+        await db.plannedCigaretteDao.getForPlanId(planId),
+        hasLength(created),
+      );
+      expect((await reload(historical)).status, CigaretteStatus.smoked);
+      expect(notifications.syncs, 1);
+    });
+
+    test('does nothing when today has a non-zero target', () async {
+      expect(await tracker.createRecoveryPlan(), 0);
+      expect(notifications.syncs, 0);
+    });
+  });
+
+  test('recordCraving stores the Craving', () async {
+    await tracker.recordCraving(at: now, intensity: 7, trigger: 'stress');
+
+    final craving = (await db.cravingEventsDao.getAllCravingEvents()).single;
+    expect(craving.intensity, 7);
+    expect(craving.trigger, 'stress');
+    expect(craving.timestamp, now);
+  });
+}

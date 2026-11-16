@@ -1726,12 +1726,12 @@ class MealScheduleCompanion extends UpdateCompanion<MealScheduleData> {
   }
 }
 
-class $PlanedCigarreteTable extends PlanedCigarrete
-    with TableInfo<$PlanedCigarreteTable, PlanedCigarreteData> {
+class $PlannedCigaretteTable extends PlannedCigarette
+    with TableInfo<$PlannedCigaretteTable, PlannedCigaretteData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $PlanedCigarreteTable(this.attachedDatabase, [this._alias]);
+  $PlannedCigaretteTable(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<int> id = GeneratedColumn<int>(
@@ -1754,11 +1754,11 @@ class $PlanedCigarreteTable extends PlanedCigarrete
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _planedTimeMeta = const VerificationMeta(
-    'planedTime',
+  static const VerificationMeta _plannedTimeMeta = const VerificationMeta(
+    'plannedTime',
   );
   @override
-  late final GeneratedColumn<DateTime> planedTime = GeneratedColumn<DateTime>(
+  late final GeneratedColumn<DateTime> plannedTime = GeneratedColumn<DateTime>(
     'planed_time',
     aliasedName,
     false,
@@ -1766,14 +1766,14 @@ class $PlanedCigarreteTable extends PlanedCigarrete
     requiredDuringInsert: true,
   );
   @override
-  late final GeneratedColumnWithTypeConverter<CigarreteStatus, String> status =
+  late final GeneratedColumnWithTypeConverter<CigaretteStatus, String> status =
       GeneratedColumn<String>(
         'status',
         aliasedName,
         false,
         type: DriftSqlType.string,
         requiredDuringInsert: true,
-      ).withConverter<CigarreteStatus>($PlanedCigarreteTable.$converterstatus);
+      ).withConverter<CigaretteStatus>($PlannedCigaretteTable.$converterstatus);
   static const VerificationMeta _notesMeta = const VerificationMeta('notes');
   @override
   late final GeneratedColumn<String> notes = GeneratedColumn<String>(
@@ -1809,7 +1809,7 @@ class $PlanedCigarreteTable extends PlanedCigarrete
   List<GeneratedColumn> get $columns => [
     id,
     planId,
-    planedTime,
+    plannedTime,
     status,
     notes,
     actionReason,
@@ -1822,7 +1822,7 @@ class $PlanedCigarreteTable extends PlanedCigarrete
   static const String $name = 'planed_cigarrete';
   @override
   VerificationContext validateIntegrity(
-    Insertable<PlanedCigarreteData> instance, {
+    Insertable<PlannedCigaretteData> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -1840,11 +1840,14 @@ class $PlanedCigarreteTable extends PlanedCigarrete
     }
     if (data.containsKey('planed_time')) {
       context.handle(
-        _planedTimeMeta,
-        planedTime.isAcceptableOrUnknown(data['planed_time']!, _planedTimeMeta),
+        _plannedTimeMeta,
+        plannedTime.isAcceptableOrUnknown(
+          data['planed_time']!,
+          _plannedTimeMeta,
+        ),
       );
     } else if (isInserting) {
-      context.missing(_planedTimeMeta);
+      context.missing(_plannedTimeMeta);
     }
     if (data.containsKey('notes')) {
       context.handle(
@@ -1873,9 +1876,9 @@ class $PlanedCigarreteTable extends PlanedCigarrete
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  PlanedCigarreteData map(Map<String, dynamic> data, {String? tablePrefix}) {
+  PlannedCigaretteData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return PlanedCigarreteData(
+    return PlannedCigaretteData(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}id'],
@@ -1884,11 +1887,11 @@ class $PlanedCigarreteTable extends PlanedCigarrete
         DriftSqlType.int,
         data['${effectivePrefix}plan_id'],
       )!,
-      planedTime: attachedDatabase.typeMapping.read(
+      plannedTime: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}planed_time'],
       )!,
-      status: $PlanedCigarreteTable.$converterstatus.fromSql(
+      status: $PlannedCigaretteTable.$converterstatus.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
           data['${effectivePrefix}status'],
@@ -1910,27 +1913,27 @@ class $PlanedCigarreteTable extends PlanedCigarrete
   }
 
   @override
-  $PlanedCigarreteTable createAlias(String alias) {
-    return $PlanedCigarreteTable(attachedDatabase, alias);
+  $PlannedCigaretteTable createAlias(String alias) {
+    return $PlannedCigaretteTable(attachedDatabase, alias);
   }
 
-  static JsonTypeConverter2<CigarreteStatus, String, String> $converterstatus =
-      const EnumNameConverter<CigarreteStatus>(CigarreteStatus.values);
+  static JsonTypeConverter2<CigaretteStatus, String, String> $converterstatus =
+      const EnumNameConverter<CigaretteStatus>(CigaretteStatus.values);
 }
 
-class PlanedCigarreteData extends DataClass
-    implements Insertable<PlanedCigarreteData> {
+class PlannedCigaretteData extends DataClass
+    implements Insertable<PlannedCigaretteData> {
   final int id;
   final int planId;
-  final DateTime planedTime;
-  final CigarreteStatus status;
+  final DateTime plannedTime;
+  final CigaretteStatus status;
   final String? notes;
   final String? actionReason;
   final DateTime? actualTime;
-  const PlanedCigarreteData({
+  const PlannedCigaretteData({
     required this.id,
     required this.planId,
-    required this.planedTime,
+    required this.plannedTime,
     required this.status,
     this.notes,
     this.actionReason,
@@ -1941,10 +1944,10 @@ class PlanedCigarreteData extends DataClass
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['plan_id'] = Variable<int>(planId);
-    map['planed_time'] = Variable<DateTime>(planedTime);
+    map['planed_time'] = Variable<DateTime>(plannedTime);
     {
       map['status'] = Variable<String>(
-        $PlanedCigarreteTable.$converterstatus.toSql(status),
+        $PlannedCigaretteTable.$converterstatus.toSql(status),
       );
     }
     if (!nullToAbsent || notes != null) {
@@ -1959,11 +1962,11 @@ class PlanedCigarreteData extends DataClass
     return map;
   }
 
-  PlanedCigarreteCompanion toCompanion(bool nullToAbsent) {
-    return PlanedCigarreteCompanion(
+  PlannedCigaretteCompanion toCompanion(bool nullToAbsent) {
+    return PlannedCigaretteCompanion(
       id: Value(id),
       planId: Value(planId),
-      planedTime: Value(planedTime),
+      plannedTime: Value(plannedTime),
       status: Value(status),
       notes: notes == null && nullToAbsent
           ? const Value.absent()
@@ -1977,16 +1980,16 @@ class PlanedCigarreteData extends DataClass
     );
   }
 
-  factory PlanedCigarreteData.fromJson(
+  factory PlannedCigaretteData.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return PlanedCigarreteData(
+    return PlannedCigaretteData(
       id: serializer.fromJson<int>(json['id']),
       planId: serializer.fromJson<int>(json['planId']),
-      planedTime: serializer.fromJson<DateTime>(json['planedTime']),
-      status: $PlanedCigarreteTable.$converterstatus.fromJson(
+      plannedTime: serializer.fromJson<DateTime>(json['plannedTime']),
+      status: $PlannedCigaretteTable.$converterstatus.fromJson(
         serializer.fromJson<String>(json['status']),
       ),
       notes: serializer.fromJson<String?>(json['notes']),
@@ -2000,9 +2003,9 @@ class PlanedCigarreteData extends DataClass
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'planId': serializer.toJson<int>(planId),
-      'planedTime': serializer.toJson<DateTime>(planedTime),
+      'plannedTime': serializer.toJson<DateTime>(plannedTime),
       'status': serializer.toJson<String>(
-        $PlanedCigarreteTable.$converterstatus.toJson(status),
+        $PlannedCigaretteTable.$converterstatus.toJson(status),
       ),
       'notes': serializer.toJson<String?>(notes),
       'actionReason': serializer.toJson<String?>(actionReason),
@@ -2010,30 +2013,30 @@ class PlanedCigarreteData extends DataClass
     };
   }
 
-  PlanedCigarreteData copyWith({
+  PlannedCigaretteData copyWith({
     int? id,
     int? planId,
-    DateTime? planedTime,
-    CigarreteStatus? status,
+    DateTime? plannedTime,
+    CigaretteStatus? status,
     Value<String?> notes = const Value.absent(),
     Value<String?> actionReason = const Value.absent(),
     Value<DateTime?> actualTime = const Value.absent(),
-  }) => PlanedCigarreteData(
+  }) => PlannedCigaretteData(
     id: id ?? this.id,
     planId: planId ?? this.planId,
-    planedTime: planedTime ?? this.planedTime,
+    plannedTime: plannedTime ?? this.plannedTime,
     status: status ?? this.status,
     notes: notes.present ? notes.value : this.notes,
     actionReason: actionReason.present ? actionReason.value : this.actionReason,
     actualTime: actualTime.present ? actualTime.value : this.actualTime,
   );
-  PlanedCigarreteData copyWithCompanion(PlanedCigarreteCompanion data) {
-    return PlanedCigarreteData(
+  PlannedCigaretteData copyWithCompanion(PlannedCigaretteCompanion data) {
+    return PlannedCigaretteData(
       id: data.id.present ? data.id.value : this.id,
       planId: data.planId.present ? data.planId.value : this.planId,
-      planedTime: data.planedTime.present
-          ? data.planedTime.value
-          : this.planedTime,
+      plannedTime: data.plannedTime.present
+          ? data.plannedTime.value
+          : this.plannedTime,
       status: data.status.present ? data.status.value : this.status,
       notes: data.notes.present ? data.notes.value : this.notes,
       actionReason: data.actionReason.present
@@ -2047,10 +2050,10 @@ class PlanedCigarreteData extends DataClass
 
   @override
   String toString() {
-    return (StringBuffer('PlanedCigarreteData(')
+    return (StringBuffer('PlannedCigaretteData(')
           ..write('id: $id, ')
           ..write('planId: $planId, ')
-          ..write('planedTime: $planedTime, ')
+          ..write('plannedTime: $plannedTime, ')
           ..write('status: $status, ')
           ..write('notes: $notes, ')
           ..write('actionReason: $actionReason, ')
@@ -2063,7 +2066,7 @@ class PlanedCigarreteData extends DataClass
   int get hashCode => Object.hash(
     id,
     planId,
-    planedTime,
+    plannedTime,
     status,
     notes,
     actionReason,
@@ -2072,48 +2075,48 @@ class PlanedCigarreteData extends DataClass
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is PlanedCigarreteData &&
+      (other is PlannedCigaretteData &&
           other.id == this.id &&
           other.planId == this.planId &&
-          other.planedTime == this.planedTime &&
+          other.plannedTime == this.plannedTime &&
           other.status == this.status &&
           other.notes == this.notes &&
           other.actionReason == this.actionReason &&
           other.actualTime == this.actualTime);
 }
 
-class PlanedCigarreteCompanion extends UpdateCompanion<PlanedCigarreteData> {
+class PlannedCigaretteCompanion extends UpdateCompanion<PlannedCigaretteData> {
   final Value<int> id;
   final Value<int> planId;
-  final Value<DateTime> planedTime;
-  final Value<CigarreteStatus> status;
+  final Value<DateTime> plannedTime;
+  final Value<CigaretteStatus> status;
   final Value<String?> notes;
   final Value<String?> actionReason;
   final Value<DateTime?> actualTime;
-  const PlanedCigarreteCompanion({
+  const PlannedCigaretteCompanion({
     this.id = const Value.absent(),
     this.planId = const Value.absent(),
-    this.planedTime = const Value.absent(),
+    this.plannedTime = const Value.absent(),
     this.status = const Value.absent(),
     this.notes = const Value.absent(),
     this.actionReason = const Value.absent(),
     this.actualTime = const Value.absent(),
   });
-  PlanedCigarreteCompanion.insert({
+  PlannedCigaretteCompanion.insert({
     this.id = const Value.absent(),
     required int planId,
-    required DateTime planedTime,
-    required CigarreteStatus status,
+    required DateTime plannedTime,
+    required CigaretteStatus status,
     this.notes = const Value.absent(),
     this.actionReason = const Value.absent(),
     this.actualTime = const Value.absent(),
   }) : planId = Value(planId),
-       planedTime = Value(planedTime),
+       plannedTime = Value(plannedTime),
        status = Value(status);
-  static Insertable<PlanedCigarreteData> custom({
+  static Insertable<PlannedCigaretteData> custom({
     Expression<int>? id,
     Expression<int>? planId,
-    Expression<DateTime>? planedTime,
+    Expression<DateTime>? plannedTime,
     Expression<String>? status,
     Expression<String>? notes,
     Expression<String>? actionReason,
@@ -2122,7 +2125,7 @@ class PlanedCigarreteCompanion extends UpdateCompanion<PlanedCigarreteData> {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (planId != null) 'plan_id': planId,
-      if (planedTime != null) 'planed_time': planedTime,
+      if (plannedTime != null) 'planed_time': plannedTime,
       if (status != null) 'status': status,
       if (notes != null) 'notes': notes,
       if (actionReason != null) 'action_reason': actionReason,
@@ -2130,19 +2133,19 @@ class PlanedCigarreteCompanion extends UpdateCompanion<PlanedCigarreteData> {
     });
   }
 
-  PlanedCigarreteCompanion copyWith({
+  PlannedCigaretteCompanion copyWith({
     Value<int>? id,
     Value<int>? planId,
-    Value<DateTime>? planedTime,
-    Value<CigarreteStatus>? status,
+    Value<DateTime>? plannedTime,
+    Value<CigaretteStatus>? status,
     Value<String?>? notes,
     Value<String?>? actionReason,
     Value<DateTime?>? actualTime,
   }) {
-    return PlanedCigarreteCompanion(
+    return PlannedCigaretteCompanion(
       id: id ?? this.id,
       planId: planId ?? this.planId,
-      planedTime: planedTime ?? this.planedTime,
+      plannedTime: plannedTime ?? this.plannedTime,
       status: status ?? this.status,
       notes: notes ?? this.notes,
       actionReason: actionReason ?? this.actionReason,
@@ -2159,12 +2162,12 @@ class PlanedCigarreteCompanion extends UpdateCompanion<PlanedCigarreteData> {
     if (planId.present) {
       map['plan_id'] = Variable<int>(planId.value);
     }
-    if (planedTime.present) {
-      map['planed_time'] = Variable<DateTime>(planedTime.value);
+    if (plannedTime.present) {
+      map['planed_time'] = Variable<DateTime>(plannedTime.value);
     }
     if (status.present) {
       map['status'] = Variable<String>(
-        $PlanedCigarreteTable.$converterstatus.toSql(status.value),
+        $PlannedCigaretteTable.$converterstatus.toSql(status.value),
       );
     }
     if (notes.present) {
@@ -2181,10 +2184,10 @@ class PlanedCigarreteCompanion extends UpdateCompanion<PlanedCigarreteData> {
 
   @override
   String toString() {
-    return (StringBuffer('PlanedCigarreteCompanion(')
+    return (StringBuffer('PlannedCigaretteCompanion(')
           ..write('id: $id, ')
           ..write('planId: $planId, ')
-          ..write('planedTime: $planedTime, ')
+          ..write('plannedTime: $plannedTime, ')
           ..write('status: $status, ')
           ..write('notes: $notes, ')
           ..write('actionReason: $actionReason, ')
@@ -2213,11 +2216,11 @@ class $SmokingEventTable extends SmokingEvent
       'PRIMARY KEY AUTOINCREMENT',
     ),
   );
-  static const VerificationMeta _timestamptMeta = const VerificationMeta(
-    'timestampt',
+  static const VerificationMeta _timestampMeta = const VerificationMeta(
+    'timestamp',
   );
   @override
-  late final GeneratedColumn<DateTime> timestampt = GeneratedColumn<DateTime>(
+  late final GeneratedColumn<DateTime> timestamp = GeneratedColumn<DateTime>(
     'timestampt',
     aliasedName,
     false,
@@ -2225,20 +2228,15 @@ class $SmokingEventTable extends SmokingEvent
     requiredDuringInsert: false,
     defaultValue: currentDateAndTime,
   );
-  static const VerificationMeta _plannedMeta = const VerificationMeta(
-    'planned',
-  );
+  static const VerificationMeta _plannedCigaretteIdMeta =
+      const VerificationMeta('plannedCigaretteId');
   @override
-  late final GeneratedColumn<bool> planned = GeneratedColumn<bool>(
-    'planned',
+  late final GeneratedColumn<int> plannedCigaretteId = GeneratedColumn<int>(
+    'planned_cigarette_id',
     aliasedName,
-    false,
-    type: DriftSqlType.bool,
+    true,
+    type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("planned" IN (0, 1))',
-    ),
-    defaultValue: const Constant(false),
   );
   static const VerificationMeta _triggerMeta = const VerificationMeta(
     'trigger',
@@ -2265,8 +2263,8 @@ class $SmokingEventTable extends SmokingEvent
   @override
   List<GeneratedColumn> get $columns => [
     id,
-    timestampt,
-    planned,
+    timestamp,
+    plannedCigaretteId,
     trigger,
     notes,
   ];
@@ -2287,14 +2285,17 @@ class $SmokingEventTable extends SmokingEvent
     }
     if (data.containsKey('timestampt')) {
       context.handle(
-        _timestamptMeta,
-        timestampt.isAcceptableOrUnknown(data['timestampt']!, _timestamptMeta),
+        _timestampMeta,
+        timestamp.isAcceptableOrUnknown(data['timestampt']!, _timestampMeta),
       );
     }
-    if (data.containsKey('planned')) {
+    if (data.containsKey('planned_cigarette_id')) {
       context.handle(
-        _plannedMeta,
-        planned.isAcceptableOrUnknown(data['planned']!, _plannedMeta),
+        _plannedCigaretteIdMeta,
+        plannedCigaretteId.isAcceptableOrUnknown(
+          data['planned_cigarette_id']!,
+          _plannedCigaretteIdMeta,
+        ),
       );
     }
     if (data.containsKey('trigger')) {
@@ -2322,14 +2323,14 @@ class $SmokingEventTable extends SmokingEvent
         DriftSqlType.int,
         data['${effectivePrefix}id'],
       )!,
-      timestampt: attachedDatabase.typeMapping.read(
+      timestamp: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}timestampt'],
       )!,
-      planned: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}planned'],
-      )!,
+      plannedCigaretteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}planned_cigarette_id'],
+      ),
       trigger: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}trigger'],
@@ -2350,14 +2351,16 @@ class $SmokingEventTable extends SmokingEvent
 class SmokingEventData extends DataClass
     implements Insertable<SmokingEventData> {
   final int id;
-  final DateTime timestampt;
-  final bool planned;
+  final DateTime timestamp;
+
+  /// The Planned cigarette this smoke resolved; null for an Unplanned smoke.
+  final int? plannedCigaretteId;
   final String trigger;
   final String notes;
   const SmokingEventData({
     required this.id,
-    required this.timestampt,
-    required this.planned,
+    required this.timestamp,
+    this.plannedCigaretteId,
     required this.trigger,
     required this.notes,
   });
@@ -2365,8 +2368,10 @@ class SmokingEventData extends DataClass
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
-    map['timestampt'] = Variable<DateTime>(timestampt);
-    map['planned'] = Variable<bool>(planned);
+    map['timestampt'] = Variable<DateTime>(timestamp);
+    if (!nullToAbsent || plannedCigaretteId != null) {
+      map['planned_cigarette_id'] = Variable<int>(plannedCigaretteId);
+    }
     map['trigger'] = Variable<String>(trigger);
     map['notes'] = Variable<String>(notes);
     return map;
@@ -2375,8 +2380,10 @@ class SmokingEventData extends DataClass
   SmokingEventCompanion toCompanion(bool nullToAbsent) {
     return SmokingEventCompanion(
       id: Value(id),
-      timestampt: Value(timestampt),
-      planned: Value(planned),
+      timestamp: Value(timestamp),
+      plannedCigaretteId: plannedCigaretteId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(plannedCigaretteId),
       trigger: Value(trigger),
       notes: Value(notes),
     );
@@ -2389,8 +2396,8 @@ class SmokingEventData extends DataClass
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return SmokingEventData(
       id: serializer.fromJson<int>(json['id']),
-      timestampt: serializer.fromJson<DateTime>(json['timestampt']),
-      planned: serializer.fromJson<bool>(json['planned']),
+      timestamp: serializer.fromJson<DateTime>(json['timestamp']),
+      plannedCigaretteId: serializer.fromJson<int?>(json['plannedCigaretteId']),
       trigger: serializer.fromJson<String>(json['trigger']),
       notes: serializer.fromJson<String>(json['notes']),
     );
@@ -2400,8 +2407,8 @@ class SmokingEventData extends DataClass
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
-      'timestampt': serializer.toJson<DateTime>(timestampt),
-      'planned': serializer.toJson<bool>(planned),
+      'timestamp': serializer.toJson<DateTime>(timestamp),
+      'plannedCigaretteId': serializer.toJson<int?>(plannedCigaretteId),
       'trigger': serializer.toJson<String>(trigger),
       'notes': serializer.toJson<String>(notes),
     };
@@ -2409,24 +2416,26 @@ class SmokingEventData extends DataClass
 
   SmokingEventData copyWith({
     int? id,
-    DateTime? timestampt,
-    bool? planned,
+    DateTime? timestamp,
+    Value<int?> plannedCigaretteId = const Value.absent(),
     String? trigger,
     String? notes,
   }) => SmokingEventData(
     id: id ?? this.id,
-    timestampt: timestampt ?? this.timestampt,
-    planned: planned ?? this.planned,
+    timestamp: timestamp ?? this.timestamp,
+    plannedCigaretteId: plannedCigaretteId.present
+        ? plannedCigaretteId.value
+        : this.plannedCigaretteId,
     trigger: trigger ?? this.trigger,
     notes: notes ?? this.notes,
   );
   SmokingEventData copyWithCompanion(SmokingEventCompanion data) {
     return SmokingEventData(
       id: data.id.present ? data.id.value : this.id,
-      timestampt: data.timestampt.present
-          ? data.timestampt.value
-          : this.timestampt,
-      planned: data.planned.present ? data.planned.value : this.planned,
+      timestamp: data.timestamp.present ? data.timestamp.value : this.timestamp,
+      plannedCigaretteId: data.plannedCigaretteId.present
+          ? data.plannedCigaretteId.value
+          : this.plannedCigaretteId,
       trigger: data.trigger.present ? data.trigger.value : this.trigger,
       notes: data.notes.present ? data.notes.value : this.notes,
     );
@@ -2436,8 +2445,8 @@ class SmokingEventData extends DataClass
   String toString() {
     return (StringBuffer('SmokingEventData(')
           ..write('id: $id, ')
-          ..write('timestampt: $timestampt, ')
-          ..write('planned: $planned, ')
+          ..write('timestamp: $timestamp, ')
+          ..write('plannedCigaretteId: $plannedCigaretteId, ')
           ..write('trigger: $trigger, ')
           ..write('notes: $notes')
           ..write(')'))
@@ -2445,49 +2454,51 @@ class SmokingEventData extends DataClass
   }
 
   @override
-  int get hashCode => Object.hash(id, timestampt, planned, trigger, notes);
+  int get hashCode =>
+      Object.hash(id, timestamp, plannedCigaretteId, trigger, notes);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is SmokingEventData &&
           other.id == this.id &&
-          other.timestampt == this.timestampt &&
-          other.planned == this.planned &&
+          other.timestamp == this.timestamp &&
+          other.plannedCigaretteId == this.plannedCigaretteId &&
           other.trigger == this.trigger &&
           other.notes == this.notes);
 }
 
 class SmokingEventCompanion extends UpdateCompanion<SmokingEventData> {
   final Value<int> id;
-  final Value<DateTime> timestampt;
-  final Value<bool> planned;
+  final Value<DateTime> timestamp;
+  final Value<int?> plannedCigaretteId;
   final Value<String> trigger;
   final Value<String> notes;
   const SmokingEventCompanion({
     this.id = const Value.absent(),
-    this.timestampt = const Value.absent(),
-    this.planned = const Value.absent(),
+    this.timestamp = const Value.absent(),
+    this.plannedCigaretteId = const Value.absent(),
     this.trigger = const Value.absent(),
     this.notes = const Value.absent(),
   });
   SmokingEventCompanion.insert({
     this.id = const Value.absent(),
-    this.timestampt = const Value.absent(),
-    this.planned = const Value.absent(),
+    this.timestamp = const Value.absent(),
+    this.plannedCigaretteId = const Value.absent(),
     this.trigger = const Value.absent(),
     this.notes = const Value.absent(),
   });
   static Insertable<SmokingEventData> custom({
     Expression<int>? id,
-    Expression<DateTime>? timestampt,
-    Expression<bool>? planned,
+    Expression<DateTime>? timestamp,
+    Expression<int>? plannedCigaretteId,
     Expression<String>? trigger,
     Expression<String>? notes,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
-      if (timestampt != null) 'timestampt': timestampt,
-      if (planned != null) 'planned': planned,
+      if (timestamp != null) 'timestampt': timestamp,
+      if (plannedCigaretteId != null)
+        'planned_cigarette_id': plannedCigaretteId,
       if (trigger != null) 'trigger': trigger,
       if (notes != null) 'notes': notes,
     });
@@ -2495,15 +2506,15 @@ class SmokingEventCompanion extends UpdateCompanion<SmokingEventData> {
 
   SmokingEventCompanion copyWith({
     Value<int>? id,
-    Value<DateTime>? timestampt,
-    Value<bool>? planned,
+    Value<DateTime>? timestamp,
+    Value<int?>? plannedCigaretteId,
     Value<String>? trigger,
     Value<String>? notes,
   }) {
     return SmokingEventCompanion(
       id: id ?? this.id,
-      timestampt: timestampt ?? this.timestampt,
-      planned: planned ?? this.planned,
+      timestamp: timestamp ?? this.timestamp,
+      plannedCigaretteId: plannedCigaretteId ?? this.plannedCigaretteId,
       trigger: trigger ?? this.trigger,
       notes: notes ?? this.notes,
     );
@@ -2515,11 +2526,11 @@ class SmokingEventCompanion extends UpdateCompanion<SmokingEventData> {
     if (id.present) {
       map['id'] = Variable<int>(id.value);
     }
-    if (timestampt.present) {
-      map['timestampt'] = Variable<DateTime>(timestampt.value);
+    if (timestamp.present) {
+      map['timestampt'] = Variable<DateTime>(timestamp.value);
     }
-    if (planned.present) {
-      map['planned'] = Variable<bool>(planned.value);
+    if (plannedCigaretteId.present) {
+      map['planned_cigarette_id'] = Variable<int>(plannedCigaretteId.value);
     }
     if (trigger.present) {
       map['trigger'] = Variable<String>(trigger.value);
@@ -2534,8 +2545,8 @@ class SmokingEventCompanion extends UpdateCompanion<SmokingEventData> {
   String toString() {
     return (StringBuffer('SmokingEventCompanion(')
           ..write('id: $id, ')
-          ..write('timestampt: $timestampt, ')
-          ..write('planned: $planned, ')
+          ..write('timestamp: $timestamp, ')
+          ..write('plannedCigaretteId: $plannedCigaretteId, ')
           ..write('trigger: $trigger, ')
           ..write('notes: $notes')
           ..write(')'))
@@ -3077,7 +3088,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $MealScheduleTable mealSchedule = $MealScheduleTable(this);
-  late final $PlanedCigarreteTable planedCigarrete = $PlanedCigarreteTable(
+  late final $PlannedCigaretteTable plannedCigarette = $PlannedCigaretteTable(
     this,
   );
   late final $SmokingEventTable smokingEvent = $SmokingEventTable(this);
@@ -3097,7 +3108,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final SmokingEventDao smokingEventDao = SmokingEventDao(
     this as AppDatabase,
   );
-  late final PlanedCigarreteDao planedCigarreteDao = PlanedCigarreteDao(
+  late final PlannedCigaretteDao plannedCigaretteDao = PlannedCigaretteDao(
     this as AppDatabase,
   );
   late final DailyPlanDao dailyPlanDao = DailyPlanDao(this as AppDatabase);
@@ -3114,7 +3125,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     dailyPlan,
     fagerstromResult,
     mealSchedule,
-    planedCigarrete,
+    plannedCigarette,
     smokingEvent,
     userProfile,
   ];
@@ -4092,30 +4103,30 @@ typedef $$MealScheduleTableProcessedTableManager =
       MealScheduleData,
       PrefetchHooks Function()
     >;
-typedef $$PlanedCigarreteTableCreateCompanionBuilder =
-    PlanedCigarreteCompanion Function({
+typedef $$PlannedCigaretteTableCreateCompanionBuilder =
+    PlannedCigaretteCompanion Function({
       Value<int> id,
       required int planId,
-      required DateTime planedTime,
-      required CigarreteStatus status,
+      required DateTime plannedTime,
+      required CigaretteStatus status,
       Value<String?> notes,
       Value<String?> actionReason,
       Value<DateTime?> actualTime,
     });
-typedef $$PlanedCigarreteTableUpdateCompanionBuilder =
-    PlanedCigarreteCompanion Function({
+typedef $$PlannedCigaretteTableUpdateCompanionBuilder =
+    PlannedCigaretteCompanion Function({
       Value<int> id,
       Value<int> planId,
-      Value<DateTime> planedTime,
-      Value<CigarreteStatus> status,
+      Value<DateTime> plannedTime,
+      Value<CigaretteStatus> status,
       Value<String?> notes,
       Value<String?> actionReason,
       Value<DateTime?> actualTime,
     });
 
-class $$PlanedCigarreteTableFilterComposer
-    extends Composer<_$AppDatabase, $PlanedCigarreteTable> {
-  $$PlanedCigarreteTableFilterComposer({
+class $$PlannedCigaretteTableFilterComposer
+    extends Composer<_$AppDatabase, $PlannedCigaretteTable> {
+  $$PlannedCigaretteTableFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -4132,12 +4143,12 @@ class $$PlanedCigarreteTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get planedTime => $composableBuilder(
-    column: $table.planedTime,
+  ColumnFilters<DateTime> get plannedTime => $composableBuilder(
+    column: $table.plannedTime,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnWithTypeConverterFilters<CigarreteStatus, CigarreteStatus, String>
+  ColumnWithTypeConverterFilters<CigaretteStatus, CigaretteStatus, String>
   get status => $composableBuilder(
     column: $table.status,
     builder: (column) => ColumnWithTypeConverterFilters(column),
@@ -4159,9 +4170,9 @@ class $$PlanedCigarreteTableFilterComposer
   );
 }
 
-class $$PlanedCigarreteTableOrderingComposer
-    extends Composer<_$AppDatabase, $PlanedCigarreteTable> {
-  $$PlanedCigarreteTableOrderingComposer({
+class $$PlannedCigaretteTableOrderingComposer
+    extends Composer<_$AppDatabase, $PlannedCigaretteTable> {
+  $$PlannedCigaretteTableOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -4178,8 +4189,8 @@ class $$PlanedCigarreteTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get planedTime => $composableBuilder(
-    column: $table.planedTime,
+  ColumnOrderings<DateTime> get plannedTime => $composableBuilder(
+    column: $table.plannedTime,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -4204,9 +4215,9 @@ class $$PlanedCigarreteTableOrderingComposer
   );
 }
 
-class $$PlanedCigarreteTableAnnotationComposer
-    extends Composer<_$AppDatabase, $PlanedCigarreteTable> {
-  $$PlanedCigarreteTableAnnotationComposer({
+class $$PlannedCigaretteTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PlannedCigaretteTable> {
+  $$PlannedCigaretteTableAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -4219,12 +4230,12 @@ class $$PlanedCigarreteTableAnnotationComposer
   GeneratedColumn<int> get planId =>
       $composableBuilder(column: $table.planId, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get planedTime => $composableBuilder(
-    column: $table.planedTime,
+  GeneratedColumn<DateTime> get plannedTime => $composableBuilder(
+    column: $table.plannedTime,
     builder: (column) => column,
   );
 
-  GeneratedColumnWithTypeConverter<CigarreteStatus, String> get status =>
+  GeneratedColumnWithTypeConverter<CigaretteStatus, String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
 
   GeneratedColumn<String> get notes =>
@@ -4241,54 +4252,54 @@ class $$PlanedCigarreteTableAnnotationComposer
   );
 }
 
-class $$PlanedCigarreteTableTableManager
+class $$PlannedCigaretteTableTableManager
     extends
         RootTableManager<
           _$AppDatabase,
-          $PlanedCigarreteTable,
-          PlanedCigarreteData,
-          $$PlanedCigarreteTableFilterComposer,
-          $$PlanedCigarreteTableOrderingComposer,
-          $$PlanedCigarreteTableAnnotationComposer,
-          $$PlanedCigarreteTableCreateCompanionBuilder,
-          $$PlanedCigarreteTableUpdateCompanionBuilder,
+          $PlannedCigaretteTable,
+          PlannedCigaretteData,
+          $$PlannedCigaretteTableFilterComposer,
+          $$PlannedCigaretteTableOrderingComposer,
+          $$PlannedCigaretteTableAnnotationComposer,
+          $$PlannedCigaretteTableCreateCompanionBuilder,
+          $$PlannedCigaretteTableUpdateCompanionBuilder,
           (
-            PlanedCigarreteData,
+            PlannedCigaretteData,
             BaseReferences<
               _$AppDatabase,
-              $PlanedCigarreteTable,
-              PlanedCigarreteData
+              $PlannedCigaretteTable,
+              PlannedCigaretteData
             >,
           ),
-          PlanedCigarreteData,
+          PlannedCigaretteData,
           PrefetchHooks Function()
         > {
-  $$PlanedCigarreteTableTableManager(
+  $$PlannedCigaretteTableTableManager(
     _$AppDatabase db,
-    $PlanedCigarreteTable table,
+    $PlannedCigaretteTable table,
   ) : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $$PlanedCigarreteTableFilterComposer($db: db, $table: table),
+              $$PlannedCigaretteTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
-              $$PlanedCigarreteTableOrderingComposer($db: db, $table: table),
+              $$PlannedCigaretteTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
-              $$PlanedCigarreteTableAnnotationComposer($db: db, $table: table),
+              $$PlannedCigaretteTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
                 Value<int> planId = const Value.absent(),
-                Value<DateTime> planedTime = const Value.absent(),
-                Value<CigarreteStatus> status = const Value.absent(),
+                Value<DateTime> plannedTime = const Value.absent(),
+                Value<CigaretteStatus> status = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
                 Value<String?> actionReason = const Value.absent(),
                 Value<DateTime?> actualTime = const Value.absent(),
-              }) => PlanedCigarreteCompanion(
+              }) => PlannedCigaretteCompanion(
                 id: id,
                 planId: planId,
-                planedTime: planedTime,
+                plannedTime: plannedTime,
                 status: status,
                 notes: notes,
                 actionReason: actionReason,
@@ -4298,15 +4309,15 @@ class $$PlanedCigarreteTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 required int planId,
-                required DateTime planedTime,
-                required CigarreteStatus status,
+                required DateTime plannedTime,
+                required CigaretteStatus status,
                 Value<String?> notes = const Value.absent(),
                 Value<String?> actionReason = const Value.absent(),
                 Value<DateTime?> actualTime = const Value.absent(),
-              }) => PlanedCigarreteCompanion.insert(
+              }) => PlannedCigaretteCompanion.insert(
                 id: id,
                 planId: planId,
-                planedTime: planedTime,
+                plannedTime: plannedTime,
                 status: status,
                 notes: notes,
                 actionReason: actionReason,
@@ -4320,40 +4331,40 @@ class $$PlanedCigarreteTableTableManager
       );
 }
 
-typedef $$PlanedCigarreteTableProcessedTableManager =
+typedef $$PlannedCigaretteTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
-      $PlanedCigarreteTable,
-      PlanedCigarreteData,
-      $$PlanedCigarreteTableFilterComposer,
-      $$PlanedCigarreteTableOrderingComposer,
-      $$PlanedCigarreteTableAnnotationComposer,
-      $$PlanedCigarreteTableCreateCompanionBuilder,
-      $$PlanedCigarreteTableUpdateCompanionBuilder,
+      $PlannedCigaretteTable,
+      PlannedCigaretteData,
+      $$PlannedCigaretteTableFilterComposer,
+      $$PlannedCigaretteTableOrderingComposer,
+      $$PlannedCigaretteTableAnnotationComposer,
+      $$PlannedCigaretteTableCreateCompanionBuilder,
+      $$PlannedCigaretteTableUpdateCompanionBuilder,
       (
-        PlanedCigarreteData,
+        PlannedCigaretteData,
         BaseReferences<
           _$AppDatabase,
-          $PlanedCigarreteTable,
-          PlanedCigarreteData
+          $PlannedCigaretteTable,
+          PlannedCigaretteData
         >,
       ),
-      PlanedCigarreteData,
+      PlannedCigaretteData,
       PrefetchHooks Function()
     >;
 typedef $$SmokingEventTableCreateCompanionBuilder =
     SmokingEventCompanion Function({
       Value<int> id,
-      Value<DateTime> timestampt,
-      Value<bool> planned,
+      Value<DateTime> timestamp,
+      Value<int?> plannedCigaretteId,
       Value<String> trigger,
       Value<String> notes,
     });
 typedef $$SmokingEventTableUpdateCompanionBuilder =
     SmokingEventCompanion Function({
       Value<int> id,
-      Value<DateTime> timestampt,
-      Value<bool> planned,
+      Value<DateTime> timestamp,
+      Value<int?> plannedCigaretteId,
       Value<String> trigger,
       Value<String> notes,
     });
@@ -4372,13 +4383,13 @@ class $$SmokingEventTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get timestampt => $composableBuilder(
-    column: $table.timestampt,
+  ColumnFilters<DateTime> get timestamp => $composableBuilder(
+    column: $table.timestamp,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<bool> get planned => $composableBuilder(
-    column: $table.planned,
+  ColumnFilters<int> get plannedCigaretteId => $composableBuilder(
+    column: $table.plannedCigaretteId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4407,13 +4418,13 @@ class $$SmokingEventTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get timestampt => $composableBuilder(
-    column: $table.timestampt,
+  ColumnOrderings<DateTime> get timestamp => $composableBuilder(
+    column: $table.timestamp,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<bool> get planned => $composableBuilder(
-    column: $table.planned,
+  ColumnOrderings<int> get plannedCigaretteId => $composableBuilder(
+    column: $table.plannedCigaretteId,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -4440,13 +4451,13 @@ class $$SmokingEventTableAnnotationComposer
   GeneratedColumn<int> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get timestampt => $composableBuilder(
-    column: $table.timestampt,
+  GeneratedColumn<DateTime> get timestamp =>
+      $composableBuilder(column: $table.timestamp, builder: (column) => column);
+
+  GeneratedColumn<int> get plannedCigaretteId => $composableBuilder(
+    column: $table.plannedCigaretteId,
     builder: (column) => column,
   );
-
-  GeneratedColumn<bool> get planned =>
-      $composableBuilder(column: $table.planned, builder: (column) => column);
 
   GeneratedColumn<String> get trigger =>
       $composableBuilder(column: $table.trigger, builder: (column) => column);
@@ -4487,28 +4498,28 @@ class $$SmokingEventTableTableManager
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
-                Value<DateTime> timestampt = const Value.absent(),
-                Value<bool> planned = const Value.absent(),
+                Value<DateTime> timestamp = const Value.absent(),
+                Value<int?> plannedCigaretteId = const Value.absent(),
                 Value<String> trigger = const Value.absent(),
                 Value<String> notes = const Value.absent(),
               }) => SmokingEventCompanion(
                 id: id,
-                timestampt: timestampt,
-                planned: planned,
+                timestamp: timestamp,
+                plannedCigaretteId: plannedCigaretteId,
                 trigger: trigger,
                 notes: notes,
               ),
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
-                Value<DateTime> timestampt = const Value.absent(),
-                Value<bool> planned = const Value.absent(),
+                Value<DateTime> timestamp = const Value.absent(),
+                Value<int?> plannedCigaretteId = const Value.absent(),
                 Value<String> trigger = const Value.absent(),
                 Value<String> notes = const Value.absent(),
               }) => SmokingEventCompanion.insert(
                 id: id,
-                timestampt: timestampt,
-                planned: planned,
+                timestamp: timestamp,
+                plannedCigaretteId: plannedCigaretteId,
                 trigger: trigger,
                 notes: notes,
               ),
@@ -4814,8 +4825,8 @@ class $AppDatabaseManager {
       $$FagerstromResultTableTableManager(_db, _db.fagerstromResult);
   $$MealScheduleTableTableManager get mealSchedule =>
       $$MealScheduleTableTableManager(_db, _db.mealSchedule);
-  $$PlanedCigarreteTableTableManager get planedCigarrete =>
-      $$PlanedCigarreteTableTableManager(_db, _db.planedCigarrete);
+  $$PlannedCigaretteTableTableManager get plannedCigarette =>
+      $$PlannedCigaretteTableTableManager(_db, _db.plannedCigarette);
   $$SmokingEventTableTableManager get smokingEvent =>
       $$SmokingEventTableTableManager(_db, _db.smokingEvent);
   $$UserProfileTableTableManager get userProfile =>

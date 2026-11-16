@@ -3,7 +3,7 @@ import 'package:dropit/app/route_activation.dart';
 import 'package:dropit/core/components/page_loading_placeholder.dart';
 import 'package:dropit/core/models/plan_manager.dart';
 import 'package:dropit/database/database.dart';
-import 'package:dropit/database/tables/planed_cigarrete.dart';
+import 'package:dropit/database/tables/planned_cigarette.dart';
 import 'package:dropit/features/dashboard/components/dashboard_savings_card.dart';
 import 'package:dropit/features/dashboard/components/dashboard_insights_card.dart';
 import 'package:dropit/features/dashboard/components/daily_plan_progress_card.dart';
@@ -28,7 +28,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
   DashboardMetrics? _metrics;
   DashboardInsights? _insights;
   HealthProgress? _healthProgress;
-  List<PlanedCigarreteData> _pendingConfirmations = [];
+  List<PlannedCigaretteData> _pendingConfirmations = [];
   String _currencyCode = 'EUR';
   bool _loading = true;
   bool _loadingDashboard = false;
@@ -51,34 +51,34 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
     _loadingDashboard = true;
     final database = ref.read(databaseProvider);
     try {
-      await database.planedCigarreteDao
+      await database.plannedCigaretteDao
           .markPreviousDaysPlannedCigarettesForConfirmation(DateTime.now());
       var plan = await database.dailyPlanDao.getTodayPlan();
       if (plan == null) {
-        await PlanManager(database).createPlanCigarretes();
+        await PlanManager(database).createPlanCigarettes();
         plan = await database.dailyPlanDao.getTodayPlan();
       }
       final profile = await database.userProfileDao.getLastUserProfile();
       final unplannedEvents = await database.smokingEventDao
           .getUnplannedEventsForDate(DateTime.now());
-      final allPlannedCigarettes = await database.planedCigarreteDao
-          .getAllPlanedCigarretes();
+      final allPlannedCigarettes = await database.plannedCigaretteDao
+          .getAllPlannedCigarettes();
       final allSmokingEvents = await database.smokingEventDao
           .getAllSmokingEvents();
       final allPlans = await database.dailyPlanDao.getAllDailyPlans();
-      final pendingConfirmations = await database.planedCigarreteDao
+      final pendingConfirmations = await database.plannedCigaretteDao
           .getPendingConfirmations();
       final plannedCigarettes = plan == null
-          ? <PlanedCigarreteData>[]
-          : await database.planedCigarreteDao.getForPlanId(plan.id);
+          ? <PlannedCigaretteData>[]
+          : await database.plannedCigaretteDao.getForPlanId(plan.id);
       final smoked = plannedCigarettes
-          .where((cigarette) => cigarette.status == CigarreteStatus.smoked)
+          .where((cigarette) => cigarette.status == CigaretteStatus.smoked)
           .length;
       final missed = plannedCigarettes
-          .where((cigarette) => cigarette.status == CigarreteStatus.missed)
+          .where((cigarette) => cigarette.status == CigaretteStatus.skipped)
           .length;
       final cumulativeMissed = allPlannedCigarettes
-          .where((cigarette) => cigarette.status == CigarreteStatus.missed)
+          .where((cigarette) => cigarette.status == CigaretteStatus.skipped)
           .length;
       final cumulativeUnplanned = allSmokingEvents
           .where((event) => !event.planned)

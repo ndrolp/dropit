@@ -12,11 +12,11 @@ class PlannedCigaretteTimelineEntry extends PlanTimelineEntry {
     required this.number,
   });
 
-  final PlanedCigarreteData cigarette;
+  final PlannedCigaretteData cigarette;
   final int number;
 
   @override
-  DateTime get time => cigarette.planedTime;
+  DateTime get time => cigarette.plannedTime;
 }
 
 class UnplannedSmokingTimelineEntry extends PlanTimelineEntry {
@@ -25,11 +25,11 @@ class UnplannedSmokingTimelineEntry extends PlanTimelineEntry {
   final SmokingEventData event;
 
   @override
-  DateTime get time => event.timestampt;
+  DateTime get time => event.timestamp;
 }
 
 List<PlanTimelineEntry> buildPlanTimelineEntries({
-  required List<PlanedCigarreteData> cigarettes,
+  required List<PlannedCigaretteData> cigarettes,
   required List<SmokingEventData> unplannedEvents,
 }) {
   final entries = <PlanTimelineEntry>[

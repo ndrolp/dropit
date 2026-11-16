@@ -1,20 +1,20 @@
 import 'package:dropit/database/database.dart';
-import 'package:dropit/database/tables/planed_cigarrete.dart';
+import 'package:dropit/database/tables/planned_cigarette.dart';
 import 'package:dropit/features/smoking/planned_cigarette_selection.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   final date = DateTime(2026, 10, 1);
 
-  PlanedCigarreteData cigarette({
+  PlannedCigaretteData cigarette({
     required int id,
     required int hour,
-    CigarreteStatus status = CigarreteStatus.planed,
+    CigaretteStatus status = CigaretteStatus.scheduled,
   }) {
-    return PlanedCigarreteData(
+    return PlannedCigaretteData(
       id: id,
       planId: 1,
-      planedTime: DateTime(2026, 10, 1, hour),
+      plannedTime: DateTime(2026, 10, 1, hour),
       status: status,
     );
   }
@@ -31,8 +31,8 @@ void main() {
 
   test('does not offer cigarettes that are already resolved', () {
     final selected = nearestPendingCigarette([
-      cigarette(id: 1, hour: 10, status: CigarreteStatus.smoked),
-      cigarette(id: 2, hour: 14, status: CigarreteStatus.missed),
+      cigarette(id: 1, hour: 10, status: CigaretteStatus.smoked),
+      cigarette(id: 2, hour: 14, status: CigaretteStatus.skipped),
     ], date.add(const Duration(hours: 10)));
 
     expect(selected, isNull);

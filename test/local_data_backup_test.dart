@@ -3,6 +3,7 @@ import 'package:drift/native.dart';
 import 'package:dropit/core/data/local_data_backup.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/daily_plan.dart';
+import 'package:dropit/database/tables/planned_cigarette.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -15,7 +16,67 @@ void main() {
       () => LocalDataBackup.fromJson('{"version": 1}'),
       throwsFormatException,
     );
+    expect(
+      () => LocalDataBackup.fromJson('{"version": 2}'),
+      throwsFormatException,
+    );
   });
+
+  test(
+    'imports a v1 backup with the same upgrade as the v7 migration',
+    () async {
+      final database = AppDatabase(NativeDatabase.memory());
+      addTearDown(database.close);
+      const v1 = """{
+      "version": 1,
+      "userProfiles": [], "cravingEvents": [], "mealSchedules": [],
+      "fagerstromResults": [], "appSettings": [],
+      "dailyPlans": [{"id": 1, "date": "2026-10-01T00:00:00.000",
+        "targetCigarettes": 4, "status": "inProgress"}],
+      "plannedCigarettes": [
+        {"id": 1, "planId": 1, "planedTime": "2026-10-01T09:00:00.000",
+         "status": "smoked", "notes": null, "actionReason": null,
+         "actualTime": "2026-10-01T09:05:00.000"},
+        {"id": 2, "planId": 1, "planedTime": "2026-10-01T11:00:00.000",
+         "status": "smoked", "notes": null, "actionReason": null,
+         "actualTime": null},
+        {"id": 3, "planId": 1, "planedTime": "2026-10-01T13:00:00.000",
+         "status": "planed", "notes": null, "actionReason": null,
+         "actualTime": null},
+        {"id": 4, "planId": 1, "planedTime": "2026-10-01T15:00:00.000",
+         "status": "missed", "notes": null, "actionReason": null,
+         "actualTime": null}
+      ],
+      "smokingEvents": [
+        {"id": 10, "timestampt": "2026-10-01T09:05:00.000", "planned": true,
+         "trigger": "stress", "notes": ""},
+        {"id": 11, "timestampt": "2026-10-01T10:00:00.000", "planned": false,
+         "trigger": "coffee", "notes": ""}
+      ]
+    }""";
+
+      await LocalDataTransfer(database)
+          .importBackup(LocalDataBackup.fromJson(v1));
+
+      final events = {
+        for (final e in await database.smokingEventDao.getAllSmokingEvents())
+          e.id: e,
+      };
+      expect(events[10]!.plannedCigaretteId, 1);
+      expect(events[11]!.planned, isFalse);
+      final backfilled = events.values.singleWhere(
+        (e) => e.plannedCigaretteId == 2,
+      );
+      expect(backfilled.timestamp, DateTime(2026, 10, 1, 11));
+      final statuses = {
+        for (final c
+            in await database.plannedCigaretteDao.getAllPlannedCigarettes())
+          c.id: c.status,
+      };
+      expect(statuses[3], CigaretteStatus.scheduled);
+      expect(statuses[4], CigaretteStatus.skipped);
+    },
+  );
 
   test('exported backup can transactionally restore user data', () async {
     final database = AppDatabase(NativeDatabase.memory());

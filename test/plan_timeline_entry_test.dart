@@ -1,5 +1,5 @@
 import 'package:dropit/database/database.dart';
-import 'package:dropit/database/tables/planed_cigarrete.dart';
+import 'package:dropit/database/tables/planned_cigarette.dart';
 import 'package:dropit/features/plan/components/plan_timeline_entry.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -8,25 +8,23 @@ void main() {
     final date = DateTime(2026, 10, 1);
     final entries = buildPlanTimelineEntries(
       cigarettes: [
-        PlanedCigarreteData(
+        PlannedCigaretteData(
           id: 1,
           planId: 1,
-          planedTime: DateTime(2026, 10, 1, 10),
-          status: CigarreteStatus.planed,
+          plannedTime: DateTime(2026, 10, 1, 10),
+          status: CigaretteStatus.scheduled,
         ),
       ],
       unplannedEvents: [
         SmokingEventData(
           id: 1,
-          timestampt: DateTime(2026, 10, 1, 9),
-          planned: false,
+          timestamp: DateTime(2026, 10, 1, 9),
           trigger: 'Stress',
           notes: 'Meeting ran late',
         ),
         SmokingEventData(
           id: 2,
-          timestampt: DateTime(2026, 10, 1, 11),
-          planned: false,
+          timestamp: DateTime(2026, 10, 1, 11),
           trigger: '',
           notes: '',
         ),
