@@ -24,7 +24,9 @@ class PlanSummaryCard extends StatelessWidget {
 
     final remaining = total - smoked - missed;
 
-    final percentage = total > 0 ? (smoked / total * 100).round() : 0;
+    // Same definition as the Today screen: resolved (smoked or skipped)
+    // out of the Daily plan's target.
+    final percentage = today.progressPercent;
     final colorScheme = Theme.of(context).colorScheme;
 
     return Card(

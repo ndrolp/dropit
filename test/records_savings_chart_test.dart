@@ -31,4 +31,34 @@ void main() {
 
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('labels each day once along the bottom', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: RecordsSavingsChart(
+            pricePerCigarette: 0.5,
+            currencyCode: 'EUR',
+            records: [
+              for (var day = 10; day <= 16; day++)
+                DailySmokingRecord(
+                  date: DateTime(2026, 11, day),
+                  planned: 0,
+                  plannedSmoked: 0,
+                  unplannedSmoked: 0,
+                  missed: 0,
+                  pendingConfirmation: 0,
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    for (var day = 10; day <= 16; day++) {
+      expect(find.text('$day'), findsOneWidget, reason: 'day $day');
+    }
+  });
 }

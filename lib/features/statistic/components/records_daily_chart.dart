@@ -142,6 +142,8 @@ class RecordsDailyChart extends StatelessWidget {
           FlSpot(index.toDouble(), values[index].toDouble()),
       ],
       isCurved: true,
+      // Counts never go below zero; keep the smoothing from dipping there.
+      preventCurveOverShooting: true,
       curveSmoothness: 0.28,
       color: color,
       barWidth: 3,
