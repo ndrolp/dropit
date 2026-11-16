@@ -45,6 +45,9 @@ class TodaySnapshot {
       if (c.status == CigaretteStatus.scheduled) c,
   ];
 
+  /// The Scheduled cigarette nearest to now; the plan timeline centres on it.
+  PlannedCigaretteData? get nextCigarette => nearestScheduled(cigarettes, now);
+
   double get pricePerCigarette {
     final p = profile;
     return p == null || p.cigarettesPerPack == 0
@@ -71,4 +74,22 @@ Future<TodaySnapshot> loadTodaySnapshot(AppDatabase db, DateTime now) async {
         (await db.plannedCigaretteDao.getPendingConfirmations()).length,
     profile: await db.userProfileDao.getLastUserProfile(),
   );
+}
+
+/// The Scheduled Planned cigarette nearest to [at], or null if none is left.
+/// At [at] = now this is the Next cigarette (see GLOSSARY.md).
+PlannedCigaretteData? nearestScheduled(
+  List<PlannedCigaretteData> cigarettes,
+  DateTime at,
+) {
+  PlannedCigaretteData? nearest;
+  for (final c in cigarettes) {
+    if (c.status != CigaretteStatus.scheduled) continue;
+    if (nearest == null ||
+        c.plannedTime.difference(at).abs() <
+            nearest.plannedTime.difference(at).abs()) {
+      nearest = c;
+    }
+  }
+  return nearest;
 }

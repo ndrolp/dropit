@@ -5,7 +5,6 @@ import 'package:dropit/domain/smoking_tracker.dart';
 import 'package:dropit/domain/smoking_tracker_provider.dart';
 import 'package:dropit/domain/clock.dart';
 import 'package:dropit/domain/today_snapshot.dart';
-import 'package:dropit/features/smoking/planned_cigarette_selection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -137,10 +136,7 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
     setState(() {
       _loadingPlannedCigarettes = false;
       _pendingCigarettes = pending;
-      _selectedPlannedCigarette = nearestPendingCigarette(
-        pending,
-        selectionTime,
-      );
+      _selectedPlannedCigarette = nearestScheduled(pending, selectionTime);
     });
   }
 

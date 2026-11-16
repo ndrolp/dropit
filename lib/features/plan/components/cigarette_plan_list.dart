@@ -1,39 +1,92 @@
 import 'package:dropit/database/database.dart';
+import 'package:dropit/domain/today_snapshot.dart';
 import 'package:dropit/features/plan/plan_edit_action.dart';
 import 'package:dropit/features/plan/components/cigarette_list_item.dart';
 import 'package:dropit/features/plan/components/plan_timeline_entry.dart';
 import 'package:dropit/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
-class CigarettePlanList extends StatelessWidget {
+/// Today's timeline: Planned cigarettes and Unplanned smokes in time
+/// order. Scrolls to the Next cigarette (or the last entry when none is
+/// left) on first data and whenever the Next cigarette changes.
+class CigarettePlanList extends StatefulWidget {
   const CigarettePlanList({
     super.key,
-    required this.cigarettes,
-    required this.unplannedEvents,
-    required this.loading,
+    required this.today,
     required this.onAction,
-    required this.itemKeys,
   });
 
-  final List<PlannedCigaretteData> cigarettes;
-  final List<SmokingEventData> unplannedEvents;
-  final bool loading;
+  /// Null while loading.
+  final TodaySnapshot? today;
   final Future<void> Function(
     PlannedCigaretteData cigarette,
     PlanEditResult action,
   )
   onAction;
-  final List<GlobalKey> itemKeys;
+
+  @override
+  State<CigarettePlanList> createState() => _CigarettePlanListState();
+}
+
+class _CigarettePlanListState extends State<CigarettePlanList> {
+  /// Stable per entry (not per position), so rebuilds keep each row's state
+  /// and the scroll target survives entries moving.
+  final _keys = <Object, GlobalKey>{};
+  Object? _scrolledTo;
+
+  GlobalKey _keyFor(PlanTimelineEntry entry) =>
+      _keys.putIfAbsent(_identity(entry), GlobalKey.new);
+
+  static Object _identity(PlanTimelineEntry entry) => switch (entry) {
+    PlannedCigaretteTimelineEntry(:final cigarette) => (
+      'planned',
+      cigarette.id,
+    ),
+    UnplannedSmokingTimelineEntry(:final event) => ('unplanned', event.id),
+  };
+
+  /// The entry the list centres on: the Next cigarette, else the last one.
+  static PlanTimelineEntry? scrollTarget(
+    List<PlanTimelineEntry> entries,
+    TodaySnapshot today,
+  ) {
+    final next = today.nextCigarette;
+    if (next == null) return entries.lastOrNull;
+    return entries.firstWhere(
+      (e) => e is PlannedCigaretteTimelineEntry && e.cigarette.id == next.id,
+    );
+  }
+
+  void _scrollIfTargetChanged(List<PlanTimelineEntry> entries) {
+    final today = widget.today;
+    if (today == null) return;
+    final target = scrollTarget(entries, today);
+    final identity = target == null ? null : _identity(target);
+    if (identity == null || identity == _scrolledTo) return;
+    _scrolledTo = identity;
+    final key = _keyFor(target!);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final targetContext = key.currentContext;
+      if (!mounted || targetContext == null) return;
+      Scrollable.ensureVisible(
+        targetContext,
+        duration: const Duration(milliseconds: 600),
+        curve: Curves.easeInOut,
+        alignment: 0.5,
+      );
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    if (loading) {
+    final today = widget.today;
+    if (today == null) {
       return const _PlanLoadingPlaceholder();
     }
 
     final entries = buildPlanTimelineEntries(
-      cigarettes: cigarettes,
-      unplannedEvents: unplannedEvents,
+      cigarettes: today.cigarettes,
+      unplannedEvents: today.unplannedSmokes,
     );
     if (entries.isEmpty) {
       return Padding(
@@ -41,6 +94,7 @@ class CigarettePlanList extends StatelessWidget {
         child: Center(child: _SmokeFreePlan()),
       );
     }
+    _scrollIfTargetChanged(entries);
 
     return Column(
       children: List.generate(entries.length, (index) {
@@ -48,7 +102,7 @@ class CigarettePlanList extends StatelessWidget {
         final isLast = index == entries.length - 1;
 
         return KeyedSubtree(
-          key: itemKeys[index],
+          key: _keyFor(entry),
           child: switch (entry) {
             PlannedCigaretteTimelineEntry(:final cigarette, :final number) =>
               CigaretteListItem(
@@ -59,7 +113,7 @@ class CigarettePlanList extends StatelessWidget {
                 notes: cigarette.notes,
                 isLast: isLast,
                 onAction: (action) {
-                  onAction(cigarette, action);
+                  widget.onAction(cigarette, action);
                 },
               ),
             UnplannedSmokingTimelineEntry(:final event) =>
