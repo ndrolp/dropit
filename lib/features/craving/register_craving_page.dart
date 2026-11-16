@@ -1,6 +1,5 @@
 import 'package:dropit/app/router_destinations.dart';
-import 'package:dropit/database/database.dart';
-import 'package:drift/drift.dart' as drift;
+import 'package:dropit/domain/smoking_tracker_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -97,15 +96,12 @@ class _RegisterCravingPageState extends ConsumerState<RegisterCravingPage> {
 
     try {
       await ref
-          .read(databaseProvider)
-          .cravingEventsDao
-          .insertCravingEvent(
-            CravingEventCompanion(
-              timestamp: drift.Value(_selectedDateTime),
-              intensity: drift.Value(_intensity.round()),
-              trigger: drift.Value(_selectedTrigger ?? ''),
-              resolved: drift.Value(_resolved),
-            ),
+          .read(smokingTrackerProvider)
+          .recordCraving(
+            at: _selectedDateTime,
+            intensity: _intensity.round(),
+            trigger: _selectedTrigger ?? '',
+            resolved: _resolved,
           );
 
       if (mounted) {

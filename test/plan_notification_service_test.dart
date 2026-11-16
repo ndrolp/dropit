@@ -1,19 +1,19 @@
 import 'package:dropit/core/services/plan_notification_service.dart';
 import 'package:dropit/database/database.dart';
-import 'package:dropit/database/tables/planed_cigarrete.dart';
+import 'package:dropit/database/tables/planned_cigarette.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   final now = DateTime(2026, 10, 1, 10);
 
-  PlanedCigarreteData cigarette({
+  PlannedCigaretteData cigarette({
     required DateTime plannedTime,
-    required CigarreteStatus status,
+    required CigaretteStatus status,
   }) {
-    return PlanedCigarreteData(
+    return PlannedCigaretteData(
       id: 1,
       planId: 1,
-      planedTime: plannedTime,
+      plannedTime: plannedTime,
       status: status,
     );
   }
@@ -23,7 +23,7 @@ void main() {
       shouldSchedulePlanNotification(
         cigarette(
           plannedTime: now.add(const Duration(minutes: 30)),
-          status: CigarreteStatus.planed,
+          status: CigaretteStatus.scheduled,
         ),
         now,
       ),
@@ -33,7 +33,7 @@ void main() {
       shouldSchedulePlanNotification(
         cigarette(
           plannedTime: now.subtract(const Duration(minutes: 1)),
-          status: CigarreteStatus.planed,
+          status: CigaretteStatus.scheduled,
         ),
         now,
       ),
@@ -43,7 +43,7 @@ void main() {
       shouldSchedulePlanNotification(
         cigarette(
           plannedTime: now.add(const Duration(minutes: 30)),
-          status: CigarreteStatus.smoked,
+          status: CigaretteStatus.smoked,
         ),
         now,
       ),

@@ -50,8 +50,8 @@ class _RecordsPageState extends ConsumerState<RecordsPage> {
     final database = ref.read(databaseProvider);
     try {
       final plans = await database.dailyPlanDao.getAllDailyPlans();
-      final plannedCigarettes = await database.planedCigarreteDao
-          .getAllPlanedCigarretes();
+      final plannedCigarettes = await database.plannedCigaretteDao
+          .getAllPlannedCigarettes();
       final smokingEvents = await database.smokingEventDao
           .getAllSmokingEvents();
       final cravings = await database.cravingEventsDao.getAllCravingEvents();

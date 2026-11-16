@@ -1,6 +1,6 @@
 import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/daily_plan.dart';
-import 'package:dropit/database/tables/planed_cigarrete.dart';
+import 'package:dropit/database/tables/planned_cigarette.dart';
 import 'package:dropit/features/statistic/records_achievements.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -18,11 +18,11 @@ void main() {
     );
     final plannedCigarettes = List.generate(
       10,
-      (index) => PlanedCigarreteData(
+      (index) => PlannedCigaretteData(
         id: index + 1,
         planId: index + 1,
-        planedTime: start.add(Duration(days: index, hours: 10)),
-        status: CigarreteStatus.missed,
+        plannedTime: start.add(Duration(days: index, hours: 10)),
+        status: CigaretteStatus.skipped,
       ),
     );
     final cravings = List.generate(
@@ -67,11 +67,11 @@ void main() {
   test('reports progress toward the next skipped-cigarette level', () {
     final cigarettes = List.generate(
       12,
-      (index) => PlanedCigarreteData(
+      (index) => PlannedCigaretteData(
         id: index + 1,
         planId: 1,
-        planedTime: DateTime(2026, 10, 1, 9).add(Duration(hours: index)),
-        status: CigarreteStatus.missed,
+        plannedTime: DateTime(2026, 10, 1, 9).add(Duration(hours: index)),
+        status: CigaretteStatus.skipped,
       ),
     );
 

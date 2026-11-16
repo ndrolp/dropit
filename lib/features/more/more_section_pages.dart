@@ -310,9 +310,7 @@ class _PreferencesSettingsPageState
           notificationsEnabled: values.notifications,
           reminderTimeMinutes: values.time,
         );
-    await PlanNotificationService.instance.syncPlanNotifications(
-      ref.read(databaseProvider),
-    );
+    await PlanNotificationService.instance.sync(ref.read(databaseProvider));
     await _load();
   }
 

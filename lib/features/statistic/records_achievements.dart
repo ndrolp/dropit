@@ -1,5 +1,5 @@
 import 'package:dropit/database/database.dart';
-import 'package:dropit/database/tables/planed_cigarrete.dart';
+import 'package:dropit/database/tables/planned_cigarette.dart';
 
 enum AchievementId {
   firstLog,
@@ -70,10 +70,10 @@ class SkippedCigaretteProgress {
 }
 
 SkippedCigaretteProgress buildSkippedCigaretteProgress(
-  List<PlanedCigarreteData> plannedCigarettes,
+  List<PlannedCigaretteData> plannedCigarettes,
 ) {
   final skipped = plannedCigarettes
-      .where((cigarette) => cigarette.status == CigarreteStatus.missed)
+      .where((cigarette) => cigarette.status == CigaretteStatus.skipped)
       .length;
   int? nextLevel;
   for (final level in skippedCigaretteLevels) {
@@ -88,33 +88,33 @@ SkippedCigaretteProgress buildSkippedCigaretteProgress(
 List<Achievement> buildRecordsAchievements({
   required DateTime now,
   required List<DailyPlanData> plans,
-  required List<PlanedCigarreteData> plannedCigarettes,
+  required List<PlannedCigaretteData> plannedCigarettes,
   required List<SmokingEventData> smokingEvents,
   required List<CravingEventData> cravings,
 }) {
-  final byPlan = <int, List<PlanedCigarreteData>>{};
+  final byPlan = <int, List<PlannedCigaretteData>>{};
   for (final cigarette in plannedCigarettes) {
     (byPlan[cigarette.planId] ??= []).add(cigarette);
   }
   final unplannedByDay = <DateTime, int>{};
   for (final event in smokingEvents.where((event) => !event.planned)) {
-    final day = _day(event.timestampt);
+    final day = _day(event.timestamp);
     unplannedByDay[day] = (unplannedByDay[day] ?? 0) + 1;
   }
   final resolved =
       plannedCigarettes
           .where(
             (cigarette) =>
-                cigarette.status != CigarreteStatus.planed &&
-                cigarette.status != CigarreteStatus.pendingConfirmation,
+                cigarette.status != CigaretteStatus.scheduled &&
+                cigarette.status != CigaretteStatus.pendingConfirmation,
           )
           .toList()
-        ..sort((a, b) => a.planedTime.compareTo(b.planedTime));
+        ..sort((a, b) => a.plannedTime.compareTo(b.plannedTime));
   final skips =
       plannedCigarettes
-          .where((cigarette) => cigarette.status == CigarreteStatus.missed)
+          .where((cigarette) => cigarette.status == CigaretteStatus.skipped)
           .toList()
-        ..sort((a, b) => a.planedTime.compareTo(b.planedTime));
+        ..sort((a, b) => a.plannedTime.compareTo(b.plannedTime));
   final smokeFreeDays = <DateTime>[];
   final noExtrasDays = <DateTime>[];
   DateTime? firstNoExtrasDay;
@@ -132,21 +132,21 @@ List<Achievement> buildRecordsAchievements({
         cigarettes.length >= plan.targetCigarettes &&
         cigarettes.every(
           (cigarette) =>
-              cigarette.status != CigarreteStatus.planed &&
-              cigarette.status != CigarreteStatus.pendingConfirmation,
+              cigarette.status != CigaretteStatus.scheduled &&
+              cigarette.status != CigaretteStatus.pendingConfirmation,
         );
     final hasNoSmoking = cigarettes.every(
-      (cigarette) => cigarette.status != CigarreteStatus.smoked,
+      (cigarette) => cigarette.status != CigaretteStatus.smoked,
     );
     if (isResolved && hasNoSmoking && hasNoExtras) smokeFreeDays.add(day);
   }
   final longestStreak = _longestStreak(smokeFreeDays);
   final longestNoExtrasStreak = _longestStreak(noExtrasDays);
   final sortedSmokingEvents = [...smokingEvents]
-    ..sort((a, b) => a.timestampt.compareTo(b.timestampt));
+    ..sort((a, b) => a.timestamp.compareTo(b.timestamp));
   final firstEvent = sortedSmokingEvents.isEmpty
       ? null
-      : sortedSmokingEvents.first.timestampt;
+      : sortedSmokingEvents.first.timestamp;
   final sortedCravings = [...cravings]
     ..sort((a, b) => a.timestamp.compareTo(b.timestamp));
 
@@ -154,29 +154,29 @@ List<Achievement> buildRecordsAchievements({
     Achievement(AchievementId.firstLog, firstEvent),
     Achievement(
       AchievementId.firstPlanResolution,
-      resolved.isEmpty ? null : resolved.first.planedTime,
+      resolved.isEmpty ? null : resolved.first.plannedTime,
     ),
     _countAchievement(
       AchievementId.planActions5,
       resolved,
       5,
-      (cigarette) => cigarette.planedTime,
+      (cigarette) => cigarette.plannedTime,
     ),
     _countAchievement(
       AchievementId.planActions25,
       resolved,
       25,
-      (cigarette) => cigarette.planedTime,
+      (cigarette) => cigarette.plannedTime,
     ),
     _countAchievement(
       AchievementId.planActions100,
       resolved,
       100,
-      (cigarette) => cigarette.planedTime,
+      (cigarette) => cigarette.plannedTime,
     ),
     Achievement(
       AchievementId.firstSkip,
-      skips.isEmpty ? null : skips.first.planedTime,
+      skips.isEmpty ? null : skips.first.plannedTime,
     ),
     Achievement(AchievementId.noExtrasDay, firstNoExtrasDay),
     _streakAchievement(AchievementId.noExtras3Days, longestNoExtrasStreak, 3),
@@ -256,9 +256,9 @@ Achievement _countAchievement<T>(
 
 Achievement _skipAchievement(
   AchievementId id,
-  List<PlanedCigarreteData> skips,
+  List<PlannedCigaretteData> skips,
   int count,
-) => _countAchievement(id, skips, count, (cigarette) => cigarette.planedTime);
+) => _countAchievement(id, skips, count, (cigarette) => cigarette.plannedTime);
 
 Achievement _streakAchievement(
   AchievementId id,

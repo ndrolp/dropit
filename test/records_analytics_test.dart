@@ -1,6 +1,6 @@
 import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/daily_plan.dart';
-import 'package:dropit/database/tables/planed_cigarrete.dart';
+import 'package:dropit/database/tables/planned_cigarette.dart';
 import 'package:dropit/features/statistic/records_analytics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -22,31 +22,30 @@ void main() {
           ),
         ],
         plannedCigarettes: [
-          PlanedCigarreteData(
+          PlannedCigaretteData(
             id: 1,
             planId: 1,
-            planedTime: today.add(const Duration(hours: 8)),
-            status: CigarreteStatus.smoked,
+            plannedTime: today.add(const Duration(hours: 8)),
+            status: CigaretteStatus.smoked,
           ),
-          PlanedCigarreteData(
+          PlannedCigaretteData(
             id: 2,
             planId: 1,
-            planedTime: today.add(const Duration(hours: 10)),
-            status: CigarreteStatus.missed,
+            plannedTime: today.add(const Duration(hours: 10)),
+            status: CigaretteStatus.skipped,
           ),
         ],
         smokingEvents: [
           SmokingEventData(
             id: 1,
-            timestampt: today.add(const Duration(hours: 8)),
-            planned: true,
+            timestamp: today.add(const Duration(hours: 8)),
+            plannedCigaretteId: 1,
             trigger: 'Habit',
             notes: '',
           ),
           SmokingEventData(
             id: 2,
-            timestampt: today.add(const Duration(hours: 11)),
-            planned: false,
+            timestamp: today.add(const Duration(hours: 11)),
             trigger: 'Stress',
             notes: '',
           ),
@@ -75,23 +74,23 @@ void main() {
         ),
       ],
       plannedCigarettes: [
-        PlanedCigarreteData(
+        PlannedCigaretteData(
           id: 1,
           planId: 1,
-          planedTime: today.add(const Duration(hours: 8)),
-          status: CigarreteStatus.smoked,
+          plannedTime: today.add(const Duration(hours: 8)),
+          status: CigaretteStatus.smoked,
         ),
-        PlanedCigarreteData(
+        PlannedCigaretteData(
           id: 2,
           planId: 1,
-          planedTime: today.add(const Duration(hours: 10)),
-          status: CigarreteStatus.pendingConfirmation,
+          plannedTime: today.add(const Duration(hours: 10)),
+          status: CigaretteStatus.pendingConfirmation,
         ),
-        PlanedCigarreteData(
+        PlannedCigaretteData(
           id: 3,
           planId: 1,
-          planedTime: today.add(const Duration(hours: 12)),
-          status: CigarreteStatus.missed,
+          plannedTime: today.add(const Duration(hours: 12)),
+          status: CigaretteStatus.skipped,
         ),
       ],
       smokingEvents: const [],

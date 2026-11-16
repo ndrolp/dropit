@@ -4,6 +4,7 @@ import 'package:dropit/app/locale.dart';
 import 'package:dropit/app/theme.dart';
 import 'package:dropit/core/services/plan_notification_service.dart';
 import 'package:dropit/database/database.dart';
+import 'package:dropit/domain/smoking_tracker_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -52,13 +53,14 @@ class _MyAppState extends ConsumerState<MyApp> {
       }
       await PlanNotificationService.instance.initializeAndRequestPermissions(
         database,
+        tracker: ref.read(smokingTrackerProvider),
         onLogCraving: () => router.go(
           '${Routes.register}/${Routes.registerCraving}?returnTo=${Routes.plan}',
         ),
       );
-      await database.planedCigarreteDao
+      await database.plannedCigaretteDao
           .markPreviousDaysPlannedCigarettesForConfirmation(DateTime.now());
-      await PlanNotificationService.instance.syncPlanNotifications(database);
+      await PlanNotificationService.instance.sync(database);
     } on Exception catch (error, stackTrace) {
       debugPrint('Error initializing planned-cigarette notifications: $error');
       debugPrintStack(stackTrace: stackTrace);

@@ -1,6 +1,6 @@
 import 'package:dropit/app/theme.dart';
 import 'package:dropit/database/database.dart';
-import 'package:dropit/database/tables/planed_cigarrete.dart';
+import 'package:dropit/database/tables/planned_cigarette.dart';
 import 'package:fl_chart/fl_chart.dart';
 
 class CurrentSmokes {
@@ -28,13 +28,15 @@ class CurrentSmokes {
       return;
     }
 
-    final plannedCigarettes = await db.planedCigarreteDao.getForPlanId(plan.id);
+    final plannedCigarettes = await db.plannedCigaretteDao.getForPlanId(
+      plan.id,
+    );
     totalSmokes = plannedCigarettes.length;
     smoked = plannedCigarettes
-        .where((c) => c.status == CigarreteStatus.smoked)
+        .where((c) => c.status == CigaretteStatus.smoked)
         .length;
     missed = plannedCigarettes
-        .where((c) => c.status == CigarreteStatus.missed)
+        .where((c) => c.status == CigaretteStatus.skipped)
         .length;
     extras = await db.smokingEventDao.getTodaySmokingEventsCount();
   }

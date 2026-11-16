@@ -1,12 +1,12 @@
 import 'package:dropit/database/database.dart';
-import 'package:dropit/database/tables/planed_cigarrete.dart';
+import 'package:dropit/database/tables/planned_cigarette.dart';
 
-PlanedCigarreteData? nearestPendingCigarette(
-  List<PlanedCigarreteData> cigarettes,
+PlannedCigaretteData? nearestPendingCigarette(
+  List<PlannedCigaretteData> cigarettes,
   DateTime selectedTime,
 ) {
   final pending = cigarettes
-      .where((cigarette) => cigarette.status == CigarreteStatus.planed)
+      .where((cigarette) => cigarette.status == CigaretteStatus.scheduled)
       .toList();
   if (pending.isEmpty) {
     return null;
@@ -14,8 +14,8 @@ PlanedCigarreteData? nearestPendingCigarette(
 
   return pending.reduce(
     (nearest, candidate) =>
-        candidate.planedTime.difference(selectedTime).abs() <
-            nearest.planedTime.difference(selectedTime).abs()
+        candidate.plannedTime.difference(selectedTime).abs() <
+            nearest.plannedTime.difference(selectedTime).abs()
         ? candidate
         : nearest,
   );

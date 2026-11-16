@@ -23,13 +23,13 @@ class SmokingEventDao extends DatabaseAccessor<AppDatabase>
     return (select(smokingEvent)
           ..where(
             (event) =>
-                event.planned.equals(false) &
-                event.timestampt.isBiggerOrEqualValue(start) &
-                event.timestampt.isSmallerThanValue(end),
+                event.plannedCigaretteId.isNull() &
+                event.timestamp.isBiggerOrEqualValue(start) &
+                event.timestamp.isSmallerThanValue(end),
           )
           ..orderBy([
             (event) => OrderingTerm(
-              expression: event.timestampt,
+              expression: event.timestamp,
               mode: OrderingMode.asc,
             ),
           ]))
@@ -57,9 +57,9 @@ class SmokingEventDao extends DatabaseAccessor<AppDatabase>
 
     for (final event in events) {
       final date = DateTime(
-        event.timestampt.year,
-        event.timestampt.month,
-        event.timestampt.day,
+        event.timestamp.year,
+        event.timestamp.month,
+        event.timestamp.day,
       );
 
       eventsPerDay[date] = (eventsPerDay[date] ?? 0) + 1;
@@ -114,9 +114,9 @@ class SmokingEventDao extends DatabaseAccessor<AppDatabase>
     final countQuery = select(smokingEvent)
       ..where(
         (event) =>
-            event.planned.equals(false) &
-            event.timestampt.isBiggerOrEqualValue(todayStart) &
-            event.timestampt.isSmallerThanValue(tomorrowStart),
+            event.plannedCigaretteId.isNull() &
+            event.timestamp.isBiggerOrEqualValue(todayStart) &
+            event.timestamp.isSmallerThanValue(tomorrowStart),
       );
 
     final count = await countQuery.get();

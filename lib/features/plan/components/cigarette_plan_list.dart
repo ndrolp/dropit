@@ -15,11 +15,11 @@ class CigarettePlanList extends StatelessWidget {
     required this.itemKeys,
   });
 
-  final List<PlanedCigarreteData> cigarettes;
+  final List<PlannedCigaretteData> cigarettes;
   final List<SmokingEventData> unplannedEvents;
   final bool loading;
   final Future<void> Function(
-    PlanedCigarreteData cigarette,
+    PlannedCigaretteData cigarette,
     PlanEditResult action,
   )
   onAction;
@@ -53,7 +53,7 @@ class CigarettePlanList extends StatelessWidget {
             PlannedCigaretteTimelineEntry(:final cigarette, :final number) =>
               CigaretteListItem(
                 number: number,
-                plannedTime: cigarette.planedTime,
+                plannedTime: cigarette.plannedTime,
                 actualTime: cigarette.actualTime,
                 status: cigarette.status,
                 notes: cigarette.notes,
@@ -64,7 +64,7 @@ class CigarettePlanList extends StatelessWidget {
               ),
             UnplannedSmokingTimelineEntry(:final event) =>
               UnplannedSmokingEventListItem(
-                smokedAt: event.timestampt,
+                smokedAt: event.timestamp,
                 trigger: event.trigger,
                 notes: event.notes,
                 isLast: isLast,

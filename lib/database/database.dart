@@ -3,12 +3,14 @@ import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../domain/legacy_smoke_links.dart';
+
 import "daos/craving_events_dao.dart";
 import "daos/app_settings_dao.dart";
 import "daos/daily_plan_dao.dart";
 import "daos/fagerstrom_result_dao.dart";
 import "daos/meal_schedule_dao.dart";
-import "daos/planed_cigarrete_dao.dart";
+import "daos/planned_cigarette_dao.dart";
 import "daos/smoking_event_dao.dart";
 import "daos/user_profile_dao.dart";
 import "tables/craving_event.dart";
@@ -16,11 +18,16 @@ import "tables/app_settings.dart";
 import "tables/daily_plan.dart";
 import "tables/fagerstrom_result.dart";
 import "tables/meal_schedule.dart";
-import "tables/planed_cigarrete.dart";
+import "tables/planned_cigarette.dart";
 import "tables/smoking_event.dart";
 import "tables/user_profile.dart";
 
 part 'database.g.dart';
+
+extension SmokingEventKind on SmokingEventData {
+  /// Derived from the link to a Planned cigarette (docs/adr/0001).
+  bool get planned => plannedCigaretteId != null;
+}
 
 final databaseProvider = Provider<AppDatabase>((ref) {
   return AppDatabase();
@@ -33,7 +40,7 @@ final databaseProvider = Provider<AppDatabase>((ref) {
     DailyPlan,
     FagerstromResult,
     MealSchedule,
-    PlanedCigarrete,
+    PlannedCigarette,
     SmokingEvent,
     UserProfile,
   ],
@@ -43,7 +50,7 @@ final databaseProvider = Provider<AppDatabase>((ref) {
     FagerstromResultDao,
     UserProfileDao,
     SmokingEventDao,
-    PlanedCigarreteDao,
+    PlannedCigaretteDao,
     DailyPlanDao,
     MealScheduleDao,
   ],
@@ -52,7 +59,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -79,8 +86,70 @@ class AppDatabase extends _$AppDatabase {
           "ALTER TABLE user_profile ADD COLUMN currency_code TEXT NOT NULL DEFAULT 'EUR'",
         );
       }
+      if (from < 7) {
+        await _linkSmokingEventsToPlannedCigarettes();
+        await customStatement(
+          "UPDATE planed_cigarrete SET status = 'scheduled' WHERE status = 'planed'",
+        );
+        await customStatement(
+          "UPDATE planed_cigarrete SET status = 'skipped' WHERE status = 'missed'",
+        );
+        // Rebuilds smoking_event from the current definition, dropping the
+        // legacy `planned` flag now derived from planned_cigarette_id.
+        await migrator.alterTable(TableMigration(smokingEvent));
+      }
     },
   );
+
+  /// Schema v7: links legacy planned Smoking events and backfills missing
+  /// ones. Uses raw SQL because the generated classes describe v7, not v6.
+  Future<void> _linkSmokingEventsToPlannedCigarettes() async {
+    await customStatement(
+      'ALTER TABLE smoking_event ADD COLUMN planned_cigarette_id INTEGER NULL',
+    );
+    DateTime? date(Object? seconds) => seconds == null
+        ? null
+        : DateTime.fromMillisecondsSinceEpoch((seconds as int) * 1000);
+    final cigarettes = await customSelect(
+      "SELECT id, planed_time, actual_time FROM planed_cigarrete "
+      "WHERE status = 'smoked'",
+    ).get();
+    final events = await customSelect(
+      'SELECT id, timestampt FROM smoking_event WHERE planned = 1',
+    ).get();
+    final result = linkLegacyPlannedSmokes(
+      smokedCigarettes: [
+        for (final row in cigarettes)
+          LegacySmokedCigarette(
+            id: row.data['id'] as int,
+            plannedTime: date(row.data['planed_time'])!,
+            actualTime: date(row.data['actual_time']),
+          ),
+      ],
+      plannedEvents: [
+        for (final row in events)
+          LegacyPlannedEvent(
+            id: row.data['id'] as int,
+            timestamp: date(row.data['timestampt'])!,
+          ),
+      ],
+    );
+    for (final MapEntry(key: eventId, value: cigaretteId)
+        in result.links.entries) {
+      await customStatement(
+        'UPDATE smoking_event SET planned_cigarette_id = ? WHERE id = ?',
+        [cigaretteId, eventId],
+      );
+    }
+    for (final missing in result.backfill) {
+      await customStatement(
+        'INSERT INTO smoking_event '
+        "(timestampt, planned, trigger, notes, planned_cigarette_id) "
+        "VALUES (?, 1, '', '', ?)",
+        [missing.at.millisecondsSinceEpoch ~/ 1000, missing.cigaretteId],
+      );
+    }
+  }
 
   static QueryExecutor _openConnection() {
     return driftDatabase(

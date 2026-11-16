@@ -35,15 +35,15 @@ WeeklyReview buildWeeklyReview({
   for (final event in smokingEvents.where(
     (event) =>
         !event.planned &&
-        !event.timestampt.isBefore(firstDay) &&
-        event.timestampt.isBefore(lastDay),
+        !event.timestamp.isBefore(firstDay) &&
+        event.timestamp.isBefore(lastDay),
   )) {
     final trigger = event.trigger.trim();
     if (trigger.isNotEmpty) {
       eventCounts[trigger] = (eventCounts[trigger] ?? 0) + 1;
     }
-    hourCounts[event.timestampt.hour] =
-        (hourCounts[event.timestampt.hour] ?? 0) + 1;
+    hourCounts[event.timestamp.hour] =
+        (hourCounts[event.timestamp.hour] ?? 0) + 1;
   }
   final trigger = _mostFrequent(eventCounts);
   final hour = _mostFrequent(hourCounts);

@@ -1,8 +1,8 @@
 import 'dart:io';
 
-import 'package:drift/drift.dart' as drift;
 import 'package:dropit/database/database.dart';
-import 'package:dropit/database/tables/planed_cigarrete.dart';
+import 'package:dropit/database/tables/planned_cigarette.dart';
+import 'package:dropit/domain/smoking_tracker.dart';
 import 'package:dropit/l10n/app_localizations.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -11,13 +11,13 @@ import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
 bool shouldSchedulePlanNotification(
-  PlanedCigarreteData cigarette,
+  PlannedCigaretteData cigarette,
   DateTime now,
 ) =>
-    cigarette.status == CigarreteStatus.planed &&
-    cigarette.planedTime.isAfter(now);
+    cigarette.status == CigaretteStatus.scheduled &&
+    cigarette.plannedTime.isAfter(now);
 
-class PlanNotificationService {
+class PlanNotificationService implements PlanNotifications {
   PlanNotificationService._();
 
   static final instance = PlanNotificationService._();
@@ -31,14 +31,16 @@ class PlanNotificationService {
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
   bool _initialized = false;
-  AppDatabase? _database;
+  SmokingTracker? _tracker;
   VoidCallback? _onLogCraving;
 
+  /// [tracker] handles the smoked / skipped / delay notification actions.
   Future<void> initializeAndRequestPermissions(
     AppDatabase database, {
+    required SmokingTracker tracker,
     VoidCallback? onLogCraving,
   }) async {
-    _database = database;
+    _tracker = tracker;
     _onLogCraving = onLogCraving;
     if (_initialized || !(Platform.isAndroid || Platform.isIOS)) return;
 
@@ -111,36 +113,21 @@ class PlanNotificationService {
       _onLogCraving?.call();
       return;
     }
-    final database = _database;
-    if (database == null || id == null || action == null) return;
-    final cigarette = await database.planedCigarreteDao.getById(id);
-    if (cigarette == null || cigarette.status != CigarreteStatus.planed) return;
-
-    switch (action) {
-      case actionSmoked:
-        await database.planedCigarreteDao.updatePlanedCigarrete(
-          cigarette.copyWith(
-            status: CigarreteStatus.smoked,
-            actualTime: drift.Value(DateTime.now()),
-            actionReason: const drift.Value('notification_smoked'),
-          ),
-        );
-      case actionSkipped:
-        await database.planedCigarreteDao.updatePlanedCigarrete(
-          cigarette.copyWith(
-            status: CigarreteStatus.missed,
-            actionReason: const drift.Value('notification_skipped'),
-          ),
-        );
-      case actionDelay:
-        await database.planedCigarreteDao.updatePlanedCigarrete(
-          cigarette.copyWith(
-            planedTime: cigarette.planedTime.add(const Duration(minutes: 15)),
-            actionReason: const drift.Value('notification_delayed_15'),
-          ),
-        );
+    final tracker = _tracker;
+    if (tracker == null || id == null || action == null) return;
+    final resolution = switch (action) {
+      actionSmoked => const Smoked(reason: 'notification_smoked'),
+      actionSkipped => const Skipped(reason: 'notification_skipped'),
+      actionDelay => const Delayed(15, reason: 'notification_delayed_15'),
+      _ => null,
+    };
+    if (resolution == null) return;
+    try {
+      await tracker.resolve(id, resolution);
+    } on ResolutionRejected catch (rejected) {
+      // Already resolved in the app before the notification was tapped.
+      debugPrint('$rejected');
     }
-    await syncPlanNotifications(database);
   }
 
   int? _plannedCigaretteId(String? payload) {
@@ -150,7 +137,8 @@ class PlanNotificationService {
         : null;
   }
 
-  Future<void> syncPlanNotifications(AppDatabase database) async {
+  @override
+  Future<void> sync(AppDatabase database) async {
     if (!_initialized) return;
     final settings = await database.appSettingsDao.getSettings();
     await _plugin.cancelAll();
@@ -158,7 +146,7 @@ class PlanNotificationService {
     final l10n = await _localizations(settings?.localeCode);
     final now = DateTime.now();
     for (final cigarette
-        in await database.planedCigarreteDao.getAllPlanedCigarretes()) {
+        in await database.plannedCigaretteDao.getAllPlannedCigarettes()) {
       if (shouldSchedulePlanNotification(cigarette, now)) {
         await _schedule(cigarette, l10n);
       }
@@ -175,7 +163,7 @@ class PlanNotificationService {
   }
 
   Future<void> _schedule(
-    PlanedCigarreteData cigarette,
+    PlannedCigaretteData cigarette,
     AppLocalizations l10n,
   ) => _plugin.zonedSchedule(
     id: cigarette.id + _notificationIdOffset,
@@ -183,7 +171,7 @@ class PlanNotificationService {
     body: cigarette.notes?.trim().isNotEmpty == true
         ? cigarette.notes
         : l10n.notificationPlanBody,
-    scheduledDate: tz.TZDateTime.from(cigarette.planedTime, tz.local),
+    scheduledDate: tz.TZDateTime.from(cigarette.plannedTime, tz.local),
     notificationDetails: NotificationDetails(
       android: AndroidNotificationDetails(
         _channelId,
