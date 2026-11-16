@@ -81,6 +81,9 @@ class RecordsSavingsChart extends StatelessWidget {
                     bottomTitles: AxisTitles(
                       sideTitles: SideTitles(
                         showTitles: true,
+                        // One label per day; without it the axis asks for
+                        // half steps and each day is labelled twice.
+                        interval: 1,
                         reservedSize: 28,
                         getTitlesWidget: (value, meta) {
                           final index = value.toInt();
@@ -105,6 +108,8 @@ class RecordsSavingsChart extends StatelessWidget {
                           FlSpot(index.toDouble(), values[index]),
                       ],
                       isCurved: true,
+                      // Savings never go below zero.
+                      preventCurveOverShooting: true,
                       color: color,
                       barWidth: 3,
                       dotData: const FlDotData(show: true),
