@@ -137,7 +137,7 @@
   "cumulativeSavings": "Ahorro confirmado acumulado",
   "timeSaved": "tiempo ahorrado",
   "estimatedSavings": "ahorro estimado",
-  "savingsBasedOn": "Basado en {count, plural, =0{ningún cigarrillo omitido} =1{1 cigarrillo omitido} other{{count} cigarrillos omitidos}} sin reemplazar.",
+  "savingsBasedOn": "Frente a tu referencia: {count, plural, =0{aún ningún cigarrillo evitado} =1{1 cigarrillo evitado} other{{count} cigarrillos evitados}} en días terminados.",
   "@savingsBasedOn": {
     "placeholders": {
       "count": {

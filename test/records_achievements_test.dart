@@ -1,6 +1,7 @@
 import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/daily_plan.dart';
 import 'package:dropit/database/tables/planned_cigarette.dart';
+import 'package:dropit/domain/progress_ledger.dart';
 import 'package:dropit/features/statistic/records_achievements.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -37,8 +38,13 @@ void main() {
     );
 
     final achievements = buildRecordsAchievements(
-      now: start.add(const Duration(days: 9, hours: 12)),
-      plans: plans,
+      ledger: buildProgressLedger(
+        now: start.add(const Duration(days: 9, hours: 12)),
+        plans: plans,
+        plannedCigarettes: plannedCigarettes,
+        smokingEvents: const [],
+        profile: null,
+      ),
       plannedCigarettes: plannedCigarettes,
       smokingEvents: const [],
       cravings: cravings,

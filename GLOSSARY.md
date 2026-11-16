@@ -56,7 +56,7 @@ A situation from a fixed shared catalogue (stress, coffee, after a meal…) that
 The user's cigarettes per day before starting, from their profile.
 
 **Savings**:
-Money not spent compared to Baseline: per day, Baseline minus actual Smoking events (never below zero), times the price per cigarette.
+Money not spent compared to Baseline: for each finished, fully resolved day with a Daily plan, Baseline minus that day's Smoking events (never below zero), times the price per cigarette.
 _Avoid_: Saved money from skipped cigarettes
 
 **Smoke-free since**:

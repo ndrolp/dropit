@@ -1,48 +1,9 @@
 import 'package:dropit/database/database.dart';
-import 'package:dropit/database/tables/planned_cigarette.dart';
+import 'package:dropit/domain/progress_ledger.dart';
 
-class DailySmokingRecord {
-  const DailySmokingRecord({
-    required this.date,
-    required this.planned,
-    required this.plannedSmoked,
-    required this.unplannedSmoked,
-    required this.missed,
-    required this.pendingConfirmation,
-    this.hasPlan = false,
-    this.scheduled = 0,
-  });
+export 'package:dropit/domain/progress_ledger.dart' show DailySmokingRecord;
 
-  final DateTime date;
-
-  /// Whether the user had a Daily plan that day. Days without one are not
-  /// tracked, so they are never Smoke-free days and never count toward
-  /// Savings or reduction.
-  final bool hasPlan;
-
-  /// Planned cigarettes still Scheduled (neither resolved nor pending).
-  final int scheduled;
-  final int planned;
-  final int plannedSmoked;
-  final int unplannedSmoked;
-  final int missed;
-  final int pendingConfirmation;
-
-  int get actualSmoked => plannedSmoked + unplannedSmoked;
-
-  /// A tracked day with every Planned cigarette resolved.
-  bool get fullyResolved =>
-      hasPlan && scheduled == 0 && pendingConfirmation == 0;
-
-  /// See GLOSSARY.md: a fully resolved day with zero Smoking events.
-  bool get smokeFree => fullyResolved && actualSmoked == 0;
-  int get netSkipped => (missed - unplannedSmoked).clamp(0, missed);
-  int get confirmedPlanned => planned - pendingConfirmation;
-  int get adherencePercent => confirmedPlanned == 0
-      ? 0
-      : (plannedSmoked / confirmedPlanned * 100).round();
-}
-
+/// The last seven days of the Progress ledger, as the Records page shows it.
 class RecordsAnalytics {
   const RecordsAnalytics({
     required this.records,
@@ -82,101 +43,28 @@ class RecordsAnalytics {
 }
 
 RecordsAnalytics buildRecordsAnalytics({
-  required DateTime now,
-  required List<DailyPlanData> plans,
-  required List<PlannedCigaretteData> plannedCigarettes,
+  required ProgressLedger ledger,
   required List<SmokingEventData> smokingEvents,
 }) {
-  final today = DateTime(now.year, now.month, now.day);
-  final firstDay = today.subtract(const Duration(days: 6));
-  final planById = {for (final plan in plans) plan.id: plan};
-  final records = <DateTime, _MutableDailyRecord>{
-    for (var offset = 0; offset < 7; offset++)
-      firstDay.add(Duration(days: offset)): _MutableDailyRecord(
-        date: firstDay.add(Duration(days: offset)),
-      ),
-  };
+  final records = ledger.lastDays(7);
+  final firstDay = records.first.date;
   final triggerCounts = <String, int>{};
-
-  for (final plan in plans) {
-    final date = _day(plan.date);
-    final record = records[date];
-    if (record != null) {
-      record.hasPlan = true;
-      record.planned += plan.targetCigarettes;
-    }
-  }
-
-  for (final cigarette in plannedCigarettes) {
-    final plan = planById[cigarette.planId];
-    if (plan == null) {
-      continue;
-    }
-    final record = records[_day(plan.date)];
-    if (record == null) {
-      continue;
-    }
-    if (cigarette.status == CigaretteStatus.smoked) {
-      record.plannedSmoked++;
-    } else if (cigarette.status == CigaretteStatus.skipped) {
-      record.missed++;
-    } else if (cigarette.status == CigaretteStatus.pendingConfirmation) {
-      record.pendingConfirmation++;
-    } else if (cigarette.status == CigaretteStatus.scheduled) {
-      record.scheduled++;
-    }
-  }
-
   for (final event in smokingEvents) {
-    if (event.planned) {
-      continue;
-    }
-    final record = records[_day(event.timestamp)];
-    if (record == null) {
-      continue;
-    }
-    record.unplannedSmoked++;
     final trigger = event.trigger.trim();
-    if (trigger.isNotEmpty) {
-      triggerCounts[trigger] = (triggerCounts[trigger] ?? 0) + 1;
+    if (event.planned ||
+        trigger.isEmpty ||
+        event.timestamp.isBefore(firstDay) ||
+        event.timestamp.isAfter(ledger.today.add(const Duration(days: 1)))) {
+      continue;
     }
+    triggerCounts[trigger] = (triggerCounts[trigger] ?? 0) + 1;
   }
-
   final topTrigger = triggerCounts.entries.fold<MapEntry<String, int>?>(
     null,
-    (current, entry) =>
-        current == null || entry.value > current.value ? entry : current,
+    (best, entry) => best == null || entry.value > best.value ? entry : best,
   );
   return RecordsAnalytics(
-    records: records.values.map((record) => record.toImmutable()).toList(),
+    records: records,
     topUnplannedTrigger: topTrigger?.key,
   );
-}
-
-DateTime _day(DateTime date) => DateTime(date.year, date.month, date.day);
-
-class _MutableDailyRecord {
-  _MutableDailyRecord({required this.date});
-
-  final DateTime date;
-  bool hasPlan = false;
-  int scheduled = 0;
-  int planned = 0;
-  int plannedSmoked = 0;
-  int unplannedSmoked = 0;
-  int missed = 0;
-  int pendingConfirmation = 0;
-
-  DailySmokingRecord toImmutable() {
-    return DailySmokingRecord(
-      date: date,
-      planned: planned,
-      plannedSmoked: plannedSmoked,
-      unplannedSmoked: unplannedSmoked,
-      missed: missed,
-      pendingConfirmation: pendingConfirmation,
-      hasPlan: hasPlan,
-      scheduled: scheduled,
-    );
-  }
 }

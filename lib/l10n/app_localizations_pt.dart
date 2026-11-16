@@ -325,11 +325,11 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count cigarros pulados',
-      one: '1 cigarro pulado',
-      zero: 'nenhum cigarro pulado',
+      other: '$count cigarros evitados',
+      one: '1 cigarro evitado',
+      zero: 'nenhum cigarro evitado ainda',
     );
-    return 'Com base em $_temp0 sem reposição.';
+    return 'Em relação à sua referência: $_temp0 em dias concluídos.';
   }
 
   @override

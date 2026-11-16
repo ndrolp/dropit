@@ -137,7 +137,7 @@
   "cumulativeSavings": "Bestätigte Gesamtersparnis",
   "timeSaved": "gewonnene Zeit",
   "estimatedSavings": "geschätzte Ersparnis",
-  "savingsBasedOn": "Basierend auf {count, plural, =0{keiner ausgelassenen Zigarette} =1{1 ausgelassenen Zigarette} other{{count} ausgelassenen Zigaretten}}, die nicht ersetzt wurden.",
+  "savingsBasedOn": "Im Vergleich zu deinem Ausgangswert: {count, plural, =0{noch keine Zigarette vermieden} =1{1 Zigarette vermieden} other{{count} Zigaretten vermieden}} an abgeschlossenen Tagen.",
   "@savingsBasedOn": {
     "placeholders": {
       "count": {

@@ -34,6 +34,12 @@ class TodaySnapshot {
   int get skipped => _count(CigaretteStatus.skipped);
   int get unplanned => unplannedSmokes.length;
 
+  /// Planned cigarettes already smoked or skipped.
+  int get handled => smoked + skipped;
+  int get remaining => target - handled < 0 ? 0 : target - handled;
+  double get progress => target == 0 ? 0 : handled / target;
+  int get progressPercent => (progress * 100).round();
+
   List<PlannedCigaretteData> get scheduled => [
     for (final c in cigarettes)
       if (c.status == CigaretteStatus.scheduled) c,

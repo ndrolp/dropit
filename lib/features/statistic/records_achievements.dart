@@ -1,5 +1,6 @@
 import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/planned_cigarette.dart';
+import 'package:dropit/domain/progress_ledger.dart';
 
 enum AchievementId {
   firstLog,
@@ -86,21 +87,11 @@ SkippedCigaretteProgress buildSkippedCigaretteProgress(
 }
 
 List<Achievement> buildRecordsAchievements({
-  required DateTime now,
-  required List<DailyPlanData> plans,
+  required ProgressLedger ledger,
   required List<PlannedCigaretteData> plannedCigarettes,
   required List<SmokingEventData> smokingEvents,
   required List<CravingEventData> cravings,
 }) {
-  final byPlan = <int, List<PlannedCigaretteData>>{};
-  for (final cigarette in plannedCigarettes) {
-    (byPlan[cigarette.planId] ??= []).add(cigarette);
-  }
-  final unplannedByDay = <DateTime, int>{};
-  for (final event in smokingEvents.where((event) => !event.planned)) {
-    final day = _day(event.timestamp);
-    unplannedByDay[day] = (unplannedByDay[day] ?? 0) + 1;
-  }
   final resolved =
       plannedCigarettes
           .where(
@@ -115,33 +106,11 @@ List<Achievement> buildRecordsAchievements({
           .where((cigarette) => cigarette.status == CigaretteStatus.skipped)
           .toList()
         ..sort((a, b) => a.plannedTime.compareTo(b.plannedTime));
-  final smokeFreeDays = <DateTime>[];
-  final noExtrasDays = <DateTime>[];
-  DateTime? firstNoExtrasDay;
-  final sortedPlans = [...plans]..sort((a, b) => a.date.compareTo(b.date));
-  for (final plan in sortedPlans) {
-    final day = _day(plan.date);
-    if (day.isAfter(_day(now))) continue;
-    final cigarettes = byPlan[plan.id] ?? const [];
-    final hasNoExtras = (unplannedByDay[day] ?? 0) == 0;
-    if (hasNoExtras) {
-      noExtrasDays.add(day);
-      firstNoExtrasDay ??= day;
-    }
-    final isResolved =
-        cigarettes.length >= plan.targetCigarettes &&
-        cigarettes.every(
-          (cigarette) =>
-              cigarette.status != CigaretteStatus.scheduled &&
-              cigarette.status != CigaretteStatus.pendingConfirmation,
-        );
-    final hasNoSmoking = cigarettes.every(
-      (cigarette) => cigarette.status != CigaretteStatus.smoked,
-    );
-    if (isResolved && hasNoSmoking && hasNoExtras) smokeFreeDays.add(day);
-  }
-  final longestStreak = _longestStreak(smokeFreeDays);
-  final longestNoExtrasStreak = _longestStreak(noExtrasDays);
+  bool noUnplanned(DailySmokingRecord day) =>
+      day.hasPlan && day.unplannedSmoked == 0;
+  final longestStreak = ledger.longestStreak((day) => day.smokeFree);
+  final longestNoExtrasStreak = ledger.longestStreak(noUnplanned);
+  final firstNoExtrasDay = ledger.firstDay(noUnplanned);
   final sortedSmokingEvents = [...smokingEvents]
     ..sort((a, b) => a.timestamp.compareTo(b.timestamp));
   final firstEvent = sortedSmokingEvents.isEmpty
@@ -265,23 +234,3 @@ Achievement _streakAchievement(
   (int, DateTime?) streak,
   int days,
 ) => Achievement(id, streak.$1 >= days ? streak.$2 : null);
-
-(int, DateTime?) _longestStreak(List<DateTime> days) {
-  var bestLength = 0;
-  DateTime? bestEnd;
-  var length = 0;
-  DateTime? previous;
-  for (final day in days) {
-    length = previous != null && day.difference(previous).inDays == 1
-        ? length + 1
-        : 1;
-    if (length > bestLength) {
-      bestLength = length;
-      bestEnd = day;
-    }
-    previous = day;
-  }
-  return (bestLength, bestEnd);
-}
-
-DateTime _day(DateTime value) => DateTime(value.year, value.month, value.day);

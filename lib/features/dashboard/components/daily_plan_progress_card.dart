@@ -1,16 +1,16 @@
-import 'package:dropit/features/dashboard/dashboard_metrics.dart';
+import 'package:dropit/domain/today_snapshot.dart';
 import 'package:dropit/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 class DailyPlanProgressCard extends StatelessWidget {
-  const DailyPlanProgressCard({super.key, required this.metrics});
+  const DailyPlanProgressCard({super.key, required this.today});
 
-  final DashboardMetrics metrics;
+  final TodaySnapshot today;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    if (metrics.planned == 0) {
+    if (today.target == 0) {
       return Card(
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -64,7 +64,7 @@ class DailyPlanProgressCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '${metrics.progressPercent}%',
+                  '${today.progressPercent}%',
                   style: Theme.of(context).textTheme.titleMedium
                       ?.copyWith(fontWeight: FontWeight.bold),
                 ),
@@ -75,7 +75,7 @@ class DailyPlanProgressCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(8),
               child: LinearProgressIndicator(
                 minHeight: 10,
-                value: metrics.progress,
+                value: today.progress,
                 backgroundColor: Theme.of(context)
                     .colorScheme
                     .surfaceContainerHighest,
@@ -84,7 +84,7 @@ class DailyPlanProgressCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              l10n.resolvedCigarettes(metrics.handled, metrics.planned),
+              l10n.resolvedCigarettes(today.handled, today.target),
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 18),
@@ -99,7 +99,7 @@ class DailyPlanProgressCard extends StatelessWidget {
                       width: itemWidth,
                       child: _PlanStat(
                         label: l10n.smoked,
-                        value: metrics.smoked,
+                        value: today.smoked,
                         color: Theme.of(context).colorScheme.error,
                       ),
                     ),
@@ -107,7 +107,7 @@ class DailyPlanProgressCard extends StatelessWidget {
                       width: itemWidth,
                       child: _PlanStat(
                         label: l10n.skipped,
-                        value: metrics.missed,
+                        value: today.skipped,
                         color: Theme.of(context).colorScheme.primary,
                       ),
                     ),
@@ -115,7 +115,7 @@ class DailyPlanProgressCard extends StatelessWidget {
                       width: itemWidth,
                       child: _PlanStat(
                         label: l10n.extras,
-                        value: metrics.unplanned,
+                        value: today.unplanned,
                         color: Theme.of(context).colorScheme.tertiary,
                       ),
                     ),
@@ -123,7 +123,7 @@ class DailyPlanProgressCard extends StatelessWidget {
                       width: itemWidth,
                       child: _PlanStat(
                         label: l10n.pending,
-                        value: metrics.remaining,
+                        value: today.remaining,
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),

@@ -1,6 +1,7 @@
 import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/daily_plan.dart';
 import 'package:dropit/database/tables/planned_cigarette.dart';
+import 'package:dropit/domain/progress_ledger.dart';
 import 'package:dropit/features/statistic/records_analytics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -11,7 +12,7 @@ void main() {
   test(
     'compares planned and actual smoking without double-counting planned logs',
     () {
-      final analytics = buildRecordsAnalytics(
+      final analytics = analyticsFrom(
         now: now,
         plans: [
           DailyPlanData(
@@ -63,7 +64,7 @@ void main() {
   );
 
   test('excludes unconfirmed cigarettes from adherence and skipped totals', () {
-    final analytics = buildRecordsAnalytics(
+    final analytics = analyticsFrom(
       now: now,
       plans: [
         DailyPlanData(
@@ -103,7 +104,7 @@ void main() {
   });
 
   test('returns a complete seven-day window and ignores older records', () {
-    final analytics = buildRecordsAnalytics(
+    final analytics = analyticsFrom(
       now: now,
       plans: [
         DailyPlanData(
@@ -123,21 +124,8 @@ void main() {
     expect(analytics.totalPlanned, 0);
   });
 
-  test('calculates net daily skips without counting extras as savings', () {
-    final record = DailySmokingRecord(
-      date: DateTime(2026, 10, 7),
-      planned: 5,
-      plannedSmoked: 1,
-      unplannedSmoked: 2,
-      missed: 3,
-      pendingConfirmation: 0,
-    );
-
-    expect(record.netSkipped, 1);
-  });
-
   test('marks which days had a Daily plan and what is still Scheduled', () {
-    final analytics = buildRecordsAnalytics(
+    final analytics = analyticsFrom(
       now: now,
       plans: [
         DailyPlanData(
@@ -166,3 +154,19 @@ void main() {
     expect(analytics.records.first.smokeFree, isFalse);
   });
 }
+
+RecordsAnalytics analyticsFrom({
+  required DateTime now,
+  required List<DailyPlanData> plans,
+  required List<PlannedCigaretteData> plannedCigarettes,
+  required List<SmokingEventData> smokingEvents,
+}) => buildRecordsAnalytics(
+  ledger: buildProgressLedger(
+    now: now,
+    plans: plans,
+    plannedCigarettes: plannedCigarettes,
+    smokingEvents: smokingEvents,
+    profile: null,
+  ),
+  smokingEvents: smokingEvents,
+);
