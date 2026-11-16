@@ -1,5 +1,7 @@
 import 'package:dropit/app/route_activation.dart';
 import 'package:dropit/database/database.dart';
+import 'package:dropit/domain/clock.dart';
+import 'package:dropit/domain/progress_ledger.dart';
 import 'package:dropit/features/statistic/components/records_daily_chart.dart';
 import 'package:dropit/features/statistic/components/records_achievements_card.dart';
 import 'package:dropit/features/statistic/components/records_insight_card.dart';
@@ -49,22 +51,19 @@ class _RecordsPageState extends ConsumerState<RecordsPage> {
     _loadingRecords = true;
     final database = ref.read(databaseProvider);
     try {
-      final plans = await database.dailyPlanDao.getAllDailyPlans();
+      final now = ref.read(clockProvider)();
+      final ledger = await loadProgressLedger(database, now);
       final plannedCigarettes = await database.plannedCigaretteDao
           .getAllPlannedCigarettes();
       final smokingEvents = await database.smokingEventDao
           .getAllSmokingEvents();
       final cravings = await database.cravingEventsDao.getAllCravingEvents();
       final analytics = buildRecordsAnalytics(
-        now: DateTime.now(),
-        plans: plans,
-        plannedCigarettes: plannedCigarettes,
+        ledger: ledger,
         smokingEvents: smokingEvents,
       );
-      final profile = await database.userProfileDao.getLastUserProfile();
       final achievements = buildRecordsAchievements(
-        now: DateTime.now(),
-        plans: plans,
+        ledger: ledger,
         plannedCigarettes: plannedCigarettes,
         smokingEvents: smokingEvents,
         cravings: cravings,
@@ -73,11 +72,11 @@ class _RecordsPageState extends ConsumerState<RecordsPage> {
         plannedCigarettes,
       );
       final weeklyReview = buildWeeklyReview(
-        analytics: analytics,
-        baselineCigarettesPerDay: profile?.cigarettesPerDay ?? 0,
+        ledger: ledger,
         smokingEvents: smokingEvents,
         achievements: achievements,
       );
+      final profile = await database.userProfileDao.getLastUserProfile();
       if (!mounted) {
         return;
       }
@@ -86,9 +85,7 @@ class _RecordsPageState extends ConsumerState<RecordsPage> {
         _achievements = achievements;
         _skippedCigaretteProgress = skippedCigaretteProgress;
         _weeklyReview = weeklyReview;
-        _pricePerCigarette = profile == null || profile.cigarettesPerPack == 0
-            ? 0
-            : profile.pricePerPack / profile.cigarettesPerPack;
+        _pricePerCigarette = ledger.pricePerCigarette;
         _currencyCode = profile?.currencyCode ?? 'EUR';
         _loading = false;
       });

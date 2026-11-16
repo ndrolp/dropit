@@ -1,4 +1,3 @@
-import 'package:dropit/features/dashboard/dashboard_metrics.dart';
 import 'package:dropit/core/models/currency.dart';
 import 'package:dropit/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -6,11 +5,17 @@ import 'package:flutter/material.dart';
 class DashboardSavingsCard extends StatelessWidget {
   const DashboardSavingsCard({
     super.key,
-    required this.metrics,
+    required this.avoided,
+    required this.savings,
     this.currencyCode = 'EUR',
   });
 
-  final DashboardMetrics metrics;
+  /// Rough time one cigarette takes, for the "time saved" figure.
+  static const minutesPerCigarette = 5;
+
+  /// Cigarettes avoided compared to Baseline over finished tracked days.
+  final int avoided;
+  final double savings;
   final String currencyCode;
 
   @override
@@ -41,7 +46,7 @@ class DashboardSavingsCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: _SavingsValue(
-                    value: '${metrics.timeSavedMinutes} min',
+                    value: '${avoided * minutesPerCigarette} min',
                     label: l10n.timeSaved,
                     icon: Icons.timer_outlined,
                     color: colors.primary,
@@ -55,7 +60,7 @@ class DashboardSavingsCard extends StatelessWidget {
                 Expanded(
                   child: _SavingsValue(
                     value: formatCurrency(
-                      amount: metrics.moneySaved,
+                      amount: savings,
                       currencyCode: currencyCode,
                       locale: Localizations.localeOf(context).toString(),
                     ),
@@ -68,7 +73,7 @@ class DashboardSavingsCard extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              l10n.savingsBasedOn(metrics.netSkipped),
+              l10n.savingsBasedOn(avoided),
               style: Theme.of(context).textTheme.bodySmall
                   ?.copyWith(color: colors.onSurfaceVariant),
             ),

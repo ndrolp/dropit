@@ -324,11 +324,11 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count skipped cigarettes',
-      one: '1 skipped cigarette',
-      zero: 'no skipped cigarettes',
+      other: '$count cigarettes avoided',
+      one: '1 cigarette avoided',
+      zero: 'no cigarettes avoided yet',
     );
-    return 'Based on $_temp0 not replaced.';
+    return 'Compared to your baseline: $_temp0 on finished days.';
   }
 
   @override

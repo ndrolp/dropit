@@ -4,8 +4,8 @@ import 'package:dropit/core/components/page_loading_placeholder.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/domain/clock.dart';
 import 'package:dropit/domain/smoking_tracker_provider.dart';
+import 'package:dropit/domain/progress_ledger.dart';
 import 'package:dropit/domain/today_snapshot.dart';
-import 'package:dropit/database/tables/planned_cigarette.dart';
 import 'package:dropit/features/dashboard/components/dashboard_savings_card.dart';
 import 'package:dropit/features/dashboard/components/dashboard_insights_card.dart';
 import 'package:dropit/features/dashboard/components/daily_plan_progress_card.dart';
@@ -13,7 +13,6 @@ import 'package:dropit/features/dashboard/components/pending_confirmations_card.
 import 'package:dropit/features/dashboard/components/health_progress_card.dart';
 import 'package:dropit/features/dashboard/health_progress.dart';
 import 'package:dropit/features/dashboard/dashboard_insights.dart';
-import 'package:dropit/features/dashboard/dashboard_metrics.dart';
 import 'package:dropit/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,12 +26,10 @@ class DashboardPage extends ConsumerStatefulWidget {
 }
 
 class _DashboardPageState extends ConsumerState<DashboardPage> {
-  DashboardMetrics? _metrics;
+  TodaySnapshot? _today;
+  ProgressLedger? _ledger;
   DashboardInsights? _insights;
   HealthProgress? _healthProgress;
-  DateTime? _now;
-  int _pendingConfirmations = 0;
-  String _currencyCode = 'EUR';
   bool _loading = true;
   bool _loadingDashboard = false;
 
@@ -57,49 +54,26 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
       final now = ref.read(clockProvider)();
       await ref.read(smokingTrackerProvider).startDay();
       final today = await loadTodaySnapshot(database, now);
-      // All-time history: moves into the Progress ledger (#4).
-      final allPlannedCigarettes = await database.plannedCigaretteDao
-          .getAllPlannedCigarettes();
-      final allSmokingEvents = await database.smokingEventDao
-          .getAllSmokingEvents();
-      final allPlans = await database.dailyPlanDao.getAllDailyPlans();
-      final metrics = DashboardMetrics(
-        planned: today.target,
-        smoked: today.smoked,
-        missed: today.skipped,
-        unplanned: today.unplanned,
-        pricePerCigarette: today.pricePerCigarette,
-        cumulativeMissed: allPlannedCigarettes
-            .where((cigarette) => cigarette.status == CigaretteStatus.skipped)
-            .length,
-        cumulativeUnplanned: allSmokingEvents
-            .where((event) => !event.planned)
-            .length,
-      );
+      final ledger = await loadProgressLedger(database, now);
       final insights = buildDashboardInsights(
         now: now,
         todayCigarettes: today.cigarettes,
-        allSmokingEvents: allSmokingEvents,
+        allSmokingEvents: await database.smokingEventDao.getAllSmokingEvents(),
         targetDate: today.profile?.targetDate,
       );
       final healthProgress = buildHealthProgress(
         now: now,
-        targetDate: today.profile?.targetDate,
-        smokeFreePlanDates: allPlans
-            .where((dailyPlan) => dailyPlan.targetCigarettes == 0)
-            .map((dailyPlan) => dailyPlan.date),
+        smokeFreeSince: ledger.smokeFreeSince,
       );
 
       if (!mounted) {
         return;
       }
       setState(() {
-        _metrics = metrics;
+        _today = today;
+        _ledger = ledger;
         _insights = insights;
         _healthProgress = healthProgress;
-        _now = now;
-        _pendingConfirmations = today.pendingConfirmations;
-        _currencyCode = today.currencyCode;
         _loading = false;
       });
     } on Exception catch (error, stackTrace) {
@@ -118,13 +92,17 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final metrics = _metrics;
+    final today = _today;
+    final ledger = _ledger;
     final insights = _insights;
     final healthProgress = _healthProgress;
     if (_loading) {
       return const PageLoadingPlaceholder();
     }
-    if (metrics == null || insights == null || healthProgress == null) {
+    if (today == null ||
+        ledger == null ||
+        insights == null ||
+        healthProgress == null) {
       return Center(child: Text(l10n.todaySummaryError));
     }
 
@@ -145,25 +123,29 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
             style: Theme.of(context).textTheme.bodyMedium,
           ),
           const SizedBox(height: 20),
-          DashboardSavingsCard(metrics: metrics, currencyCode: _currencyCode),
+          DashboardSavingsCard(
+            avoided: ledger.avoided(),
+            savings: ledger.savings(),
+            currencyCode: today.currencyCode,
+          ),
           const SizedBox(height: 12),
           HealthProgressCard(progress: healthProgress),
           const SizedBox(height: 12),
           HealthInspirationCard(
             daysSmokeFree: healthProgress.daysSmokeFree,
-            netSkipped: metrics.netSkipped,
+            avoided: ledger.avoided(),
           ),
           const SizedBox(height: 12),
-          if (_pendingConfirmations > 0) ...[
+          if (today.pendingConfirmations > 0) ...[
             PendingConfirmationsCard(
-              count: _pendingConfirmations,
+              count: today.pendingConfirmations,
               onReview: () => context.go(Routes.nestedPendingConfirmations),
             ),
             const SizedBox(height: 16),
           ],
-          DailyPlanProgressCard(metrics: metrics),
+          DailyPlanProgressCard(today: today),
           const SizedBox(height: 12),
-          DashboardInsightsCard(insights: insights, now: _now!),
+          DashboardInsightsCard(insights: insights, now: today.now),
         ],
       ),
     );

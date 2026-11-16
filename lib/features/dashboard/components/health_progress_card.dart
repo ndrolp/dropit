@@ -67,19 +67,21 @@ class HealthInspirationCard extends StatelessWidget {
   const HealthInspirationCard({
     super.key,
     required this.daysSmokeFree,
-    required this.netSkipped,
+    required this.avoided,
   });
 
   final int? daysSmokeFree;
-  final int netSkipped;
+
+  /// Cigarettes avoided compared to Baseline.
+  final int avoided;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final inspiration = switch ((daysSmokeFree, netSkipped)) {
+    final inspiration = switch ((daysSmokeFree, avoided)) {
       (final days?, _) when days >= 14 => l10n.healthInspirationWeeks,
       (final days?, _) when days >= 1 => l10n.healthInspirationToday,
-      (_, final skipped) when skipped > 0 => l10n.healthInspirationReduction,
+      (_, final avoided) when avoided > 0 => l10n.healthInspirationReduction,
       _ => l10n.healthInspirationStart,
     };
     final colors = Theme.of(context).colorScheme;

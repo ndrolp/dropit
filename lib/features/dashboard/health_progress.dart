@@ -14,26 +14,14 @@ class HealthProgress {
   final HealthMilestoneId? nextMilestone;
 }
 
+/// Health milestones measured from Smoke-free since, in full 24-hour
+/// periods without smoking.
 HealthProgress buildHealthProgress({
   required DateTime now,
-  required DateTime? targetDate,
-  required Iterable<DateTime> smokeFreePlanDates,
+  required DateTime? smokeFreeSince,
 }) {
-  final today = DateTime(now.year, now.month, now.day);
-  final eligibleTarget = targetDate == null
-      ? null
-      : DateTime(targetDate.year, targetDate.month, targetDate.day);
-  final zeroTargetStart = smokeFreePlanDates
-      .map((date) => DateTime(date.year, date.month, date.day))
-      .where((date) => !date.isAfter(today))
-      .fold<DateTime?>(null, (first, date) {
-        if (first == null || date.isBefore(first)) return date;
-        return first;
-      });
-  final start = eligibleTarget != null && !eligibleTarget.isAfter(today)
-      ? eligibleTarget
-      : zeroTargetStart;
-  if (start == null) {
+  final start = smokeFreeSince;
+  if (start == null || start.isAfter(now)) {
     return const HealthProgress(
       smokeFreeSince: null,
       daysSmokeFree: null,
@@ -41,7 +29,7 @@ HealthProgress buildHealthProgress({
       nextMilestone: null,
     );
   }
-  final days = today.difference(start).inDays + 1;
+  final days = now.difference(start).inHours ~/ 24;
   final completed = <HealthMilestoneId>[
     if (days >= 1) HealthMilestoneId.firstDay,
     if (days >= 14) HealthMilestoneId.firstWeeks,

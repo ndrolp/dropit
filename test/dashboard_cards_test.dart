@@ -2,18 +2,42 @@ import 'package:dropit/features/dashboard/components/dashboard_insights_card.dar
 import 'package:dropit/features/dashboard/components/dashboard_savings_card.dart';
 import 'package:dropit/features/dashboard/components/daily_plan_progress_card.dart';
 import 'package:dropit/features/dashboard/dashboard_insights.dart';
-import 'package:dropit/features/dashboard/dashboard_metrics.dart';
+import 'package:dropit/database/database.dart';
+import 'package:dropit/database/tables/daily_plan.dart';
+import 'package:dropit/database/tables/planned_cigarette.dart';
+import 'package:dropit/domain/today_snapshot.dart';
 import 'package:dropit/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  const metrics = DashboardMetrics(
-    planned: 12,
-    smoked: 3,
-    missed: 5,
-    unplanned: 1,
-    pricePerCigarette: 0.45,
+  final now = DateTime(2026, 10, 1, 12);
+  final today = TodaySnapshot(
+    now: now,
+    plan: DailyPlanData(
+      id: 1,
+      date: now,
+      status: Status.inProgress,
+      targetCigarettes: 12,
+    ),
+    cigarettes: [
+      for (var i = 0; i < 12; i++)
+        PlannedCigaretteData(
+          id: i + 1,
+          planId: 1,
+          plannedTime: now,
+          status: i < 3
+              ? CigaretteStatus.smoked
+              : i < 8
+              ? CigaretteStatus.skipped
+              : CigaretteStatus.scheduled,
+        ),
+    ],
+    unplannedSmokes: [
+      SmokingEventData(id: 1, timestamp: now, trigger: '', notes: ''),
+    ],
+    pendingConfirmations: 0,
+    profile: null,
   );
 
   testWidgets('savings card fits a narrow phone screen', (tester) async {
@@ -31,7 +55,7 @@ void main() {
           body: SingleChildScrollView(
             child: Padding(
               padding: EdgeInsets.all(20),
-              child: DashboardSavingsCard(metrics: metrics),
+              child: DashboardSavingsCard(avoided: 128, savings: 57.6),
             ),
           ),
         ),
@@ -48,15 +72,15 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(
-      const MaterialApp(
-        locale: Locale('es'),
+      MaterialApp(
+        locale: const Locale('es'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: SingleChildScrollView(
             child: Padding(
-              padding: EdgeInsets.all(20),
-              child: DailyPlanProgressCard(metrics: metrics),
+              padding: const EdgeInsets.all(20),
+              child: DailyPlanProgressCard(today: today),
             ),
           ),
         ),

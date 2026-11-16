@@ -1,109 +1,66 @@
-import 'package:dropit/features/statistic/records_analytics.dart';
+import 'package:dropit/database/database.dart';
+import 'package:dropit/database/tables/daily_plan.dart';
+import 'package:dropit/domain/progress_ledger.dart';
 import 'package:dropit/features/statistic/weekly_review.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  final today = DateTime(2026, 10, 7);
+  final today = DateTime(2026, 10, 10);
 
-  /// Seven days ending today; [day] builds the record for offset 0..6.
-  WeeklyReview review(
-    DailySmokingRecord Function(DateTime date, int offset) day, {
-    int baseline = 10,
-  }) => buildWeeklyReview(
-    analytics: RecordsAnalytics(
-      records: [
-        for (var offset = 0; offset < 7; offset++)
-          day(today.subtract(Duration(days: 6 - offset)), offset),
-      ],
-      topUnplannedTrigger: null,
-    ),
-    baselineCigarettesPerDay: baseline,
-    smokingEvents: const [],
-    achievements: const [],
-  );
-
-  DailySmokingRecord untracked(DateTime date) => DailySmokingRecord(
-    date: date,
-    planned: 0,
-    plannedSmoked: 0,
-    unplannedSmoked: 0,
-    missed: 0,
-    pendingConfirmation: 0,
-  );
-
-  DailySmokingRecord tracked(
-    DateTime date, {
-    int smoked = 0,
-    int unplanned = 0,
-    int scheduled = 0,
-    int pending = 0,
-  }) => DailySmokingRecord(
-    date: date,
-    hasPlan: true,
-    planned: 4,
-    plannedSmoked: smoked,
-    unplannedSmoked: unplanned,
-    missed: 4 - smoked - scheduled - pending,
-    pendingConfirmation: pending,
-    scheduled: scheduled,
-  );
-
-  test('days without a Daily plan are neither smoke-free nor reduction', () {
-    final result = review((date, _) => untracked(date));
-
-    expect(result.smokeFreeStreak, 0);
-    expect(result.reduction, 0);
-  });
-
-  test('today in progress neither extends nor breaks the streak', () {
-    final result = review(
-      (date, offset) => offset == 6
-          ? tracked(date, scheduled: 4)
-          : offset >= 3
-          ? tracked(date)
-          : untracked(date),
+  test('reads reduction and streak from the ledger and finds the hardest '
+      'unplanned trigger and hour this week', () {
+    final plans = [
+      for (var back = 3; back >= 0; back--)
+        DailyPlanData(
+          id: back + 1,
+          date: today.subtract(Duration(days: back)),
+          status: Status.inProgress,
+          targetCigarettes: 0,
+        ),
+    ];
+    SmokingEventData smoke(
+      int id,
+      DateTime at,
+      String trigger, {
+      int? planned,
+    }) => SmokingEventData(
+      id: id,
+      timestamp: at,
+      plannedCigaretteId: planned,
+      trigger: trigger,
+      notes: '',
+    );
+    final events = [
+      smoke(1, today.subtract(const Duration(days: 2, hours: -21)), 'Stress'),
+      smoke(2, today.subtract(const Duration(days: 9)), 'Coffee'),
+      smoke(
+        3,
+        today.subtract(const Duration(days: 1, hours: -9)),
+        'Coffee',
+        planned: 1,
+      ),
+    ];
+    final ledger = buildProgressLedger(
+      now: today.add(const Duration(hours: 12)),
+      plans: plans,
+      plannedCigarettes: const [],
+      smokingEvents: events,
+      profile: null,
     );
 
-    expect(result.smokeFreeStreak, 3);
-  });
-
-  test('a smoke today breaks the streak even before the day is resolved', () {
-    final result = review(
-      (date, offset) => offset == 6
-          ? tracked(date, unplanned: 1, scheduled: 3)
-          : tracked(date),
+    final review = buildWeeklyReview(
+      ledger: ledger,
+      smokingEvents: events,
+      achievements: const [],
     );
 
-    expect(result.smokeFreeStreak, 0);
-  });
-
-  test('a day with a Pending confirmation or a smoke breaks the streak', () {
     expect(
-      review(
-        (date, offset) =>
-            offset == 4 ? tracked(date, pending: 1) : tracked(date),
-      ).smokeFreeStreak,
-      2,
+      review.reduction,
+      ledger.avoided(from: ledger.lastDays(7).first.date),
     );
-    expect(
-      review(
-        (date, offset) =>
-            offset == 5 ? tracked(date, smoked: 1) : tracked(date),
-      ).smokeFreeStreak,
-      1,
-    );
-  });
-
-  test('reduction counts finished tracked days, at least zero per day', () {
-    final result = review(
-      (date, offset) => switch (offset) {
-        0 || 1 => untracked(date),
-        2 => tracked(date, smoked: 4, unplanned: 8), // 12 > baseline → 0
-        6 => tracked(date, scheduled: 4), // today: not finished
-        _ => tracked(date, smoked: 2), // 10 - 2 = 8 each, three days
-      },
-    );
-
-    expect(result.reduction, 24);
+    expect(review.smokeFreeStreak, ledger.currentStreak);
+    expect(review.hardestTrigger, 'Stress');
+    expect(review.hardestHour, 21);
+    expect(review.recommendation, WeeklyRecommendation.triggerSupport);
   });
 }

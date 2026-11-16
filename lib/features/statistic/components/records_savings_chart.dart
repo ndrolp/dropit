@@ -21,7 +21,7 @@ class RecordsSavingsChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final values = [
-      for (final record in records) record.netSkipped * pricePerCigarette,
+      for (final record in records) record.avoided * pricePerCigarette,
     ];
     final maxValue = values.fold<double>(
       1,

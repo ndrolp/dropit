@@ -683,7 +683,7 @@ abstract class AppLocalizations {
   /// No description provided for @savingsBasedOn.
   ///
   /// In en, this message translates to:
-  /// **'Based on {count, plural, =0{no skipped cigarettes} =1{1 skipped cigarette} other{{count} skipped cigarettes}} not replaced.'**
+  /// **'Compared to your baseline: {count, plural, =0{no cigarettes avoided yet} =1{1 cigarette avoided} other{{count} cigarettes avoided}} on finished days.'**
   String savingsBasedOn(int count);
 
   /// No description provided for @moreDataToday.
