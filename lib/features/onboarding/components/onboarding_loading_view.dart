@@ -17,14 +17,15 @@ class OnboardingLoadingView extends StatelessWidget {
             Container(
               width: 88,
               height: 88,
-              decoration: const BoxDecoration(
-                color: AppColors.greenLight,
+              decoration: BoxDecoration(
+                color: Pastels.of(context).mint.fill,
                 shape: BoxShape.circle,
+                border: Border.all(color: Pastels.of(context).mint.border),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.smoke_free_outlined,
                 size: 44,
-                color: AppColors.green,
+                color: Pastels.of(context).mint.ink,
               ),
             ),
             const SizedBox(height: 24),
@@ -38,8 +39,9 @@ class OnboardingLoadingView extends StatelessWidget {
             Text(
               l10n.loadingDescription,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(color: AppColors.textSecondary),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: 28),
             Container(

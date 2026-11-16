@@ -82,17 +82,23 @@ class DashboardPage extends ConsumerWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
         children: [
-          Text(
-            l10n.today,
-            style: Theme.of(context).textTheme.displaySmall
-                ?.copyWith(fontWeight: FontWeight.w700),
-          ),
+          Text(l10n.today, style: Theme.of(context).textTheme.displayMedium),
           const SizedBox(height: 4),
           Text(
             l10n.todaySubtitle,
-            style: Theme.of(context).textTheme.bodyMedium,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 20),
+          // Needs the user's action, so it leads the screen.
+          if (today.pendingConfirmations > 0) ...[
+            PendingConfirmationsCard(
+              count: today.pendingConfirmations,
+              onReview: () => context.go(Routes.nestedPendingConfirmations),
+            ),
+            const SizedBox(height: 12),
+          ],
           DashboardSavingsCard(
             avoided: ledger.avoided(),
             savings: ledger.savings(),
@@ -106,13 +112,6 @@ class DashboardPage extends ConsumerWidget {
             avoided: ledger.avoided(),
           ),
           const SizedBox(height: 12),
-          if (today.pendingConfirmations > 0) ...[
-            PendingConfirmationsCard(
-              count: today.pendingConfirmations,
-              onReview: () => context.go(Routes.nestedPendingConfirmations),
-            ),
-            const SizedBox(height: 16),
-          ],
           DailyPlanProgressCard(today: today),
           const SizedBox(height: 12),
           DashboardInsightsCard(insights: insights, now: today.now),

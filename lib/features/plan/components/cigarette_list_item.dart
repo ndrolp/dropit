@@ -1,6 +1,7 @@
 import 'package:dropit/core/models/planner_advice.dart';
 import 'package:dropit/app/theme.dart';
 import 'package:dropit/database/tables/planned_cigarette.dart';
+import 'package:dropit/features/plan/components/plan_timeline_row.dart';
 import 'package:dropit/features/plan/plan_edit_action.dart';
 import 'package:dropit/l10n/app_localizations.dart';
 import 'package:dropit/domain/trigger.dart';
@@ -10,7 +11,11 @@ class CigaretteListItem extends StatelessWidget {
   final int number;
   final DateTime plannedTime;
   final DateTime? actualTime;
-  final bool isLast;
+  final RailConnector above;
+  final RailConnector below;
+
+  /// Whether this is the Next cigarette.
+  final bool isNext;
   final ValueChanged<PlanEditResult>? onAction;
   final CigaretteStatus status;
   final String? notes;
@@ -20,7 +25,9 @@ class CigaretteListItem extends StatelessWidget {
     required this.number,
     required this.plannedTime,
     this.actualTime,
-    required this.isLast,
+    required this.above,
+    required this.below,
+    this.isNext = false,
     required this.status,
     this.notes,
     this.onAction,
@@ -28,19 +35,14 @@ class CigaretteListItem extends StatelessWidget {
 
   bool get _hasNotes => notes?.trim().isNotEmpty ?? false;
 
-  Color _statusColor(BuildContext context) {
-    switch (status) {
-      case CigaretteStatus.smoked:
-        return Theme.of(context).colorScheme.error;
-
-      case CigaretteStatus.skipped:
-        return Theme.of(context).colorScheme.primary;
-      case CigaretteStatus.pendingConfirmation:
-        return Theme.of(context).colorScheme.outline;
-
-      case CigaretteStatus.scheduled:
-        return Theme.of(context).colorScheme.onSurfaceVariant;
-    }
+  StatusTone _statusTone(BuildContext context) {
+    final colors = StatusColors.of(context);
+    return switch (status) {
+      CigaretteStatus.smoked => colors.smoked,
+      CigaretteStatus.skipped => colors.skipped,
+      CigaretteStatus.pendingConfirmation => colors.pending,
+      CigaretteStatus.scheduled => colors.scheduled,
+    };
   }
 
   String _formatTimeValue(DateTime value) =>
@@ -49,15 +51,15 @@ class CigaretteListItem extends StatelessWidget {
   IconData _statusIcon() {
     switch (status) {
       case CigaretteStatus.smoked:
-        return Icons.check;
+        return Icons.smoking_rooms_rounded;
 
       case CigaretteStatus.skipped:
-        return Icons.close;
+        return Icons.check_rounded;
       case CigaretteStatus.pendingConfirmation:
-        return Icons.help_outline;
+        return Icons.question_mark_rounded;
 
       case CigaretteStatus.scheduled:
-        return Icons.schedule;
+        return Icons.schedule_rounded;
     }
   }
 
@@ -148,7 +150,8 @@ class CigaretteListItem extends StatelessWidget {
                 const SizedBox(height: 16),
 
                 _ActionTile(
-                  icon: Icons.smoking_rooms,
+                  tone: StatusColors.of(context).smoked,
+                  icon: Icons.smoking_rooms_rounded,
                   title: l10n.smokedIt,
                   subtitle: l10n.smokedThisCigarette,
                   onTap: () {
@@ -157,7 +160,8 @@ class CigaretteListItem extends StatelessWidget {
                 ),
 
                 _ActionTile(
-                  icon: Icons.close,
+                  tone: StatusColors.of(context).skipped,
+                  icon: Icons.check_rounded,
                   title: l10n.didNotSmoke,
                   subtitle: l10n.choseNotToSmoke,
                   onTap: () {
@@ -288,186 +292,120 @@ class CigaretteListItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     final localizedNotes = PlannerAdvice.localize(l10n, notes);
-    final color = _statusColor(context);
+    final tone = _statusTone(context);
     final isPending = status == CigaretteStatus.scheduled;
     final statusSubtitle = _statusSubtitle(l10n);
 
-    return IntrinsicHeight(
+    return PlanTimelineRow(
+      time: _formatTime(),
+      tone: tone,
+      icon: _statusIcon(),
+      above: above,
+      below: below,
+      highlighted: isNext,
+      emphasiseTime: !isPending,
+      onTap: isPending ? () => _showActionModal(context) : null,
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // TIME
           Expanded(
-            flex: 2,
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.only(right: 12),
-                child: Text(
-                  _formatTime(),
-                  textAlign: TextAlign.right,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: isPending
-                        ? Theme.of(context).colorScheme.onSurface
-                        : color,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ),
-          ),
-
-          // TIMELINE
-          SizedBox(
-            width: 32,
-            child: Stack(
-              alignment: Alignment.center,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // LINE
-                if (!isLast)
-                  Positioned(
-                    top: 0,
-                    bottom: 0,
-                    child: Container(width: 2, color: color.withAlpha(100)),
-                  ),
-
-                // CIRCLE
-                Container(
-                  width: 14,
-                  height: 14,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: color,
-                  ),
-                  child: Icon(_statusIcon(), size: 10, color: Colors.white),
-                ),
-              ],
-            ),
-          ),
-
-          // CIGARETTE CARD
-          Expanded(
-            flex: 8,
-            child: Padding(
-              padding: const EdgeInsets.only(left: 12, bottom: 16),
-              child: Material(
-                color: Theme.of(context).colorScheme.surface,
-                borderRadius: BorderRadius.circular(16),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(16),
-                  onTap: isPending ? () => _showActionModal(context) : null,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: Theme.of(context).colorScheme.outlineVariant,
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        _statusTitle(l10n),
+                        style: theme.textTheme.titleMedium,
                       ),
                     ),
+                    if (isNext) ...[
+                      const SizedBox(width: 8),
+                      StatusPill(label: l10n.next, tone: tone),
+                    ],
+                  ],
+                ),
+                if (statusSubtitle != null) ...[
+                  const SizedBox(height: 2),
+                  Text(statusSubtitle, style: theme.textTheme.bodySmall),
+                ],
+                if (_hasDifferentActualTime) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    l10n.actualAt(_formatTimeValue(actualTime!)),
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ],
+                if (_hasNotes) ...[
+                  const SizedBox(height: 8),
+                  Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colorScheme.surfaceContainer,
+                      borderRadius: BorderRadius.circular(10),
                     ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // STATUS ICON
-                        Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: color.withAlpha(30),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(_statusIcon(), size: 19, color: color),
+                        Icon(
+                          Icons.lightbulb_outline_rounded,
+                          size: 14,
+                          color: colorScheme.onSurfaceVariant,
                         ),
-
-                        const SizedBox(width: 12),
-
-                        // TEXT
+                        const SizedBox(width: 6),
                         Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                _statusTitle(l10n),
-                                style: Theme.of(context).textTheme.titleMedium
-                                    ?.copyWith(fontWeight: FontWeight.w600),
-                              ),
-                              if (statusSubtitle != null) ...[
-                                const SizedBox(height: 2),
-                                Text(
-                                  statusSubtitle,
-                                  style: Theme.of(context).textTheme.bodySmall
-                                      ?.copyWith(
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .onSurface
-                                            .withAlpha(160),
-                                      ),
-                                ),
-                              ],
-                              if (_hasDifferentActualTime) ...[
-                                const SizedBox(height: 2),
-                                Text(
-                                  l10n.actualAt(_formatTimeValue(actualTime!)),
-                                  style: Theme.of(context).textTheme.bodySmall
-                                      ?.copyWith(
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .onSurfaceVariant,
-                                      ),
-                                ),
-                              ],
-                              if (_hasNotes) ...[
-                                const SizedBox(height: 4),
-                                Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Icon(
-                                      Icons.lightbulb_outline,
-                                      size: 14,
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .primary,
-                                    ),
-                                    const SizedBox(width: 4),
-                                    Expanded(
-                                      child: Text(
-                                        localizedNotes,
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodySmall
-                                            ?.copyWith(
-                                              color: Theme.of(context)
-                                                  .colorScheme
-                                                  .onSurfaceVariant,
-                                            ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ],
+                          child: Text(
+                            localizedNotes,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall,
                           ),
                         ),
-
-                        // CHEVRON
-                        if (isPending)
-                          Icon(
-                            Icons.chevron_right,
-                            color: Theme.of(context).colorScheme.onSurface
-                                .withAlpha(120),
-                          ),
                       ],
                     ),
                   ),
-                ),
-              ),
+                ],
+              ],
             ),
           ),
+          if (isPending)
+            Icon(
+              Icons.chevron_right_rounded,
+              color: colorScheme.onSurfaceVariant,
+            ),
         ],
+      ),
+    );
+  }
+}
+
+/// A small rounded label in a status tone: pastel fill, tonal border, dark
+/// ink.
+class StatusPill extends StatelessWidget {
+  const StatusPill({super.key, required this.label, required this.tone});
+
+  final String label;
+  final StatusTone tone;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: tone.fill,
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: tone.border),
+      ),
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.labelSmall
+            ?.copyWith(color: tone.ink, fontWeight: FontWeight.w700),
       ),
     );
   }
@@ -478,8 +416,10 @@ class _ActionTile extends StatelessWidget {
   final String title;
   final String subtitle;
   final VoidCallback onTap;
+  final StatusTone? tone;
 
   const _ActionTile({
+    this.tone,
     required this.icon,
     required this.title,
     required this.subtitle,
@@ -488,12 +428,37 @@ class _ActionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: CircleAvatar(child: Icon(icon)),
-      title: Text(title),
-      subtitle: Text(subtitle),
-      onTap: onTap,
+    final theme = Theme.of(context);
+    final tone = this.tone ?? StatusColors.of(context).scheduled;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Material(
+        color: theme.colorScheme.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: theme.colorScheme.outlineVariant),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 2,
+          ),
+          leading: Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: tone.fill,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: tone.border),
+            ),
+            child: Icon(icon, color: tone.ink, size: 20),
+          ),
+          title: Text(title, style: theme.textTheme.titleSmall),
+          subtitle: Text(subtitle, style: theme.textTheme.bodySmall),
+          onTap: onTap,
+        ),
+      ),
     );
   }
 }
@@ -504,13 +469,15 @@ class UnplannedSmokingEventListItem extends StatelessWidget {
     required this.smokedAt,
     required this.trigger,
     required this.notes,
-    required this.isLast,
+    required this.above,
+    required this.below,
   });
 
   final DateTime smokedAt;
   final Trigger? trigger;
   final String notes;
-  final bool isLast;
+  final RailConnector above;
+  final RailConnector below;
 
   String _formatTime() {
     return '${smokedAt.hour.toString().padLeft(2, '0')}:'
@@ -519,127 +486,39 @@ class UnplannedSmokingEventListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const color = AppColors.coral;
+    final theme = Theme.of(context);
+    final tone = StatusColors.of(context).unplanned;
     final l10n = AppLocalizations.of(context)!;
     final trigger = this.trigger;
     final hasNotes = notes.trim().isNotEmpty;
 
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    return PlanTimelineRow(
+      time: _formatTime(),
+      tone: tone,
+      icon: Icons.priority_high_rounded,
+      above: above,
+      below: below,
+      emphasiseTime: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            flex: 2,
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.only(right: 12),
-                child: Text(
-                  _formatTime(),
-                  textAlign: TextAlign.right,
-                  style: Theme.of(context).textTheme.bodyMedium
-                      ?.copyWith(color: color, fontWeight: FontWeight.w600),
-                ),
-              ),
-            ),
+          Text(l10n.unplannedCigarette, style: theme.textTheme.titleMedium),
+          const SizedBox(height: 2),
+          Text(
+            trigger != null
+                ? l10n.triggerLabel(trigger.label(l10n))
+                : l10n.recordedOutsidePlan,
+            style: theme.textTheme.bodySmall,
           ),
-          SizedBox(
-            width: 32,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                if (!isLast)
-                  Positioned(
-                    top: 0,
-                    bottom: 0,
-                    child: Container(width: 2, color: color.withAlpha(100)),
-                  ),
-                Container(
-                  width: 14,
-                  height: 14,
-                  decoration: const BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: color,
-                  ),
-                  child: const Icon(
-                    Icons.priority_high,
-                    size: 10,
-                    color: Colors.white,
-                  ),
-                ),
-              ],
+          if (hasNotes) ...[
+            const SizedBox(height: 4),
+            Text(
+              notes,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall,
             ),
-          ),
-          Expanded(
-            flex: 8,
-            child: Padding(
-              padding: const EdgeInsets.only(left: 12, bottom: 16),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surface,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.outlineVariant,
-                  ),
-                ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 12,
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: color.withAlpha(30),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.smoking_rooms,
-                        size: 18,
-                        color: color,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.unplannedCigarette,
-                            style: Theme.of(context).textTheme.titleMedium
-                                ?.copyWith(fontWeight: FontWeight.w600),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            trigger != null
-                                ? l10n.triggerLabel(trigger.label(l10n))
-                                : l10n.recordedOutsidePlan,
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                          if (hasNotes) ...[
-                            const SizedBox(height: 4),
-                            Text(
-                              notes,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .onSurfaceVariant,
-                                  ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
+          ],
         ],
       ),
     );

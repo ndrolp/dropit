@@ -1,3 +1,5 @@
+import 'package:dropit/app/theme.dart';
+import 'package:dropit/core/components/tone_badge.dart';
 import 'package:dropit/features/statistic/weekly_review.dart';
 import 'package:dropit/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -19,38 +21,73 @@ class WeeklyReviewCard extends StatelessWidget {
       WeeklyRecommendation.triggerSupport => l10n.weeklyRecommendationTrigger,
       WeeklyRecommendation.timeSupport => l10n.weeklyRecommendationTime,
     };
-    final metrics = [
-      l10n.weeklyReduction(review.reduction),
-      l10n.smokeFreeStreak(review.smokeFreeStreak),
+    final pastels = Pastels.of(context);
+    final status = StatusColors.of(context);
+    final metrics = <(IconData, StatusTone, String)>[
+      (
+        Icons.trending_down_rounded,
+        pastels.mint,
+        l10n.weeklyReduction(review.reduction),
+      ),
+      (
+        Icons.local_fire_department_outlined,
+        pastels.peach,
+        l10n.smokeFreeStreak(review.smokeFreeStreak),
+      ),
       if (review.hardestTrigger != null)
-        l10n.hardestTrigger(review.hardestTrigger!.label(l10n)),
-      if (time != null) l10n.hardestTime(time),
-      l10n.achievementsEarned(review.unlockedAchievements),
-    ];
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(l10n.weeklyReview, style: Theme.of(context).textTheme.titleLarge),
-        const SizedBox(height: 6),
-        Text(
-          recommendation,
-          style: Theme.of(context).textTheme.bodyMedium
-              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+        (
+          Icons.bolt_rounded,
+          status.unplanned,
+          l10n.hardestTrigger(review.hardestTrigger!.label(l10n)),
         ),
-        const SizedBox(height: 10),
-        for (var index = 0; index < metrics.length; index++) ...[
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: Text(
-              metrics[index],
-              style: Theme.of(context).textTheme.bodyMedium,
+      if (time != null)
+        (Icons.schedule_rounded, pastels.lavender, l10n.hardestTime(time)),
+      (
+        Icons.emoji_events_outlined,
+        pastels.butter,
+        l10n.achievementsEarned(review.unlockedAchievements),
+      ),
+    ];
+    final theme = Theme.of(context);
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            CardHeader(
+              icon: Icons.calendar_view_week_rounded,
+              title: l10n.weeklyReview,
+              tone: pastels.sky,
             ),
-          ),
-          if (index < metrics.length - 1)
-            Divider(color: Theme.of(context).colorScheme.outlineVariant),
-        ],
-      ],
+            const SizedBox(height: 12),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surfaceContainer,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Text(recommendation, style: theme.textTheme.bodyMedium),
+            ),
+            const SizedBox(height: 8),
+            for (final (icon, tone, label) in metrics)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Row(
+                  children: [
+                    ToneBadge(icon: icon, tone: tone, size: 30),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(label, style: theme.textTheme.bodyMedium),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

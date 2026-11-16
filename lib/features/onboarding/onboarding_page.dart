@@ -150,10 +150,12 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                   ],
                 ),
                 const SizedBox(height: 12),
-                LinearProgressIndicator(
-                  value: _currentPageIndex / 4,
-                  minHeight: 4,
-                  borderRadius: BorderRadius.circular(4),
+                TweenAnimationBuilder<double>(
+                  tween: Tween(end: _currentPageIndex / 4),
+                  duration: const Duration(milliseconds: 400),
+                  curve: Curves.easeOutCubic,
+                  builder: (context, value, _) =>
+                      LinearProgressIndicator(value: value, minHeight: 6),
                 ),
                 const SizedBox(height: 20),
               ],

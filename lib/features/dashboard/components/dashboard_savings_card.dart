@@ -1,3 +1,5 @@
+import 'package:dropit/app/theme.dart';
+import 'package:dropit/core/components/tone_badge.dart';
 import 'package:dropit/core/models/currency.dart';
 import 'package:dropit/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -22,26 +24,19 @@ class DashboardSavingsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
+    final pastels = Pastels.of(context);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Icon(Icons.savings_outlined, color: colors.primary),
-                SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    l10n.cumulativeSavings,
-                    style: Theme.of(context).textTheme.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w600),
-                  ),
-                ),
-              ],
+            CardHeader(
+              icon: Icons.savings_outlined,
+              title: l10n.cumulativeSavings,
+              tone: pastels.mint,
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 16),
             Row(
               children: [
                 Expanded(
@@ -49,14 +44,10 @@ class DashboardSavingsCard extends StatelessWidget {
                     value: '${avoided * minutesPerCigarette} min',
                     label: l10n.timeSaved,
                     icon: Icons.timer_outlined,
-                    color: colors.primary,
+                    tone: pastels.sky,
                   ),
                 ),
-                Container(
-                  width: 1,
-                  height: 58,
-                  color: Theme.of(context).colorScheme.outlineVariant,
-                ),
+                const SizedBox(width: 10),
                 Expanded(
                   child: _SavingsValue(
                     value: formatCurrency(
@@ -66,12 +57,12 @@ class DashboardSavingsCard extends StatelessWidget {
                     ),
                     label: l10n.estimatedSavings,
                     icon: Icons.account_balance_wallet_outlined,
-                    color: colors.primary,
+                    tone: pastels.mint,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             Text(
               l10n.savingsBasedOn(avoided),
               style: Theme.of(context).textTheme.bodySmall
@@ -89,35 +80,42 @@ class _SavingsValue extends StatelessWidget {
     required this.value,
     required this.label,
     required this.icon,
-    required this.color,
+    required this.tone,
   });
 
   final String value;
   final String label;
   final IconData icon;
-  final Color color;
+  final StatusTone tone;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+    final textTheme = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: tone.fill,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: tone.border),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 20, color: color),
-          const SizedBox(height: 8),
-          Text(
-            value,
-            style: TextStyle(
-              color: color,
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
+          Icon(icon, size: 20, color: tone.ink),
+          const SizedBox(height: 10),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              style: textTheme.headlineMedium?.copyWith(color: tone.ink),
             ),
           ),
           Text(
             label,
-            style: Theme.of(context).textTheme.bodySmall
-                ?.copyWith(color: color),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: textTheme.labelMedium?.copyWith(color: tone.ink),
           ),
         ],
       ),

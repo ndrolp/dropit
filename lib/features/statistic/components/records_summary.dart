@@ -11,14 +11,12 @@ class RecordsSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final status = StatusColors.of(context);
+    final pastels = Pastels.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          l10n.lastSevenDays,
-          style: Theme.of(context).textTheme.titleLarge
-              ?.copyWith(fontWeight: FontWeight.bold),
-        ),
+        Text(l10n.lastSevenDays, style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 12),
         Row(
           children: [
@@ -27,7 +25,7 @@ class RecordsSummary extends StatelessWidget {
                 label: l10n.planned,
                 value: analytics.totalPlanned.toString(),
                 icon: Icons.event_note_outlined,
-                color: AppColors.green,
+                tone: status.scheduled,
               ),
             ),
             const SizedBox(width: 12),
@@ -36,7 +34,7 @@ class RecordsSummary extends StatelessWidget {
                 label: l10n.smoked,
                 value: analytics.totalActualSmoked.toString(),
                 icon: Icons.smoking_rooms_outlined,
-                color: AppColors.coral,
+                tone: status.smoked,
               ),
             ),
           ],
@@ -49,7 +47,7 @@ class RecordsSummary extends StatelessWidget {
                 label: l10n.adherence,
                 value: '${analytics.adherencePercent}%',
                 icon: Icons.track_changes_outlined,
-                color: AppColors.greenDark,
+                tone: pastels.mint,
               ),
             ),
             const SizedBox(width: 12),
@@ -58,7 +56,7 @@ class RecordsSummary extends StatelessWidget {
                 label: l10n.unplanned,
                 value: analytics.totalUnplanned.toString(),
                 icon: Icons.add_alert_outlined,
-                color: AppColors.coral,
+                tone: status.unplanned,
               ),
             ),
           ],
@@ -73,35 +71,39 @@ class _SummaryTile extends StatelessWidget {
     required this.label,
     required this.value,
     required this.icon,
-    required this.color,
+    required this.tone,
   });
 
   final String label;
   final String value;
   final IconData icon;
-  final Color color;
+  final StatusTone tone;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+        color: tone.fill,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: tone.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 20, color: color),
+          Icon(icon, size: 20, color: tone.ink),
           const SizedBox(height: 12),
           Text(
             value,
             style: Theme.of(context).textTheme.headlineSmall
-                ?.copyWith(color: color, fontWeight: FontWeight.bold),
+                ?.copyWith(color: tone.ink, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 2),
-          Text(label, style: Theme.of(context).textTheme.bodySmall),
+          Text(
+            label,
+            style: Theme.of(context).textTheme.labelMedium
+                ?.copyWith(color: tone.ink),
+          ),
         ],
       ),
     );

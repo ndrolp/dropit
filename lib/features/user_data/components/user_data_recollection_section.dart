@@ -1,3 +1,5 @@
+import 'package:dropit/app/theme.dart';
+import 'package:dropit/core/components/tone_badge.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:dropit/core/components/custom_text_field.dart';
 import 'package:dropit/core/models/currency.dart';
@@ -146,17 +148,10 @@ class _OnboardingStepIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 44,
-      height: 44,
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.primaryContainer,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Icon(
-        icon,
-        color: Theme.of(context).colorScheme.onPrimaryContainer,
-      ),
+    // Aligned so a stretching parent Column can't widen it into a bar.
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: ToneBadge(icon: icon, tone: Pastels.of(context).mint, size: 48),
     );
   }
 }

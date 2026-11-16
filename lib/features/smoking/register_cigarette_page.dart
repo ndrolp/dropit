@@ -1,3 +1,5 @@
+import 'package:dropit/core/components/tone_badge.dart';
+import 'package:dropit/app/theme.dart';
 import 'package:dropit/app/router_destinations.dart';
 import 'package:dropit/core/models/planner_advice.dart';
 import 'package:dropit/database/database.dart';
@@ -311,17 +313,10 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: colorScheme.primaryContainer,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Icon(
-                    Icons.smoking_rooms_outlined,
-                    color: colorScheme.primary,
-                  ),
+                ToneBadge(
+                  icon: Icons.smoking_rooms_outlined,
+                  tone: StatusColors.of(context).smoked,
+                  size: 52,
                 ),
                 const SizedBox(height: 16),
                 Text(
@@ -532,24 +527,19 @@ class _SettingsTile extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Material(
-      color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.45),
-      borderRadius: BorderRadius.circular(16),
+      color: colorScheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: colorScheme.outlineVariant),
+      ),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(14),
           child: Row(
             children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: colorScheme.primary.withValues(alpha: 0.1),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(icon, color: colorScheme.primary),
-              ),
+              ToneBadge(icon: icon, tone: Pastels.of(context).mint, size: 42),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -591,22 +581,31 @@ class _ChoiceButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    return Material(
-      color: selected
-          ? colorScheme.primary
-          : colorScheme.surfaceContainerHighest.withValues(alpha: 0.45),
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        onTap: onTap,
+    final mint = Pastels.of(context).mint;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      decoration: BoxDecoration(
+        color: selected ? mint.fill : colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        child: SizedBox(
-          height: 52,
-          child: Center(
-            child: Text(
-              label,
-              style: TextStyle(
-                color: selected ? colorScheme.onPrimary : colorScheme.onSurface,
-                fontWeight: FontWeight.w600,
+        border: Border.all(
+          color: selected ? mint.solid : colorScheme.outlineVariant,
+          width: selected ? 1.5 : 1,
+        ),
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(16),
+          child: SizedBox(
+            height: 52,
+            child: Center(
+              child: Text(
+                label,
+                style: TextStyle(
+                  color: selected ? mint.ink : colorScheme.onSurface,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ),

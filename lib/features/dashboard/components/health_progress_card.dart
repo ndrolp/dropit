@@ -1,3 +1,5 @@
+import 'package:dropit/app/theme.dart';
+import 'package:dropit/core/components/tone_badge.dart';
 import 'package:dropit/features/dashboard/health_progress.dart';
 import 'package:dropit/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -17,19 +19,10 @@ class HealthProgressCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Icon(
-                  Icons.favorite_outline,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  l10n.healthProgress,
-                  style: Theme.of(context).textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.bold),
-                ),
-              ],
+            CardHeader(
+              icon: Icons.favorite_outline_rounded,
+              title: l10n.healthProgress,
+              tone: Pastels.of(context).peach,
             ),
             const SizedBox(height: 12),
             if (progress.daysSmokeFree case final days?)
@@ -84,27 +77,31 @@ class HealthInspirationCard extends StatelessWidget {
       (_, final avoided) when avoided > 0 => l10n.healthInspirationReduction,
       _ => l10n.healthInspirationStart,
     };
-    final colors = Theme.of(context).colorScheme;
+    final tone = Pastels.of(context).lavender;
     return Semantics(
       liveRegion: true,
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: colors.surfaceContainerHighest,
-          border: Border.all(color: colors.outlineVariant),
-          borderRadius: BorderRadius.circular(16),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [tone.fill, Pastels.of(context).sky.fill],
+          ),
+          border: Border.all(color: tone.border),
+          borderRadius: BorderRadius.circular(20),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.auto_awesome_outlined, color: colors.secondary),
+            Icon(Icons.auto_awesome_rounded, color: tone.ink),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
                 inspiration,
                 style: Theme.of(context).textTheme.bodyMedium
-                    ?.copyWith(color: colors.onSurface),
+                    ?.copyWith(color: tone.ink, fontWeight: FontWeight.w500),
               ),
             ),
           ],

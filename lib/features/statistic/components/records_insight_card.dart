@@ -17,49 +17,54 @@ class RecordsInsightCard extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
+    final tone = Pastels.of(context).butter;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.yellow.withAlpha(45),
-        borderRadius: BorderRadius.circular(16),
+        color: tone.fill,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: tone.border),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.lightbulb_outline, color: AppColors.greenDark),
-              const SizedBox(width: 8),
+      child: DefaultTextStyle.merge(
+        style: TextStyle(color: tone.ink),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.lightbulb_outline_rounded, color: tone.ink),
+                const SizedBox(width: 8),
+                Text(
+                  l10n.usefulData,
+                  style: Theme.of(context).textTheme.titleMedium
+                      ?.copyWith(color: tone.ink),
+                ),
+              ],
+            ),
+            if (bestDay != null) ...[
+              const SizedBox(height: 12),
               Text(
-                l10n.usefulData,
-                style: Theme.of(context).textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.bold),
+                l10n.bestAdherence(
+                  bestDay.adherencePercent,
+                  '${bestDay.date.day}/${bestDay.date.month}',
+                ),
               ),
             ],
-          ),
-          if (bestDay != null) ...[
-            const SizedBox(height: 12),
-            Text(
-              l10n.bestAdherence(
-                bestDay.adherencePercent,
-                '${bestDay.date.day}/${bestDay.date.month}',
+            if (analytics.topUnplannedTrigger != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                l10n.frequentUnplannedTrigger(
+                  analytics.topUnplannedTrigger!.label(l10n),
+                ),
               ),
-            ),
+            ],
+            if (analytics.totalMissed > 0) ...[
+              const SizedBox(height: 8),
+              Text(l10n.skippedInsight(analytics.totalMissed)),
+            ],
           ],
-          if (analytics.topUnplannedTrigger != null) ...[
-            const SizedBox(height: 8),
-            Text(
-              l10n.frequentUnplannedTrigger(
-                analytics.topUnplannedTrigger!.label(l10n),
-              ),
-            ),
-          ],
-          if (analytics.totalMissed > 0) ...[
-            const SizedBox(height: 8),
-            Text(l10n.skippedInsight(analytics.totalMissed)),
-          ],
-        ],
+        ),
       ),
     );
   }

@@ -3,6 +3,8 @@ import 'package:dropit/domain/today_snapshot.dart';
 import 'package:dropit/features/plan/plan_edit_action.dart';
 import 'package:dropit/features/plan/components/cigarette_list_item.dart';
 import 'package:dropit/features/plan/components/plan_timeline_entry.dart';
+import 'package:dropit/features/plan/components/plan_timeline_row.dart';
+import 'package:dropit/database/tables/planned_cigarette.dart';
 import 'package:dropit/l10n/app_localizations.dart';
 import 'package:dropit/domain/trigger.dart';
 import 'package:flutter/material.dart';
@@ -97,36 +99,84 @@ class _CigarettePlanListState extends State<CigarettePlanList> {
     }
     _scrollIfTargetChanged(entries);
 
+    final nextId = today.nextCigarette?.id;
+
     return Column(
       children: List.generate(entries.length, (index) {
         final entry = entries[index];
-        final isLast = index == entries.length - 1;
+        final above = index == 0 ? RailConnector.none : railInto(entry);
+        final below = index == entries.length - 1
+            ? RailConnector.none
+            : railInto(entries[index + 1]);
 
         return KeyedSubtree(
           key: _keyFor(entry),
-          child: switch (entry) {
-            PlannedCigaretteTimelineEntry(:final cigarette, :final number) =>
-              CigaretteListItem(
-                number: number,
-                plannedTime: cigarette.plannedTime,
-                actualTime: cigarette.actualTime,
-                status: cigarette.status,
-                notes: cigarette.notes,
-                isLast: isLast,
-                onAction: (action) {
-                  widget.onAction(cigarette, action);
-                },
-              ),
-            UnplannedSmokingTimelineEntry(:final event) =>
-              UnplannedSmokingEventListItem(
-                smokedAt: event.timestamp,
-                trigger: event.triggerKind,
-                notes: event.notes,
-                isLast: isLast,
-              ),
-          },
+          child: _EntranceFade(
+            index: index,
+            child: switch (entry) {
+              PlannedCigaretteTimelineEntry(:final cigarette, :final number) =>
+                CigaretteListItem(
+                  number: number,
+                  plannedTime: cigarette.plannedTime,
+                  actualTime: cigarette.actualTime,
+                  status: cigarette.status,
+                  notes: cigarette.notes,
+                  above: above,
+                  below: below,
+                  isNext: cigarette.id == nextId,
+                  onAction: (action) {
+                    widget.onAction(cigarette, action);
+                  },
+                ),
+              UnplannedSmokingTimelineEntry(:final event) =>
+                UnplannedSmokingEventListItem(
+                  smokedAt: event.timestamp,
+                  trigger: event.triggerKind,
+                  notes: event.notes,
+                  above: above,
+                  below: below,
+                ),
+            },
+          ),
         );
       }),
+    );
+  }
+}
+
+/// The rail leading into [entry] on the plan timeline: dashed while it is
+/// still Scheduled, solid once it is behind the user.
+RailConnector railInto(PlanTimelineEntry entry) => switch (entry) {
+  PlannedCigaretteTimelineEntry(:final cigarette)
+      when cigarette.status == CigaretteStatus.scheduled =>
+    RailConnector.upcoming,
+  _ => RailConnector.past,
+};
+
+/// Fades and lifts a row in once, when it first appears; staggered by
+/// position so the timeline settles from the top.
+class _EntranceFade extends StatelessWidget {
+  const _EntranceFade({required this.index, required this.child});
+
+  final int index;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.of(context).disableAnimations) return child;
+    final delay = (index * 40).clamp(0, 400);
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: Duration(milliseconds: 280 + delay),
+      curve: Interval(delay / (280 + delay), 1, curve: Curves.easeOutCubic),
+      builder: (context, t, child) => Opacity(
+        opacity: t,
+        child: Transform.translate(
+          offset: Offset(0, 12 * (1 - t)),
+          child: child,
+        ),
+      ),
+      child: child,
     );
   }
 }
@@ -147,9 +197,9 @@ class _PlanLoadingPlaceholder extends StatelessWidget {
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: color,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(18),
               ),
-              child: const SizedBox(width: double.infinity, height: 88),
+              child: const SizedBox(width: double.infinity, height: 72),
             ),
           ),
         ),

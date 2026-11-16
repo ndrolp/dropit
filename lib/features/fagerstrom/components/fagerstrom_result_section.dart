@@ -1,3 +1,4 @@
+import 'package:dropit/app/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:dropit/l10n/app_localizations.dart';
 
@@ -25,10 +26,19 @@ class FagerstromResultSection extends StatelessWidget {
     }
   }
 
+  /// Low dependence reads as mint, moderate as butter, high as peach.
+  StatusTone _tone(BuildContext context) {
+    final pastels = Pastels.of(context);
+    if (score <= 4) return pastels.mint;
+    if (score == 5) return pastels.butter;
+    return pastels.peach;
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
+    final tone = _tone(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -40,12 +50,13 @@ class FagerstromResultSection extends StatelessWidget {
             height: 64,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: theme.colorScheme.primaryContainer,
+              color: Pastels.of(context).lavender.fill,
               shape: BoxShape.circle,
+              border: Border.all(color: Pastels.of(context).lavender.border),
             ),
             child: Icon(
               Icons.celebration_outlined,
-              color: theme.colorScheme.onPrimaryContainer,
+              color: Pastels.of(context).lavender.ink,
               size: 30,
             ),
           ),
@@ -59,31 +70,66 @@ class FagerstromResultSection extends StatelessWidget {
 
         const SizedBox(height: 32),
 
-        Text(
-          '$score',
-          style: theme.textTheme.displayLarge,
-          textAlign: TextAlign.center,
-        ),
-
-        Text(
-          l10n.pointsOutOfTen,
-          style: theme.textTheme.bodyLarge,
-          textAlign: TextAlign.center,
+        Align(
+          child: SizedBox.square(
+            dimension: 148,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                SizedBox.expand(
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0, end: score / 10),
+                    duration: const Duration(milliseconds: 900),
+                    curve: Curves.easeOutCubic,
+                    builder: (context, value, _) => CircularProgressIndicator(
+                      value: value,
+                      strokeWidth: 10,
+                      strokeCap: StrokeCap.round,
+                      color: tone.solid,
+                      backgroundColor: tone.fill,
+                    ),
+                  ),
+                ),
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('$score', style: theme.textTheme.displayLarge),
+                    Text(
+                      l10n.pointsOutOfTen,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
         ),
 
         const SizedBox(height: 24),
 
-        Text(
-          dependencyLevel(l10n),
-          style: theme.textTheme.headlineSmall,
-          textAlign: TextAlign.center,
+        Align(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            decoration: BoxDecoration(
+              color: tone.fill,
+              borderRadius: BorderRadius.circular(99),
+              border: Border.all(color: tone.border),
+            ),
+            child: Text(
+              dependencyLevel(l10n),
+              style: theme.textTheme.titleMedium?.copyWith(color: tone.ink),
+            ),
+          ),
         ),
 
         const SizedBox(height: 16),
 
         Text(
           l10n.dependencyDescription(dependencyLevel(l10n).toLowerCase()),
-          style: theme.textTheme.bodyLarge,
+          style: theme.textTheme.bodyLarge?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
           textAlign: TextAlign.center,
         ),
 

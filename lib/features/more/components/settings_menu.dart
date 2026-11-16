@@ -1,3 +1,5 @@
+import 'package:dropit/app/theme.dart';
+import 'package:dropit/core/components/tone_badge.dart';
 import 'package:dropit/features/more/more_section_pages.dart';
 import 'package:dropit/features/more/data_management_page.dart';
 import 'package:dropit/l10n/app_localizations.dart';
@@ -24,14 +26,18 @@ class _SettingsMenuState extends ConsumerState<SettingsMenu> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
       children: [
+        Text(l10n.more, style: Theme.of(context).textTheme.displayMedium),
+        const SizedBox(height: 4),
         Text(
           l10n.settingsExperience,
-          style: Theme.of(context).textTheme.bodyLarge,
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 20),
         _SettingsSection(
           title: l10n.yourPlan,
           icon: Icons.track_changes_outlined,
+          tone: Pastels.of(context).mint,
           children: [
             SettingsTile(
               title: l10n.profile,
@@ -49,6 +55,7 @@ class _SettingsMenuState extends ConsumerState<SettingsMenu> {
         _SettingsSection(
           title: l10n.preferences,
           icon: Icons.tune_outlined,
+          tone: Pastels.of(context).lavender,
           children: [
             SettingsTile(
               title: l10n.remindersNotifications,
@@ -76,6 +83,7 @@ class _SettingsMenuState extends ConsumerState<SettingsMenu> {
         _SettingsSection(
           title: l10n.supportInformation,
           icon: Icons.support_agent_outlined,
+          tone: Pastels.of(context).sky,
           children: [
             SettingsTile(
               title: l10n.security,
@@ -109,11 +117,13 @@ class _SettingsSection extends StatelessWidget {
   const _SettingsSection({
     required this.title,
     required this.icon,
+    required this.tone,
     required this.children,
   });
 
   final String title;
   final IconData icon;
+  final StatusTone tone;
   final List<Widget> children;
 
   @override
@@ -123,21 +133,8 @@ class _SettingsSection extends StatelessWidget {
       children: [
         Row(
           children: [
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primaryContainer
-                    .withValues(alpha: 0.65),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(
-                icon,
-                size: 18,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-            ),
-            const SizedBox(width: 10),
+            ToneBadge(icon: icon, tone: tone, size: 32),
+            const SizedBox(width: 12),
             Text(title, style: Theme.of(context).textTheme.titleMedium),
           ],
         ),
