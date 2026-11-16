@@ -1,7 +1,7 @@
-import 'package:dropit/app/route_activation.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/domain/clock.dart';
 import 'package:dropit/domain/progress_ledger.dart';
+import 'package:dropit/domain/watch_database.dart';
 import 'package:dropit/features/statistic/components/records_daily_chart.dart';
 import 'package:dropit/features/statistic/components/records_achievements_card.dart';
 import 'package:dropit/features/statistic/components/records_insight_card.dart';
@@ -16,105 +16,78 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dropit/l10n/app_localizations.dart';
 
-class RecordsPage extends ConsumerStatefulWidget {
-  const RecordsPage({super.key});
+/// Everything the Records screen shows, read at one instant.
+typedef RecordsData = ({
+  ProgressLedger ledger,
+  RecordsAnalytics analytics,
+  List<Achievement> achievements,
+  SkippedCigaretteProgress skippedCigaretteProgress,
+  WeeklyReview weeklyReview,
+  String currencyCode,
+});
 
-  @override
-  ConsumerState<RecordsPage> createState() => _RecordsPageState();
-}
-
-class _RecordsPageState extends ConsumerState<RecordsPage> {
-  RecordsAnalytics? _analytics;
-  List<Achievement> _achievements = [];
-  SkippedCigaretteProgress? _skippedCigaretteProgress;
-  WeeklyReview? _weeklyReview;
-  double _pricePerCigarette = 0;
-  String _currencyCode = 'EUR';
-  bool _loading = true;
-  bool _loadingRecords = false;
-
-  @override
-  void initState() {
-    super.initState();
-    ref.listenManual(routeActivationProvider, (_, activation) {
-      if (activation?.branchIndex == 3) {
-        _loadRecords();
-      }
-    });
-    _loadRecords();
-  }
-
-  Future<void> _loadRecords() async {
-    if (_loadingRecords) {
-      return;
-    }
-    _loadingRecords = true;
-    final database = ref.read(databaseProvider);
-    try {
-      final now = ref.read(clockProvider)();
-      final ledger = await loadProgressLedger(database, now);
-      final plannedCigarettes = await database.plannedCigaretteDao
-          .getAllPlannedCigarettes();
-      final smokingEvents = await database.smokingEventDao
-          .getAllSmokingEvents();
-      final cravings = await database.cravingEventsDao.getAllCravingEvents();
-      final analytics = buildRecordsAnalytics(
+/// Rebuilds the Records screen after every write.
+final recordsDataProvider = StreamProvider<RecordsData>((ref) {
+  final db = ref.watch(databaseProvider);
+  return watchDatabase(db, () async {
+    final ledger = await loadProgressLedger(db, ref.read(clockProvider)());
+    final plannedCigarettes = await db.plannedCigaretteDao
+        .getAllPlannedCigarettes();
+    final smokingEvents = await db.smokingEventDao.getAllSmokingEvents();
+    final achievements = buildRecordsAchievements(
+      ledger: ledger,
+      plannedCigarettes: plannedCigarettes,
+      smokingEvents: smokingEvents,
+      cravings: await db.cravingEventsDao.getAllCravingEvents(),
+    );
+    return (
+      ledger: ledger,
+      analytics: buildRecordsAnalytics(
         ledger: ledger,
         smokingEvents: smokingEvents,
-      );
-      final achievements = buildRecordsAchievements(
-        ledger: ledger,
-        plannedCigarettes: plannedCigarettes,
-        smokingEvents: smokingEvents,
-        cravings: cravings,
-      );
-      final skippedCigaretteProgress = buildSkippedCigaretteProgress(
+      ),
+      achievements: achievements,
+      skippedCigaretteProgress: buildSkippedCigaretteProgress(
         plannedCigarettes,
-      );
-      final weeklyReview = buildWeeklyReview(
+      ),
+      weeklyReview: buildWeeklyReview(
         ledger: ledger,
         smokingEvents: smokingEvents,
         achievements: achievements,
-      );
-      final profile = await database.userProfileDao.getLastUserProfile();
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _analytics = analytics;
-        _achievements = achievements;
-        _skippedCigaretteProgress = skippedCigaretteProgress;
-        _weeklyReview = weeklyReview;
-        _pricePerCigarette = ledger.pricePerCigarette;
-        _currencyCode = profile?.currencyCode ?? 'EUR';
-        _loading = false;
-      });
-    } on Exception catch (error, stackTrace) {
-      debugPrint('Error loading records: $error');
-      debugPrintStack(stackTrace: stackTrace);
-      if (mounted) {
-        setState(() {
-          _loading = false;
-        });
-      }
-    } finally {
-      _loadingRecords = false;
-    }
-  }
+      ),
+      currencyCode:
+          (await db.userProfileDao.getLastUserProfile())?.currencyCode ?? 'EUR',
+    );
+  });
+});
+
+class RecordsPage extends ConsumerWidget {
+  const RecordsPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final analytics = _analytics;
-    if (_loading) {
-      return const RecordsLoadingView();
-    }
-    if (analytics == null) {
-      return Center(child: Text(l10n.recordsLoadError));
-    }
+    return switch (ref.watch(recordsDataProvider)) {
+      AsyncValue(:final value?) => _content(context, ref, l10n, value),
+      AsyncValue(:final error?) => _error(l10n, error),
+      _ => const RecordsLoadingView(),
+    };
+  }
 
+  Widget _error(AppLocalizations l10n, Object error) {
+    debugPrint('Error loading records: $error');
+    return Center(child: Text(l10n.recordsLoadError));
+  }
+
+  Widget _content(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+    RecordsData data,
+  ) {
+    final analytics = data.analytics;
     return RefreshIndicator(
-      onRefresh: _loadRecords,
+      onRefresh: () => ref.refresh(recordsDataProvider.future),
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
@@ -132,23 +105,21 @@ class _RecordsPageState extends ConsumerState<RecordsPage> {
           const SizedBox(height: 20),
           RecordsSummary(analytics: analytics),
           const SizedBox(height: 20),
-          if (_weeklyReview != null) ...[
-            WeeklyReviewCard(review: _weeklyReview!),
-            const SizedBox(height: 20),
-          ],
+          WeeklyReviewCard(review: data.weeklyReview),
+          const SizedBox(height: 20),
           RecordsDailyChart(records: analytics.records),
           const SizedBox(height: 20),
           RecordsSavingsChart(
             records: analytics.records,
-            pricePerCigarette: _pricePerCigarette,
-            currencyCode: _currencyCode,
+            pricePerCigarette: data.ledger.pricePerCigarette,
+            currencyCode: data.currencyCode,
           ),
           const SizedBox(height: 20),
           RecordsInsightCard(analytics: analytics),
           const SizedBox(height: 20),
           RecordsAchievementsCard(
-            achievements: _achievements,
-            skippedCigaretteProgress: _skippedCigaretteProgress!,
+            achievements: data.achievements,
+            skippedCigaretteProgress: data.skippedCigaretteProgress,
           ),
         ],
       ),

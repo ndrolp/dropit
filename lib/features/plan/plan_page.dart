@@ -1,4 +1,3 @@
-import 'package:dropit/app/route_activation.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/features/plan/components/cigarette_plan_list.dart';
 import 'package:dropit/features/plan/components/plan_timeline_entry.dart';
@@ -6,7 +5,7 @@ import 'package:dropit/features/plan/components/plan_summary_card.dart';
 import 'package:dropit/features/plan/plan_edit_action.dart';
 import 'package:dropit/domain/smoking_tracker.dart';
 import 'package:dropit/domain/smoking_tracker_provider.dart';
-import 'package:dropit/domain/clock.dart';
+import 'package:dropit/domain/live_providers.dart';
 import 'package:dropit/domain/today_snapshot.dart';
 import 'package:dropit/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -27,18 +26,21 @@ class _PlanPageState extends ConsumerState<PlanPage> {
   int? _nearestIndex;
 
   bool _loading = true;
-  bool _reloading = false;
   bool _regenerating = false;
 
   @override
   void initState() {
     super.initState();
-    ref.listenManual(routeActivationProvider, (_, activation) {
-      if (activation?.branchIndex == 1) {
-        _load();
+    ref.listenManual(todaySnapshotProvider, (_, next) {
+      switch (next) {
+        case AsyncValue(:final value?):
+          _show(value);
+        case AsyncValue(:final error?):
+          debugPrint('Error loading plan: $error');
+          if (mounted) setState(() => _loading = false);
+        default:
       }
-    });
-    _load();
+    }, fireImmediately: true);
   }
 
   @override
@@ -88,38 +90,25 @@ class _PlanPageState extends ConsumerState<PlanPage> {
     });
   }
 
-  Future<void> _load() async {
-    if (_reloading) {
-      return;
-    }
-    _reloading = true;
-    try {
-      final now = ref.read(clockProvider)();
-      await ref.read(smokingTrackerProvider).startDay();
-      final today = await loadTodaySnapshot(ref.read(databaseProvider), now);
-      final entries = buildPlanTimelineEntries(
-        cigarettes: today.cigarettes,
-        unplannedEvents: today.unplannedSmokes,
-      );
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _today = today;
-        _nearestIndex = _getNearestCigaretteIndex(entries, now);
+  /// Applies a new snapshot; scrolls only on the first one and when the
+  /// nearest entry changes, so edits elsewhere do not move the list.
+  void _show(TodaySnapshot today) {
+    if (!mounted) return;
+    final entries = buildPlanTimelineEntries(
+      cigarettes: today.cigarettes,
+      unplannedEvents: today.unplannedSmokes,
+    );
+    final nearest = _getNearestCigaretteIndex(entries, today.now);
+    final shouldScroll = _today == null || nearest != _nearestIndex;
+    setState(() {
+      _today = today;
+      _nearestIndex = nearest;
+      if (_itemKeys.length != entries.length) {
         _itemKeys = List.generate(entries.length, (_) => GlobalKey());
-        _loading = false;
-      });
-      _scrollToNearestCigarette();
-    } catch (error, stackTrace) {
-      debugPrint('Error loading plan: $error');
-      debugPrintStack(stackTrace: stackTrace);
-      if (mounted) {
-        setState(() => _loading = false);
       }
-    } finally {
-      _reloading = false;
-    }
+      _loading = false;
+    });
+    if (shouldScroll) _scrollToNearestCigarette();
   }
 
   Future<void> _handleCigaretteAction(
@@ -142,7 +131,6 @@ class _PlanPageState extends ConsumerState<PlanPage> {
       // The row changed elsewhere (e.g. a notification); the refresh shows it.
       debugPrint('$rejected');
     }
-    await _load();
   }
 
   Future<void> _regeneratePlan() async {
@@ -175,7 +163,6 @@ class _PlanPageState extends ConsumerState<PlanPage> {
     setState(() => _regenerating = true);
     try {
       await ref.read(smokingTrackerProvider).regenerateToday();
-      await _load();
     } catch (error, stackTrace) {
       debugPrint('Error regenerating plan: $error');
       debugPrintStack(stackTrace: stackTrace);
@@ -230,7 +217,7 @@ class _PlanPageState extends ConsumerState<PlanPage> {
           const SizedBox(height: 24),
           Expanded(
             child: RefreshIndicator(
-              onRefresh: _load,
+              onRefresh: () => ref.refresh(todaySnapshotProvider.future),
               child: SingleChildScrollView(
                 controller: _scrollController,
                 physics: const AlwaysScrollableScrollPhysics(),

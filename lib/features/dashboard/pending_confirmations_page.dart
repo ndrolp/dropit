@@ -1,5 +1,6 @@
 import 'package:dropit/core/components/page_loading_placeholder.dart';
 import 'package:dropit/database/database.dart';
+import 'package:dropit/domain/live_providers.dart';
 import 'package:dropit/domain/smoking_tracker.dart';
 import 'package:dropit/domain/smoking_tracker_provider.dart';
 import 'package:dropit/database/tables/planned_cigarette.dart';
@@ -17,29 +18,10 @@ class PendingConfirmationsPage extends ConsumerStatefulWidget {
 
 class _PendingConfirmationsPageState
     extends ConsumerState<PendingConfirmationsPage> {
-  List<PlannedCigaretteData> _cigarettes = [];
-  bool _loading = true;
   bool _resolving = false;
 
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    final cigarettes = await ref
-        .read(databaseProvider)
-        .plannedCigaretteDao
-        .getPendingConfirmations();
-    if (!mounted) {
-      return;
-    }
-    setState(() {
-      _cigarettes = cigarettes;
-      _loading = false;
-    });
-  }
+  List<PlannedCigaretteData> get _cigarettes =>
+      ref.read(pendingConfirmationsProvider).value ?? const [];
 
   Future<void> _resolve(
     Iterable<PlannedCigaretteData> cigarettes,
@@ -56,7 +38,6 @@ class _PendingConfirmationsPageState
             cigarettes.map((cigarette) => cigarette.id),
             status == CigaretteStatus.smoked ? const Smoked() : const Skipped(),
           );
-      await _load();
     } on Exception catch (error, stackTrace) {
       debugPrint('Error resolving pending cigarette confirmations: $error');
       debugPrintStack(stackTrace: stackTrace);
@@ -112,9 +93,11 @@ class _PendingConfirmationsPageState
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    if (_loading) {
+    final pending = ref.watch(pendingConfirmationsProvider);
+    if (!pending.hasValue) {
       return const Scaffold(body: PageLoadingPlaceholder());
     }
+    final cigarettes = pending.requireValue;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.reviewPastDays)),
@@ -144,7 +127,7 @@ class _PendingConfirmationsPageState
             l10n.completeHistoryDescription,
             style: Theme.of(context).textTheme.bodyMedium,
           ),
-          if (_cigarettes.isEmpty) ...[
+          if (cigarettes.isEmpty) ...[
             const SizedBox(height: 48),
             Center(child: Text(l10n.noneToReview)),
           ] else ...[
@@ -170,7 +153,7 @@ class _PendingConfirmationsPageState
               ],
             ),
             const SizedBox(height: 20),
-            for (final cigarette in _cigarettes)
+            for (final cigarette in cigarettes)
               _ConfirmationItem(
                 cigarette: cigarette,
                 formatDateTime: _formatDateTime,
