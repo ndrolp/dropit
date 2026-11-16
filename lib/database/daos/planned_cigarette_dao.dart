@@ -64,42 +64,4 @@ class PlannedCigaretteDao extends DatabaseAccessor<AppDatabase>
           ]))
         .get();
   }
-
-  Future<List<PlannedCigaretteData>> getForPlanIdAndDate(
-    int planId,
-    DateTime date,
-  ) async {
-    return await (select(plannedCigarette)
-          ..where((tbl) => tbl.planId.equals(planId))
-          ..where(
-            (tbl) => tbl.plannedTime.isBetweenValues(
-              DateTime(date.year, date.month, date.day),
-              DateTime(date.year, date.month, date.day, 23, 59, 59),
-            ),
-          ))
-        .get();
-  }
-
-  Future<List<PlannedCigaretteData>> getForToday(int planId) async {
-    final now = DateTime.now();
-    return await getForPlanIdAndDate(planId, now);
-  }
-
-  Future<PlannedCigaretteData?> getNearestHourHighOrLow(int planId) async {
-    final now = DateTime.now();
-    final todayCigarettes = await getForPlanIdAndDate(planId, now);
-
-    if (todayCigarettes.isEmpty) {
-      return null;
-    }
-
-    todayCigarettes.sort(
-      (a, b) => a.plannedTime
-          .difference(now)
-          .abs()
-          .compareTo(b.plannedTime.difference(now).abs()),
-    );
-
-    return todayCigarettes.first;
-  }
 }
