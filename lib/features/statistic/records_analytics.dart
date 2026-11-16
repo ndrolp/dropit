@@ -1,4 +1,5 @@
 import 'package:dropit/database/database.dart';
+import 'package:dropit/domain/trigger.dart';
 import 'package:dropit/domain/progress_ledger.dart';
 
 export 'package:dropit/domain/progress_ledger.dart' show DailySmokingRecord;
@@ -11,7 +12,7 @@ class RecordsAnalytics {
   });
 
   final List<DailySmokingRecord> records;
-  final String? topUnplannedTrigger;
+  final Trigger? topUnplannedTrigger;
 
   int get totalPlanned =>
       records.fold(0, (total, record) => total + record.planned);
@@ -48,18 +49,18 @@ RecordsAnalytics buildRecordsAnalytics({
 }) {
   final records = ledger.lastDays(7);
   final firstDay = records.first.date;
-  final triggerCounts = <String, int>{};
+  final triggerCounts = <Trigger, int>{};
   for (final event in smokingEvents) {
-    final trigger = event.trigger.trim();
+    final trigger = event.triggerKind;
     if (event.planned ||
-        trigger.isEmpty ||
+        trigger == null ||
         event.timestamp.isBefore(firstDay) ||
         event.timestamp.isAfter(ledger.today.add(const Duration(days: 1)))) {
       continue;
     }
     triggerCounts[trigger] = (triggerCounts[trigger] ?? 0) + 1;
   }
-  final topTrigger = triggerCounts.entries.fold<MapEntry<String, int>?>(
+  final topTrigger = triggerCounts.entries.fold<MapEntry<Trigger, int>?>(
     null,
     (best, entry) => best == null || entry.value > best.value ? entry : best,
   );

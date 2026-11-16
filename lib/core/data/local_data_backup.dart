@@ -5,13 +5,16 @@ import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/daily_plan.dart';
 import 'package:dropit/database/tables/planned_cigarette.dart';
 import 'package:dropit/domain/legacy_smoke_links.dart';
+import 'package:dropit/domain/trigger.dart';
 
 class LocalDataBackup {
   const LocalDataBackup._(this._data);
 
   /// v2: Smoking events link to Planned cigarettes and statuses are
-  /// `scheduled` / `skipped` (docs/adr/0001, 0002). v1 is upgraded on import.
-  static const formatVersion = 2;
+  /// `scheduled` / `skipped` (docs/adr/0001, 0002).
+  /// v3: triggers are stable keys (lib/domain/trigger.dart).
+  /// Older versions are upgraded step by step on import.
+  static const formatVersion = 3;
   final Map<String, Object?> _data;
 
   String encode() => const JsonEncoder.withIndent('  ').convert(_data);
@@ -19,7 +22,7 @@ class LocalDataBackup {
   static LocalDataBackup fromJson(String source) {
     var decoded = jsonDecode(source);
     if (decoded is! Map<String, dynamic> ||
-        (decoded['version'] != formatVersion && decoded['version'] != 1)) {
+        !const [1, 2, formatVersion].contains(decoded['version'])) {
       throw const FormatException('Unsupported backup format.');
     }
     for (final key in _tableKeys) {
@@ -28,9 +31,47 @@ class LocalDataBackup {
       }
     }
     if (decoded['version'] == 1) decoded = _upgradeFromV1(decoded);
+    if (decoded['version'] == 2) decoded = _upgradeFromV2(decoded);
     _validateRows(decoded);
     return LocalDataBackup._(decoded);
   }
+
+  /// Same conversion as schema v8: legacy trigger labels become keys.
+  static Map<String, dynamic> _upgradeFromV2(Map<String, dynamic> v2) {
+    try {
+      return {
+        ...v2,
+        'version': 3,
+        'smokingEvents': [
+          for (final row in v2['smokingEvents'] as List)
+            () {
+              final event = row as Map<String, dynamic>;
+              final upgrade = upgradeLegacyTrigger(event['trigger'] as String);
+              return {
+                ...event,
+                'trigger': upgrade.key,
+                'notes': notesWithLegacyTrigger(
+                  event['notes'] as String,
+                  upgrade.unrecognized,
+                ),
+              };
+            }(),
+        ],
+        'cravingEvents': [
+          for (final row in v2['cravingEvents'] as List)
+            {
+              ...row as Map<String, dynamic>,
+              'trigger': upgradeLegacyTrigger(row['trigger'] as String).key,
+            },
+        ],
+      };
+    } on Object {
+      throw const FormatException('Invalid backup row.');
+    }
+  }
+
+  static bool _isTrigger(Object? value) =>
+      value == '' || (value is String && Trigger.fromKey(value) != null);
 
   static Map<String, dynamic> _upgradeFromV1(Map<String, dynamic> v1) {
     try {
@@ -74,7 +115,7 @@ class LocalDataBackup {
       );
       return {
         ...v1,
-        'version': formatVersion,
+        'version': 2,
         'plannedCigarettes': cigarettes,
         'smokingEvents': [
           for (final e in events)
@@ -184,6 +225,9 @@ class LocalDataBackup {
         strings: ['trigger', 'notes'],
         dates: ['timestamp'],
       );
+      if (!_isTrigger(v['trigger'])) {
+        throw const FormatException('Invalid trigger.');
+      }
     }
     for (final row in value['cravingEvents'] as List) {
       final v = _row(row, [
@@ -200,6 +244,9 @@ class LocalDataBackup {
         strings: ['trigger'],
         dates: ['timestamp'],
       );
+      if (!_isTrigger(v['trigger'])) {
+        throw const FormatException('Invalid trigger.');
+      }
     }
     for (final row in value['mealSchedules'] as List) {
       final v = _row(row, ['id', 'type', 'time', 'enabled']);

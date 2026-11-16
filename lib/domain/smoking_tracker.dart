@@ -4,6 +4,7 @@ import 'package:dropit/database/tables/daily_plan.dart';
 import 'package:dropit/core/models/smoke_free_recovery.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/planned_cigarette.dart';
+import 'package:dropit/domain/trigger.dart';
 
 /// Port for keeping scheduled-cigarette notifications in step with the plan.
 /// Adapters: the flutter_local_notifications one in the app, a fake in tests.
@@ -22,10 +23,10 @@ sealed class Resolution {
 /// The cigarette was smoked. [at] defaults to now for a Scheduled cigarette
 /// and to its planned time for a Pending confirmation.
 final class Smoked extends Resolution {
-  const Smoked({this.at, this.trigger = '', this.notes = '', super.reason});
+  const Smoked({this.at, this.trigger, this.notes = '', super.reason});
 
   final DateTime? at;
-  final String trigger;
+  final Trigger? trigger;
   final String notes;
 }
 
@@ -107,7 +108,7 @@ class SmokingTracker {
 
   Future<SmokeRecorded> recordSmoke({
     required DateTime at,
-    String trigger = '',
+    Trigger? trigger,
     String notes = '',
   }) async {
     final todayPlan = await _db.dailyPlanDao.getPlanForDay(_clock());
@@ -116,7 +117,7 @@ class SmokingTracker {
     await _db.smokingEventDao.insertSmokingEvent(
       SmokingEventCompanion(
         timestamp: drift.Value(at),
-        trigger: drift.Value(trigger),
+        trigger: drift.Value(trigger?.key ?? ''),
         notes: drift.Value(notes),
       ),
     );
@@ -127,13 +128,13 @@ class SmokingTracker {
   Future<void> recordCraving({
     required DateTime at,
     required int intensity,
-    String trigger = '',
+    Trigger? trigger,
     bool resolved = false,
   }) => _db.cravingEventsDao.insertCravingEvent(
     CravingEventCompanion(
       timestamp: drift.Value(at),
       intensity: drift.Value(intensity),
-      trigger: drift.Value(trigger),
+      trigger: drift.Value(trigger?.key ?? ''),
       resolved: drift.Value(resolved),
     ),
   );
@@ -323,7 +324,7 @@ class SmokingTracker {
           SmokingEventCompanion(
             timestamp: drift.Value(smokedAt),
             plannedCigaretteId: drift.Value(id),
-            trigger: drift.Value(trigger),
+            trigger: drift.Value(trigger?.key ?? ''),
             notes: drift.Value(notes),
           ),
         );

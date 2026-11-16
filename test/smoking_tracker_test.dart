@@ -4,6 +4,7 @@ import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/daily_plan.dart';
 import 'package:dropit/database/tables/planned_cigarette.dart';
 import 'package:dropit/domain/smoking_tracker.dart';
+import 'package:dropit/domain/trigger.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class RecordingNotifications implements PlanNotifications {
@@ -58,7 +59,10 @@ void main() {
         'Smoking event', () async {
       final id = await cigarette(CigaretteStatus.scheduled, now);
 
-      await tracker.resolve(id, const Smoked(trigger: 'stress', notes: 'n'));
+      await tracker.resolve(
+        id,
+        const Smoked(trigger: Trigger.stress, notes: 'n'),
+      );
 
       final smoked = await reload(id);
       expect(smoked.status, CigaretteStatus.smoked);
@@ -241,7 +245,10 @@ void main() {
 
   group('recordSmoke', () {
     test('records an Unplanned smoke', () async {
-      final recorded = await tracker.recordSmoke(at: now, trigger: 'coffee');
+      final recorded = await tracker.recordSmoke(
+        at: now,
+        trigger: Trigger.coffee,
+      );
 
       final event = (await db.smokingEventDao.getAllSmokingEvents()).single;
       expect(event.planned, isFalse);
@@ -302,7 +309,7 @@ void main() {
   });
 
   test('recordCraving stores the Craving', () async {
-    await tracker.recordCraving(at: now, intensity: 7, trigger: 'stress');
+    await tracker.recordCraving(at: now, intensity: 7, trigger: Trigger.stress);
 
     final craving = (await db.cravingEventsDao.getAllCravingEvents()).single;
     expect(craving.intensity, 7);

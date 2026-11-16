@@ -49,7 +49,11 @@ class RecordsInsightCard extends StatelessWidget {
           ],
           if (analytics.topUnplannedTrigger != null) ...[
             const SizedBox(height: 8),
-            Text(l10n.frequentUnplannedTrigger(analytics.topUnplannedTrigger!)),
+            Text(
+              l10n.frequentUnplannedTrigger(
+                analytics.topUnplannedTrigger!.label(l10n),
+              ),
+            ),
           ],
           if (analytics.totalMissed > 0) ...[
             const SizedBox(height: 8),

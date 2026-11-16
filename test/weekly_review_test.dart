@@ -2,6 +2,7 @@ import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/daily_plan.dart';
 import 'package:dropit/domain/progress_ledger.dart';
 import 'package:dropit/features/statistic/weekly_review.dart';
+import 'package:dropit/domain/trigger.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -31,12 +32,12 @@ void main() {
       notes: '',
     );
     final events = [
-      smoke(1, today.subtract(const Duration(days: 2, hours: -21)), 'Stress'),
-      smoke(2, today.subtract(const Duration(days: 9)), 'Coffee'),
+      smoke(1, today.subtract(const Duration(days: 2, hours: -21)), 'stress'),
+      smoke(2, today.subtract(const Duration(days: 9)), 'coffee'),
       smoke(
         3,
         today.subtract(const Duration(days: 1, hours: -9)),
-        'Coffee',
+        'coffee',
         planned: 1,
       ),
     ];
@@ -59,7 +60,7 @@ void main() {
       ledger.avoided(from: ledger.lastDays(7).first.date),
     );
     expect(review.smokeFreeStreak, ledger.currentStreak);
-    expect(review.hardestTrigger, 'Stress');
+    expect(review.hardestTrigger, Trigger.stress);
     expect(review.hardestHour, 21);
     expect(review.recommendation, WeeklyRecommendation.triggerSupport);
   });

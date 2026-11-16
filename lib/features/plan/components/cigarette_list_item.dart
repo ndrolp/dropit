@@ -3,6 +3,7 @@ import 'package:dropit/app/theme.dart';
 import 'package:dropit/database/tables/planned_cigarette.dart';
 import 'package:dropit/features/plan/plan_edit_action.dart';
 import 'package:dropit/l10n/app_localizations.dart';
+import 'package:dropit/domain/trigger.dart';
 import 'package:flutter/material.dart';
 
 class CigaretteListItem extends StatelessWidget {
@@ -507,7 +508,7 @@ class UnplannedSmokingEventListItem extends StatelessWidget {
   });
 
   final DateTime smokedAt;
-  final String trigger;
+  final Trigger? trigger;
   final String notes;
   final bool isLast;
 
@@ -520,7 +521,7 @@ class UnplannedSmokingEventListItem extends StatelessWidget {
   Widget build(BuildContext context) {
     const color = AppColors.coral;
     final l10n = AppLocalizations.of(context)!;
-    final hasTrigger = trigger.trim().isNotEmpty;
+    final trigger = this.trigger;
     final hasNotes = notes.trim().isNotEmpty;
 
     return IntrinsicHeight(
@@ -612,8 +613,8 @@ class UnplannedSmokingEventListItem extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            hasTrigger
-                                ? l10n.triggerLabel(trigger)
+                            trigger != null
+                                ? l10n.triggerLabel(trigger.label(l10n))
                                 : l10n.recordedOutsidePlan,
                             style: Theme.of(context).textTheme.bodySmall,
                           ),

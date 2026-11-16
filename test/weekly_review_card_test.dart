@@ -4,6 +4,7 @@ import 'package:dropit/features/statistic/weekly_review.dart';
 import 'package:dropit/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:dropit/domain/trigger.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -23,7 +24,7 @@ void main() {
             review: WeeklyReview(
               reduction: 4,
               smokeFreeStreak: 2,
-              hardestTrigger: 'Stress',
+              hardestTrigger: Trigger.stress,
               hardestHour: 16,
               unlockedAchievements: 3,
               recommendation: WeeklyRecommendation.triggerSupport,

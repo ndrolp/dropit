@@ -23,7 +23,7 @@ class WeeklyReviewCard extends StatelessWidget {
       l10n.weeklyReduction(review.reduction),
       l10n.smokeFreeStreak(review.smokeFreeStreak),
       if (review.hardestTrigger != null)
-        l10n.hardestTrigger(review.hardestTrigger!),
+        l10n.hardestTrigger(review.hardestTrigger!.label(l10n)),
       if (time != null) l10n.hardestTime(time),
       l10n.achievementsEarned(review.unlockedAchievements),
     ];

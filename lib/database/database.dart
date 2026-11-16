@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../domain/legacy_smoke_links.dart';
+import '../domain/trigger.dart';
 
 import "daos/craving_events_dao.dart";
 import "daos/app_settings_dao.dart";
@@ -59,7 +60,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -97,6 +98,9 @@ class AppDatabase extends _$AppDatabase {
         // Rebuilds smoking_event from the current definition, dropping the
         // legacy `planned` flag now derived from planned_cigarette_id.
         await migrator.alterTable(TableMigration(smokingEvent));
+      }
+      if (from < 8) {
+        await _storeTriggerKeys();
       }
     },
   );
@@ -147,6 +151,40 @@ class AppDatabase extends _$AppDatabase {
         "(timestampt, planned, trigger, notes, planned_cigarette_id) "
         "VALUES (?, 1, '', '', ?)",
         [missing.at.millisecondsSinceEpoch ~/ 1000, missing.cigaretteId],
+      );
+    }
+  }
+
+  /// Schema v8: stored triggers become stable keys (lib/domain/trigger.dart).
+  /// An unrecognized Smoking event trigger is kept in its notes.
+  Future<void> _storeTriggerKeys() async {
+    for (final row in await customSelect(
+      'SELECT id, trigger, notes FROM smoking_event',
+    ).get()) {
+      final stored = row.data['trigger'] as String;
+      final upgrade = upgradeLegacyTrigger(stored);
+      if (upgrade.key == stored) continue;
+      await customStatement(
+        'UPDATE smoking_event SET trigger = ?, notes = ? WHERE id = ?',
+        [
+          upgrade.key,
+          notesWithLegacyTrigger(
+            row.data['notes'] as String,
+            upgrade.unrecognized,
+          ),
+          row.data['id'],
+        ],
+      );
+    }
+    for (final row in await customSelect(
+      'SELECT id, trigger FROM craving_event',
+    ).get()) {
+      final stored = row.data['trigger'] as String;
+      final key = upgradeLegacyTrigger(stored).key;
+      if (key == stored) continue;
+      await customStatement(
+        'UPDATE craving_event SET trigger = ? WHERE id = ?',
+        [key, row.data['id']],
       );
     }
   }

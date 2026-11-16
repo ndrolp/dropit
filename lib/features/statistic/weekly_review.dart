@@ -1,5 +1,6 @@
 import 'package:dropit/database/database.dart';
 import 'package:dropit/features/statistic/records_achievements.dart';
+import 'package:dropit/domain/trigger.dart';
 import 'package:dropit/domain/progress_ledger.dart';
 
 class WeeklyReview {
@@ -14,7 +15,7 @@ class WeeklyReview {
 
   final int reduction;
   final int smokeFreeStreak;
-  final String? hardestTrigger;
+  final Trigger? hardestTrigger;
   final int? hardestHour;
   final int unlockedAchievements;
   final WeeklyRecommendation recommendation;
@@ -30,7 +31,7 @@ WeeklyReview buildWeeklyReview({
   final week = ledger.lastDays(7);
   final firstDay = week.first.date;
   final end = ledger.today.add(const Duration(days: 1));
-  final eventCounts = <String, int>{};
+  final eventCounts = <Trigger, int>{};
   final hourCounts = <int, int>{};
   for (final event in smokingEvents.where(
     (event) =>
@@ -38,8 +39,7 @@ WeeklyReview buildWeeklyReview({
         !event.timestamp.isBefore(firstDay) &&
         event.timestamp.isBefore(end),
   )) {
-    final trigger = event.trigger.trim();
-    if (trigger.isNotEmpty) {
+    if (event.triggerKind case final trigger?) {
       eventCounts[trigger] = (eventCounts[trigger] ?? 0) + 1;
     }
     hourCounts[event.timestamp.hour] =

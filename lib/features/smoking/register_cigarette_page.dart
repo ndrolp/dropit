@@ -3,6 +3,7 @@ import 'package:dropit/core/models/planner_advice.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/domain/smoking_tracker.dart';
 import 'package:dropit/domain/smoking_tracker_provider.dart';
+import 'package:dropit/domain/trigger.dart';
 import 'package:dropit/domain/clock.dart';
 import 'package:dropit/domain/today_snapshot.dart';
 import 'package:flutter/material.dart';
@@ -23,24 +24,11 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
   bool _planned = true;
   bool _saving = false;
   bool _loadingPlannedCigarettes = true;
-  String? _selectedTrigger;
+  Trigger? _selectedTrigger;
   List<PlannedCigaretteData> _pendingCigarettes = [];
   PlannedCigaretteData? _selectedPlannedCigarette;
 
   final TextEditingController _notesController = TextEditingController();
-
-  final List<String> _triggers = [
-    'After a meal',
-    'Stress',
-    'Boredom',
-    'Social situation',
-    'Coffee',
-    'Alcohol',
-    'Work',
-    'Habit',
-    'Craving',
-    'Other',
-  ];
 
   String get _returnRoute {
     final route = GoRouterState.of(context).uri.queryParameters['returnTo'];
@@ -220,7 +208,7 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
 
     try {
       final tracker = ref.read(smokingTrackerProvider);
-      final trigger = _selectedTrigger ?? '';
+      final trigger = _selectedTrigger;
       final notes = _notesController.text.trim();
       var offerRecovery = false;
       if (selectedPlannedCigarette != null) {
@@ -444,7 +432,7 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
 
                 const SizedBox(height: 10),
 
-                DropdownButtonFormField<String>(
+                DropdownButtonFormField<Trigger>(
                   initialValue: _selectedTrigger,
                   decoration: InputDecoration(
                     hintText: l10n.selectTrigger,
@@ -452,10 +440,10 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
                       Icons.local_fire_department_outlined,
                     ),
                   ),
-                  items: _triggers.map((trigger) {
+                  items: Trigger.forSmokes.map((trigger) {
                     return DropdownMenuItem(
                       value: trigger,
-                      child: Text(_localizedTrigger(l10n, trigger)),
+                      child: Text(trigger.label(l10n)),
                     );
                   }).toList(),
                   onChanged: (value) {
@@ -524,20 +512,6 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
       ),
     );
   }
-
-  String _localizedTrigger(AppLocalizations l10n, String trigger) =>
-      switch (trigger) {
-        'After a meal' => l10n.afterMeal,
-        'Stress' => l10n.stress,
-        'Boredom' => l10n.boredom,
-        'Social situation' => l10n.socialSituation,
-        'Coffee' => l10n.coffee,
-        'Alcohol' => l10n.alcohol,
-        'Work' => l10n.work,
-        'Habit' => l10n.habit,
-        'Craving' => l10n.craving,
-        _ => l10n.other,
-      };
 }
 
 class _SettingsTile extends StatelessWidget {

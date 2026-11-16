@@ -3,6 +3,7 @@ import 'package:dropit/database/tables/daily_plan.dart';
 import 'package:dropit/database/tables/planned_cigarette.dart';
 import 'package:dropit/domain/progress_ledger.dart';
 import 'package:dropit/features/statistic/records_analytics.dart';
+import 'package:dropit/domain/trigger.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -41,13 +42,13 @@ void main() {
             id: 1,
             timestamp: today.add(const Duration(hours: 8)),
             plannedCigaretteId: 1,
-            trigger: 'Habit',
+            trigger: 'habit',
             notes: '',
           ),
           SmokingEventData(
             id: 2,
             timestamp: today.add(const Duration(hours: 11)),
-            trigger: 'Stress',
+            trigger: 'stress',
             notes: '',
           ),
         ],
@@ -59,7 +60,7 @@ void main() {
       expect(analytics.totalActualSmoked, 2);
       expect(analytics.totalMissed, 1);
       expect(analytics.adherencePercent, 33);
-      expect(analytics.topUnplannedTrigger, 'Stress');
+      expect(analytics.topUnplannedTrigger, Trigger.stress);
     },
   );
 
