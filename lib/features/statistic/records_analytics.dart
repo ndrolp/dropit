@@ -9,9 +9,19 @@ class DailySmokingRecord {
     required this.unplannedSmoked,
     required this.missed,
     required this.pendingConfirmation,
+    this.hasPlan = false,
+    this.scheduled = 0,
   });
 
   final DateTime date;
+
+  /// Whether the user had a Daily plan that day. Days without one are not
+  /// tracked, so they are never Smoke-free days and never count toward
+  /// Savings or reduction.
+  final bool hasPlan;
+
+  /// Planned cigarettes still Scheduled (neither resolved nor pending).
+  final int scheduled;
   final int planned;
   final int plannedSmoked;
   final int unplannedSmoked;
@@ -19,6 +29,13 @@ class DailySmokingRecord {
   final int pendingConfirmation;
 
   int get actualSmoked => plannedSmoked + unplannedSmoked;
+
+  /// A tracked day with every Planned cigarette resolved.
+  bool get fullyResolved =>
+      hasPlan && scheduled == 0 && pendingConfirmation == 0;
+
+  /// See GLOSSARY.md: a fully resolved day with zero Smoking events.
+  bool get smokeFree => fullyResolved && actualSmoked == 0;
   int get netSkipped => (missed - unplannedSmoked).clamp(0, missed);
   int get confirmedPlanned => planned - pendingConfirmation;
   int get adherencePercent => confirmedPlanned == 0
@@ -85,6 +102,7 @@ RecordsAnalytics buildRecordsAnalytics({
     final date = _day(plan.date);
     final record = records[date];
     if (record != null) {
+      record.hasPlan = true;
       record.planned += plan.targetCigarettes;
     }
   }
@@ -104,6 +122,8 @@ RecordsAnalytics buildRecordsAnalytics({
       record.missed++;
     } else if (cigarette.status == CigaretteStatus.pendingConfirmation) {
       record.pendingConfirmation++;
+    } else if (cigarette.status == CigaretteStatus.scheduled) {
+      record.scheduled++;
     }
   }
 
@@ -139,6 +159,8 @@ class _MutableDailyRecord {
   _MutableDailyRecord({required this.date});
 
   final DateTime date;
+  bool hasPlan = false;
+  int scheduled = 0;
   int planned = 0;
   int plannedSmoked = 0;
   int unplannedSmoked = 0;
@@ -153,6 +175,8 @@ class _MutableDailyRecord {
       unplannedSmoked: unplannedSmoked,
       missed: missed,
       pendingConfirmation: pendingConfirmation,
+      hasPlan: hasPlan,
+      scheduled: scheduled,
     );
   }
 }

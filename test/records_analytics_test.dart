@@ -135,4 +135,34 @@ void main() {
 
     expect(record.netSkipped, 1);
   });
+
+  test('marks which days had a Daily plan and what is still Scheduled', () {
+    final analytics = buildRecordsAnalytics(
+      now: now,
+      plans: [
+        DailyPlanData(
+          id: 1,
+          date: today,
+          status: Status.inProgress,
+          targetCigarettes: 2,
+        ),
+      ],
+      plannedCigarettes: [
+        PlannedCigaretteData(
+          id: 1,
+          planId: 1,
+          plannedTime: today.add(const Duration(hours: 15)),
+          status: CigaretteStatus.scheduled,
+        ),
+      ],
+      smokingEvents: const [],
+    );
+
+    final todayRecord = analytics.records.last;
+    expect(todayRecord.hasPlan, isTrue);
+    expect(todayRecord.scheduled, 1);
+    expect(todayRecord.fullyResolved, isFalse);
+    expect(analytics.records.first.hasPlan, isFalse);
+    expect(analytics.records.first.smokeFree, isFalse);
+  });
 }
