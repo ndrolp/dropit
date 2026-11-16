@@ -57,22 +57,22 @@ class AppLocalizationsEs extends AppLocalizations {
   String get german => 'Alemán';
 
   @override
-  String get home => 'Home';
+  String get home => 'Inicio';
 
   @override
   String get plan => 'Plan';
 
   @override
-  String get add => 'Add';
+  String get add => 'Añadir';
 
   @override
-  String get records => 'Records';
+  String get records => 'Registros';
 
   @override
-  String get more => 'More';
+  String get more => 'Más';
 
   @override
-  String get cancel => 'Cancel';
+  String get cancel => 'Cancelar';
 
   @override
   String get regeneratePlan => 'Regenerar plan';
@@ -85,37 +85,37 @@ class AppLocalizationsEs extends AppLocalizations {
   String get confirm => 'Confirmar';
 
   @override
-  String get save => 'Save';
+  String get save => 'Guardar';
 
   @override
-  String get continueLabel => 'Continue';
+  String get continueLabel => 'Continuar';
 
   @override
-  String get previous => 'Previous';
+  String get previous => 'Anterior';
 
   @override
-  String get next => 'Next';
+  String get next => 'Siguiente';
 
   @override
-  String get finish => 'Finish';
+  String get finish => 'Finalizar';
 
   @override
-  String get today => 'Today';
+  String get today => 'Hoy';
 
   @override
-  String get yes => 'Yes';
+  String get yes => 'Sí';
 
   @override
   String get no => 'No';
 
   @override
-  String get notes => 'Notes';
+  String get notes => 'Notas';
 
   @override
-  String get saving => 'Saving…';
+  String get saving => 'Guardando…';
 
   @override
-  String get tapToChange => 'Tap to change';
+  String get tapToChange => 'Toca para cambiar';
 
   @override
   String get onboardingPlan => 'Tu plan';
@@ -286,30 +286,31 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get todaySummaryError => 'Could not load today\'s summary.';
+  String get todaySummaryError => 'No se pudo cargar el resumen de hoy.';
 
   @override
-  String get todaySubtitle => 'Your plan, progress and savings in one place.';
+  String get todaySubtitle =>
+      'Tu plan, tu progreso y tus ahorros en un solo lugar.';
 
   @override
   String get todayPlanProgress => 'Progreso del plan de hoy';
 
   @override
   String resolvedCigarettes(int handled, int planned) {
-    return '$handled of $planned cigarettes resolved';
+    return '$handled de $planned cigarrillos resueltos';
   }
 
   @override
-  String get smoked => 'Smoked';
+  String get smoked => 'Fumados';
 
   @override
-  String get skipped => 'Skipped';
+  String get skipped => 'Omitidos';
 
   @override
-  String get extras => 'Extras';
+  String get extras => 'Extra';
 
   @override
-  String get pending => 'Pending';
+  String get pending => 'Pendientes';
 
   @override
   String get cumulativeSavings => 'Ahorro confirmado acumulado';
@@ -325,11 +326,11 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count skipped cigarettes',
-      one: '1 skipped cigarette',
-      zero: 'no skipped cigarettes',
+      other: '$count cigarrillos omitidos',
+      one: '1 cigarrillo omitido',
+      zero: 'ningún cigarrillo omitido',
     );
-    return 'Based on $_temp0 not replaced.';
+    return 'Basado en $_temp0 sin reemplazar.';
   }
 
   @override
@@ -408,15 +409,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get didNotSmoke => 'No lo fumé';
 
   @override
-  String get confirmAll => 'Confirm all';
+  String get confirmAll => 'Confirmar todos';
 
   @override
   String bulkConfirm(int count, String action) {
-    return 'You will mark $count cigarettes as $action. This will update your metrics.';
+    return 'Marcarás $count cigarrillos como $action. Esto actualizará tus métricas.';
   }
 
   @override
-  String get reviewSaveError => 'Could not save the review.';
+  String get reviewSaveError => 'No se pudo guardar la revisión.';
 
   @override
   String get cigaretteSmoked => 'Cigarrillo fumado';
@@ -545,7 +546,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String todayAt(String time) {
-    return 'Today, $time';
+    return 'Hoy, $time';
   }
 
   @override
@@ -728,19 +729,19 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get addActionTitle => 'Add';
+  String get addActionTitle => 'Añadir';
 
   @override
-  String get addCigarette => 'Cigarette';
+  String get addCigarette => 'Cigarrillo';
 
   @override
-  String get addCigaretteSubtitle => 'Log a cigarette you smoked';
+  String get addCigaretteSubtitle => 'Registra un cigarrillo que fumaste';
 
   @override
-  String get addCraving => 'Craving';
+  String get addCraving => 'Antojo';
 
   @override
-  String get addCravingSubtitle => 'Record a craving';
+  String get addCravingSubtitle => 'Registra un antojo';
 
   @override
   String get afterMeal => 'Después de comer';
