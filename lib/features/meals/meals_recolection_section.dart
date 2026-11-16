@@ -1,3 +1,5 @@
+import 'package:dropit/app/theme.dart';
+import 'package:dropit/core/components/tone_badge.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:dropit/core/components/custom_time_field.dart';
 import 'package:dropit/database/database.dart';
@@ -75,18 +77,10 @@ class _MealsRecollectionSectionState
       children: [
         Align(
           alignment: Alignment.centerLeft,
-          child: Container(
-            width: 44,
-            height: 44,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: theme.colorScheme.tertiaryContainer,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Icon(
-              Icons.restaurant_outlined,
-              color: theme.colorScheme.onTertiaryContainer,
-            ),
+          child: ToneBadge(
+            icon: Icons.restaurant_outlined,
+            tone: Pastels.of(context).butter,
+            size: 48,
           ),
         ),
         const SizedBox(height: 16),

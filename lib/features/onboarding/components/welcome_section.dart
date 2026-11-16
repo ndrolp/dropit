@@ -1,3 +1,5 @@
+import 'package:dropit/app/theme.dart';
+import 'package:dropit/core/components/tone_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:dropit/l10n/app_localizations.dart';
 
@@ -15,18 +17,31 @@ class WelcomeSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Spacer(),
-        Container(
-          width: 56,
-          height: 56,
-          decoration: BoxDecoration(
-            color: colorScheme.primaryContainer,
-            borderRadius: BorderRadius.circular(18),
-          ),
-          child: Icon(
-            Icons.smoke_free_outlined,
-            color: colorScheme.onPrimaryContainer,
-            size: 28,
-          ),
+        Row(
+          children: [
+            ToneBadge(
+              icon: Icons.smoke_free_outlined,
+              tone: Pastels.of(context).mint,
+              size: 60,
+            ),
+            const SizedBox(width: 10),
+            for (final tone in [
+              Pastels.of(context).peach,
+              Pastels.of(context).butter,
+              Pastels.of(context).lavender,
+            ]) ...[
+              Container(
+                width: 14,
+                height: 14,
+                decoration: BoxDecoration(
+                  color: tone.fill,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: tone.border),
+                ),
+              ),
+              const SizedBox(width: 6),
+            ],
+          ],
         ),
         const SizedBox(height: 24),
         Text(
@@ -37,7 +52,8 @@ class WelcomeSection extends StatelessWidget {
         const SizedBox(height: 16),
         Text(
           l10n.welcomeDescription,
-          style: Theme.of(context).textTheme.bodyLarge,
+          style: Theme.of(context).textTheme.bodyLarge
+              ?.copyWith(color: colorScheme.onSurfaceVariant),
         ),
         const Spacer(),
         Text(
