@@ -1682,18 +1682,6 @@ abstract class AppLocalizations {
   /// **'After eating, brush your teeth or take a short walk.'**
   String get plannerAfterMeal;
 
-  /// No description provided for @plannerBeforeMeal.
-  ///
-  /// In en, this message translates to:
-  /// **'Before eating, try delaying it until after your meal.'**
-  String get plannerBeforeMeal;
-
-  /// No description provided for @plannerMealBuffer.
-  ///
-  /// In en, this message translates to:
-  /// **'This time was adjusted to leave room before your meal.'**
-  String get plannerMealBuffer;
-
   /// No description provided for @smokeFreeLapseTitle.
   ///
   /// In en, this message translates to:
