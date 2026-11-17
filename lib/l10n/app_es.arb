@@ -63,6 +63,7 @@
   "lastCigaretteTime": "Último cigarrillo",
   "smokingWindowDescription": "Los cigarrillos planificados solo se colocan entre estas horas.",
   "smokingWindowInvalid": "El último cigarrillo debe ser después del primero, el mismo día.",
+  "smokingWindowTooShort": "Tu ventana para fumar es demasiado corta para {count, plural, =1{1 cigarrillo} other{{count} cigarrillos}}",
   "enterValidValues": "Introduce valores válidos",
   "saveProfileError": "No se pudo guardar el perfil.",
   "fagerstromQuestionFirstCigarette": "¿Cuánto tiempo después de despertarte fumas tu primer cigarrillo?",

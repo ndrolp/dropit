@@ -63,6 +63,14 @@
   "lastCigaretteTime": "Last cigarette",
   "smokingWindowDescription": "Planned cigarettes are only placed between these times.",
   "smokingWindowInvalid": "The last cigarette must come after the first one on the same day.",
+  "smokingWindowTooShort": "Your Smoking window is too short for {count, plural, =1{1 cigarette} other{{count} cigarettes}}",
+  "@smokingWindowTooShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "enterValidValues": "Enter valid values",
   "saveProfileError": "Could not save the profile.",
   "fagerstromQuestionFirstCigarette": "How soon after waking do you smoke your first cigarette?",

@@ -179,6 +179,17 @@ class AppLocalizationsEs extends AppLocalizations {
       'El último cigarrillo debe ser después del primero, el mismo día.';
 
   @override
+  String smokingWindowTooShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cigarrillos',
+      one: '1 cigarrillo',
+    );
+    return 'Tu ventana para fumar es demasiado corta para $_temp0';
+  }
+
+  @override
   String get enterValidValues => 'Introduce valores válidos';
 
   @override

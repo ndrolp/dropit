@@ -64,6 +64,28 @@ void main() {
     ]);
   });
 
+  test('keeps the target when fewer Planned cigarettes fit the Smoking '
+      'window, placing all that fit', () {
+    final schedule = scheduler.createSchedule(
+      date: date,
+      baselineCigarettes: 20,
+      fagerstromScore: 5,
+      window: const SmokingWindow(firstMinute: 18 * 60, lastMinute: 21 * 60),
+      cravings: const [],
+      smokingEvents: const [],
+      mealTimes: [DateTime(2026, 10, 1, 19, 30)],
+      targetCigarettes: 10,
+    );
+
+    expect(schedule.targetCigarettes, 10);
+    expect(schedule.slots.map((slot) => slot.time), [
+      DateTime(2026, 10, 1, 18),
+      DateTime(2026, 10, 1, 18, 30),
+      DateTime(2026, 10, 1, 20, 30),
+      DateTime(2026, 10, 1, 21),
+    ]);
+  });
+
   test('excludes overnight hours and the 30-minute meal buffer', () {
     final schedule = scheduler.createSchedule(
       date: date,

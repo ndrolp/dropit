@@ -52,4 +52,60 @@ void main() {
     expect(today.progressPercent, 11);
     expect(find.text('11%'), findsOneWidget);
   });
+
+  group('Smoking window warning', () {
+    TodaySnapshot snapshot({required int target, required int placed}) {
+      final now = DateTime(2026, 11, 16, 9);
+      return TodaySnapshot(
+        now: now,
+        plan: DailyPlanData(
+          id: 1,
+          date: now,
+          status: Status.inProgress,
+          targetCigarettes: target,
+        ),
+        cigarettes: [
+          for (var i = 0; i < placed; i++)
+            PlannedCigaretteData(
+              id: i + 1,
+              planId: 1,
+              plannedTime: now,
+              status: CigaretteStatus.scheduled,
+            ),
+        ],
+        unplannedSmokes: const [],
+        pendingConfirmations: 0,
+        profile: null,
+      );
+    }
+
+    Future<void> pump(WidgetTester tester, TodaySnapshot today) =>
+        tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: SingleChildScrollView(child: PlanSummaryCard(today: today)),
+            ),
+          ),
+        );
+
+    testWidgets('shows when fewer Planned cigarettes were placed than the '
+        'target', (tester) async {
+      await pump(tester, snapshot(target: 10, placed: 4));
+
+      expect(
+        find.text('Your Smoking window is too short for 10 cigarettes'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('stays hidden when the whole target was placed', (
+      tester,
+    ) async {
+      await pump(tester, snapshot(target: 4, placed: 4));
+
+      expect(find.textContaining('too short'), findsNothing);
+    });
+  });
 }

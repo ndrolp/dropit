@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' as drift;
 import 'package:drift/native.dart';
 import 'package:dropit/core/models/planner_advice.dart';
+import 'package:dropit/core/models/smoking_window.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/daily_plan.dart';
 import 'package:dropit/database/tables/planned_cigarette.dart';
@@ -174,6 +175,30 @@ void main() {
         );
 
         expect(await todayTarget(), 10);
+      });
+
+      test('keeps the tapered target when the Smoking window fits fewer, '
+          'and tapers the next day from it', () async {
+        await tracker.changeSmokingWindow(
+          const SmokingWindow(firstMinute: 18 * 60, lastMinute: 21 * 60),
+        );
+        await db.mealScheduleDao.insertMealSchedule(
+          const MealScheduleCompanion(time: drift.Value(19.30)),
+        );
+
+        expect(await todayTarget(), 19);
+        final placed = await db.plannedCigaretteDao.getForPlanId(
+          (await db.dailyPlanDao.getPlanForDay(now))!.id,
+        );
+        expect(placed.map((c) => c.plannedTime), [
+          DateTime(2026, 10, 1, 18),
+          DateTime(2026, 10, 1, 18, 30),
+          DateTime(2026, 10, 1, 20, 30),
+          DateTime(2026, 10, 1, 21),
+        ]);
+
+        now = now.add(const Duration(days: 1));
+        expect(await todayTarget(), 18);
       });
 
       test('a zero-target plan is followed by a zero-target plan', () async {

@@ -22,7 +22,11 @@ class AdaptivePlanSchedule {
     required this.slots,
   });
 
+  /// The Daily plan's target, kept even when fewer [slots] fit the
+  /// Smoking window.
   final int targetCigarettes;
+
+  /// As many Planned cigarettes as fit, up to [targetCigarettes].
   final List<PlannedCigaretteSlot> slots;
 }
 
@@ -104,7 +108,7 @@ class AdaptivePlanScheduler {
       );
     }
 
-    return AdaptivePlanSchedule(targetCigarettes: count, slots: slots);
+    return AdaptivePlanSchedule(targetCigarettes: target, slots: slots);
   }
 
   /// The Advice for a Planned cigarette at [time], from the same rules and

@@ -422,6 +422,12 @@ abstract class AppLocalizations {
   /// **'The last cigarette must come after the first one on the same day.'**
   String get smokingWindowInvalid;
 
+  /// No description provided for @smokingWindowTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Smoking window is too short for {count, plural, =1{1 cigarette} other{{count} cigarettes}}'**
+  String smokingWindowTooShort(int count);
+
   /// No description provided for @enterValidValues.
   ///
   /// In en, this message translates to:
