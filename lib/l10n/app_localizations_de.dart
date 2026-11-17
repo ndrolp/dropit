@@ -1120,4 +1120,51 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get selectTime => 'Uhrzeit auswählen';
+
+  @override
+  String get tourTodayTitle => 'Dein Tag auf einen Blick';
+
+  @override
+  String get tourTodayBody =>
+      'Deine nächste Zigarette, der heutige Fortschritt und deine Ersparnis auf einem Bildschirm.';
+
+  @override
+  String get tourPlanTitle => 'Dein Tagesplan';
+
+  @override
+  String get tourPlanBody =>
+      'Geplante Zigaretten liegen in deinem Rauchfenster, und das Ziel sinkt jeden Tag ein wenig. Tippe auf eine, um sie als geraucht zu markieren, auszulassen oder zu verschieben, und lies ihren Tipp.';
+
+  @override
+  String get tourAddTitle => 'Sofort erfassen';
+
+  @override
+  String get tourAddBody =>
+      'Mit + erfasst du eine Zigarette oder ein Verlangen. Ungeplante Zigaretten zählen auch: Ehrlichkeit hält deinen Plan richtig.';
+
+  @override
+  String get tourRecordsTitle => 'Sieh deinen Fortschritt';
+
+  @override
+  String get tourRecordsBody =>
+      'Verfolge deinen Trend, deine rauchfreien Tage und das gesparte Geld.';
+
+  @override
+  String get tourMoreTitle => 'Mach es zu deinem';
+
+  @override
+  String get tourMoreBody =>
+      'Hier änderst du dein Rauchfenster, deine Mahlzeiten und Erinnerungen. Du kannst diese Tour auch hier wiederholen.';
+
+  @override
+  String get tourSkip => 'Überspringen';
+
+  @override
+  String get tourStart => 'Los geht’s';
+
+  @override
+  String get takeTheTour => 'Tour starten';
+
+  @override
+  String get takeTheTourDescription => 'Ein kurzer Rundgang durch die App';
 }

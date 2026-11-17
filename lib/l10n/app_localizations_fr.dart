@@ -1114,4 +1114,51 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get selectTime => 'Sélectionnez une heure';
+
+  @override
+  String get tourTodayTitle => 'Votre journée en un coup d’œil';
+
+  @override
+  String get tourTodayBody =>
+      'Votre prochaine cigarette, la progression du jour et vos économies, sur un seul écran.';
+
+  @override
+  String get tourPlanTitle => 'Votre plan du jour';
+
+  @override
+  String get tourPlanBody =>
+      'Les cigarettes prévues se placent dans votre plage horaire, et l’objectif baisse un peu chaque jour. Touchez-en une pour la marquer fumée, la sauter ou la retarder, et lisez son conseil.';
+
+  @override
+  String get tourAddTitle => 'Enregistrez sur le moment';
+
+  @override
+  String get tourAddBody =>
+      'Utilisez + pour enregistrer une cigarette ou une envie. Les cigarettes non prévues comptent aussi : être honnête garde votre plan juste.';
+
+  @override
+  String get tourRecordsTitle => 'Suivez vos progrès';
+
+  @override
+  String get tourRecordsBody =>
+      'Suivez votre tendance, vos jours sans tabac et l’argent économisé.';
+
+  @override
+  String get tourMoreTitle => 'Personnalisez';
+
+  @override
+  String get tourMoreBody =>
+      'Modifiez ici votre plage horaire, vos repas et vos rappels. Vous pouvez aussi relancer cette visite d’ici.';
+
+  @override
+  String get tourSkip => 'Passer';
+
+  @override
+  String get tourStart => 'C’est parti';
+
+  @override
+  String get takeTheTour => 'Faire la visite';
+
+  @override
+  String get takeTheTourDescription => 'Un tour rapide de l’application';
 }

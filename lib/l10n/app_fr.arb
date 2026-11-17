@@ -524,5 +524,19 @@
   "recoveryAllowanceTitle": "Marge de reprise",
   "recoveryAllowanceDescription": "Quelques cigarettes pour vous aider à reprendre pied aujourd’hui. Votre objectif reste à zéro.",
   "selectDate": "Sélectionnez une date",
-  "selectTime": "Sélectionnez une heure"
+  "selectTime": "Sélectionnez une heure",
+  "tourTodayTitle": "Votre journée en un coup d’œil",
+  "tourTodayBody": "Votre prochaine cigarette, la progression du jour et vos économies, sur un seul écran.",
+  "tourPlanTitle": "Votre plan du jour",
+  "tourPlanBody": "Les cigarettes prévues se placent dans votre plage horaire, et l’objectif baisse un peu chaque jour. Touchez-en une pour la marquer fumée, la sauter ou la retarder, et lisez son conseil.",
+  "tourAddTitle": "Enregistrez sur le moment",
+  "tourAddBody": "Utilisez + pour enregistrer une cigarette ou une envie. Les cigarettes non prévues comptent aussi : être honnête garde votre plan juste.",
+  "tourRecordsTitle": "Suivez vos progrès",
+  "tourRecordsBody": "Suivez votre tendance, vos jours sans tabac et l’argent économisé.",
+  "tourMoreTitle": "Personnalisez",
+  "tourMoreBody": "Modifiez ici votre plage horaire, vos repas et vos rappels. Vous pouvez aussi relancer cette visite d’ici.",
+  "tourSkip": "Passer",
+  "tourStart": "C’est parti",
+  "takeTheTour": "Faire la visite",
+  "takeTheTourDescription": "Un tour rapide de l’application"
 }
