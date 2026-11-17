@@ -67,7 +67,8 @@ void main() {
     );
   });
 
-  test('adjusts the target cautiously using recent smoking history', () {
+  test('without a given target, takes one taper step from Baseline '
+      'whatever the recent smoking history', () {
     final schedule = scheduler.createSchedule(
       date: date,
       baselineCigarettes: 10,
@@ -81,7 +82,7 @@ void main() {
       mealTimes: const [],
     );
 
-    expect(schedule.targetCigarettes, 9);
+    expect(schedule.targetCigarettes, 8);
   });
 
   test('can create a smoke-free plan with no cigarette slots', () {
