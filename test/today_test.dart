@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart' as drift;
 import 'package:drift/native.dart';
+import 'package:dropit/core/models/planner_advice.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/daily_plan.dart';
 import 'package:dropit/database/tables/planned_cigarette.dart';
@@ -161,6 +162,43 @@ void main() {
     expect((await db.dailyPlanDao.getPlanForDay(now))!.targetCigarettes, 4);
     expect(notifications.syncs, 1);
   });
+
+  test(
+    'regenerateToday gives every rescheduled cigarette fresh Advice',
+    () async {
+      // Strong Cravings around the clock on two recent days: any time today
+      // earns the high-craving Advice.
+      for (final daysAgo in [1, 2]) {
+        final day = DateTime(now.year, now.month, now.day - daysAgo);
+        for (var minute = 0; minute < 24 * 60; minute += 30) {
+          await tracker.recordCraving(
+            at: day.add(Duration(minutes: minute)),
+            intensity: 8,
+          );
+        }
+      }
+      final planId = await plan(now, target: 2);
+      for (final hours in [1, 2]) {
+        await db.plannedCigaretteDao.insertPlannedCigarette(
+          PlannedCigaretteCompanion.insert(
+            planId: planId,
+            plannedTime: now.add(Duration(hours: hours)),
+            status: CigaretteStatus.scheduled,
+            notes: const drift.Value(PlannerAdvice.afterMeal),
+          ),
+        );
+      }
+
+      await tracker.regenerateToday();
+
+      final scheduled = await db.plannedCigaretteDao.getForPlanId(planId);
+      expect(scheduled, isNotEmpty);
+      expect(
+        scheduled.map((c) => c.notes),
+        everyElement(PlannerAdvice.highCraving),
+      );
+    },
+  );
 
   group('loadTodaySnapshot', () {
     test('reads today at one instant without writing', () async {
