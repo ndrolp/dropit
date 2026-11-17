@@ -164,7 +164,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cigarettesPerPack => 'Cigarettes per pack';
 
   @override
-  String get minutesToFirstCigarette => 'Minutes until the first cigarette';
+  String get firstCigaretteTime => 'First cigarette';
+
+  @override
+  String get lastCigaretteTime => 'Last cigarette';
+
+  @override
+  String get smokingWindowDescription =>
+      'Planned cigarettes are only placed between these times.';
+
+  @override
+  String get smokingWindowInvalid =>
+      'The last cigarette must come after the first one on the same day.';
 
   @override
   String get enterValidValues => 'Enter valid values';

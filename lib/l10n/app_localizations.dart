@@ -398,11 +398,29 @@ abstract class AppLocalizations {
   /// **'Cigarettes per pack'**
   String get cigarettesPerPack;
 
-  /// No description provided for @minutesToFirstCigarette.
+  /// No description provided for @firstCigaretteTime.
   ///
   /// In en, this message translates to:
-  /// **'Minutes until the first cigarette'**
-  String get minutesToFirstCigarette;
+  /// **'First cigarette'**
+  String get firstCigaretteTime;
+
+  /// No description provided for @lastCigaretteTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Last cigarette'**
+  String get lastCigaretteTime;
+
+  /// No description provided for @smokingWindowDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned cigarettes are only placed between these times.'**
+  String get smokingWindowDescription;
+
+  /// No description provided for @smokingWindowInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The last cigarette must come after the first one on the same day.'**
+  String get smokingWindowInvalid;
 
   /// No description provided for @enterValidValues.
   ///

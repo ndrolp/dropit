@@ -3,6 +3,7 @@ import 'package:dropit/core/models/adaptive_plan_scheduler.dart';
 import 'package:dropit/core/models/daily_plan_taper.dart';
 import 'package:dropit/database/tables/daily_plan.dart';
 import 'package:dropit/core/models/smoke_free_recovery.dart';
+import 'package:dropit/core/models/smoking_window.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/planned_cigarette.dart';
 import 'package:dropit/domain/trigger.dart';
@@ -64,6 +65,18 @@ class ResolutionRejected implements Exception {
   String toString() =>
       'ResolutionRejected: ${resolution.runtimeType} on cigarette '
       '$cigaretteId (${status?.name ?? 'missing'})';
+}
+
+/// The last cigarette time is not after the first on the same day
+/// (docs/adr/0003).
+class InvalidSmokingWindow implements Exception {
+  const InvalidSmokingWindow(this.window);
+
+  final SmokingWindow window;
+
+  @override
+  String toString() =>
+      'InvalidSmokingWindow: ${window.firstMinute}-${window.lastMinute}';
 }
 
 final class SmokeRecorded {
@@ -186,6 +199,32 @@ class SmokingTracker {
     await _notifications.sync(_db);
   }
 
+  /// Saves the user's Smoking window and reschedules today's remaining
+  /// Scheduled cigarettes inside it. Throws [InvalidSmokingWindow] without
+  /// changing anything when the last time is not after the first.
+  Future<void> changeSmokingWindow(SmokingWindow window) async {
+    if (!window.isValid) throw InvalidSmokingWindow(window);
+    final profile = await _db.userProfileDao.getLastUserProfile();
+    if (profile == null) {
+      await _db.userProfileDao.insertUserProfile(
+        UserProfileCompanion(
+          firstCigaretteMinute: drift.Value(window.firstMinute),
+          lastCigaretteMinute: drift.Value(window.lastMinute),
+        ),
+      );
+    } else {
+      await _db.userProfileDao.updateUserProfile(
+        profile.copyWith(
+          firstCigaretteMinute: window.firstMinute,
+          lastCigaretteMinute: window.lastMinute,
+        ),
+      );
+    }
+    if (await _db.dailyPlanDao.getPlanForDay(_clock()) != null) {
+      await regenerateToday();
+    }
+  }
+
   /// Turns today's empty zero-target Daily plan into a short recovery plan.
   /// Never touches resolved cigarettes or other days. Returns how many
   /// Planned cigarettes were created (0 when not applicable).
@@ -195,6 +234,7 @@ class SmokingTracker {
     final slots = buildSmokeFreeRecoverySlots(
       now: now,
       baselineCigarettesPerDay: profile?.cigarettesPerDay ?? 1,
+      window: profile?.smokingWindow ?? SmokingWindow.defaultWindow,
     );
     if (slots.isEmpty) return 0;
 
@@ -296,14 +336,12 @@ class SmokingTracker {
     final meals = await _db.mealScheduleDao.getAllMealSchedules();
     final cravings = await _db.cravingEventsDao.getAllCravingEvents();
     final smokes = await _db.smokingEventDao.getAllSmokingEvents();
-    final firstCigaretteMinutes = profile?.firstCigarreteMinutes ?? 0;
+    final window = profile?.smokingWindow ?? SmokingWindow.defaultWindow;
     return const AdaptivePlanScheduler().createSchedule(
       date: now,
       baselineCigarettes: profile?.cigarettesPerDay ?? 20,
       fagerstromScore: fagerstrom?.score ?? 10,
-      firstCigaretteMinutes: startingFromNow
-          ? _nextHalfHourOrLater(now, firstCigaretteMinutes)
-          : firstCigaretteMinutes,
+      window: startingFromNow ? window.remainingFrom(now) : window,
       cravings: [
         for (final c in cravings)
           CravingPattern(timestamp: c.timestamp, intensity: c.intensity),
@@ -335,11 +373,6 @@ class SmokingTracker {
           if (meal.enabled) _mealDateTime(time, meal.time),
       ],
     );
-  }
-
-  static int _nextHalfHourOrLater(DateTime now, int minutes) {
-    final nextHalfHour = ((now.hour * 60 + now.minute + 29) ~/ 30) * 30;
-    return nextHalfHour > minutes ? nextHalfHour : minutes;
   }
 
   /// Meal times are stored as hour.minute, e.g. 13.30.
