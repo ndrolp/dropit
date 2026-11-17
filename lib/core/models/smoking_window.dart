@@ -6,9 +6,6 @@ import 'package:flutter/material.dart' show TimeOfDay;
 class SmokingWindow {
   const SmokingWindow({required this.firstMinute, required this.lastMinute});
 
-  SmokingWindow.fromTimes({required TimeOfDay first, required TimeOfDay last})
-    : this(firstMinute: _minuteOf(first), lastMinute: _minuteOf(last));
-
   /// Default first cigarette time (08:00); the profile table's column
   /// default too.
   static const defaultFirstMinute = 8 * 60;

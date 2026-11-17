@@ -2,10 +2,12 @@ import 'package:dropit/app/theme.dart';
 import 'package:dropit/core/components/tone_badge.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:dropit/core/components/custom_text_field.dart';
-import 'package:dropit/core/components/custom_time_field.dart';
+import 'package:dropit/core/components/smoking_window_editor.dart';
 import 'package:dropit/core/models/currency.dart';
 import 'package:dropit/core/models/smoking_window.dart';
 import 'package:dropit/database/database.dart';
+import 'package:dropit/domain/smoking_tracker.dart';
+import 'package:dropit/domain/smoking_tracker_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dropit/l10n/app_localizations.dart';
@@ -38,7 +40,6 @@ class _UserDataRecollectionSectionState
 
   @override
   Widget build(BuildContext context) {
-    final db = ref.read(databaseProvider);
     final l10n = AppLocalizations.of(context)!;
     return ListView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -87,31 +88,9 @@ class _UserDataRecollectionSectionState
           keyboardType: TextInputType.number,
         ),
         const SizedBox(height: 28),
-        Text(
-          l10n.smokingWindowDescription,
-          style: Theme.of(context).textTheme.bodyMedium,
-        ),
-        const SizedBox(height: 12),
-        CustomTimeField(
-          label: l10n.firstCigaretteTime,
-          selectedTime: _timeOf(_window.firstMinute),
-          onChanged: (time) => setState(
-            () => _window = SmokingWindow(
-              firstMinute: time.hour * 60 + time.minute,
-              lastMinute: _window.lastMinute,
-            ),
-          ),
-        ),
-        const SizedBox(height: 16),
-        CustomTimeField(
-          label: l10n.lastCigaretteTime,
-          selectedTime: _timeOf(_window.lastMinute),
-          onChanged: (time) => setState(
-            () => _window = SmokingWindow(
-              firstMinute: _window.firstMinute,
-              lastMinute: time.hour * 60 + time.minute,
-            ),
-          ),
+        SmokingWindowEditor(
+          window: _window,
+          onChanged: (window) => setState(() => _window = window),
         ),
         const SizedBox(height: 28),
         FilledButton(
@@ -140,29 +119,24 @@ class _UserDataRecollectionSectionState
               return;
             }
 
-            final window = _window;
-            if (!window.isValid) {
-              messenger.showSnackBar(
-                SnackBar(content: Text(l10n.smokingWindowInvalid)),
-              );
-              return;
-            }
-
             try {
-              await db.userProfileDao.insertUserProfile(
-                UserProfileCompanion(
-                  cigarettesPerDay: drift.Value(cigarettesPerDay),
-                  pricePerPack: drift.Value(pricePerPack),
-                  currencyCode: drift.Value(_currencyCode),
-                  cigarettesPerPack: drift.Value(cigarettesPerPack),
-                  firstCigaretteMinute: drift.Value(window.firstMinute),
-                  lastCigaretteMinute: drift.Value(window.lastMinute),
-                ),
-              );
+              await ref
+                  .read(smokingTrackerProvider)
+                  .saveProfile(
+                    UserProfileCompanion(
+                      cigarettesPerDay: drift.Value(cigarettesPerDay),
+                      pricePerPack: drift.Value(pricePerPack),
+                      currencyCode: drift.Value(_currencyCode),
+                      cigarettesPerPack: drift.Value(cigarettesPerPack),
+                    ),
+                    window: _window,
+                  );
 
               if (!mounted) return;
 
               widget.onNextPressed();
+            } on InvalidSmokingWindow {
+              SmokingWindowEditor.showInvalid(messenger, l10n);
             } catch (e, stackTrace) {
               debugPrint('Failed to insert user profile: $e');
               debugPrintStack(stackTrace: stackTrace);
@@ -180,9 +154,6 @@ class _UserDataRecollectionSectionState
     );
   }
 }
-
-TimeOfDay _timeOf(int minuteOfDay) =>
-    TimeOfDay(hour: minuteOfDay ~/ 60, minute: minuteOfDay % 60);
 
 class _OnboardingStepIcon extends StatelessWidget {
   const _OnboardingStepIcon({required this.icon});
