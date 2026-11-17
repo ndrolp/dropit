@@ -1,3 +1,4 @@
+import 'package:dropit/core/models/recovery_allowance.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/planned_cigarette.dart';
 
@@ -29,15 +30,27 @@ class TodaySnapshot {
   final int pendingConfirmations;
   final UserProfileData? profile;
 
+  /// The Daily plan's target; only the taper and the "Smoking window too
+  /// short" warning use it. Progress is measured against [planned].
   int get target => plan?.targetCigarettes ?? 0;
+
+  /// Planned cigarettes actually on today's Daily plan, which may be fewer
+  /// than [target] when the Smoking window is short, or more on a Recovery
+  /// allowance day.
+  int get planned => cigarettes.length;
+
+  /// Whether today's Planned cigarettes are a Recovery allowance: added to a
+  /// zero-target Daily plan after a lapse (see GLOSSARY.md).
+  bool get hasRecoveryAllowance =>
+      plan != null && isRecoveryAllowance(target: target, planned: planned);
   int get smoked => _count(CigaretteStatus.smoked);
   int get skipped => _count(CigaretteStatus.skipped);
   int get unplanned => unplannedSmokes.length;
 
   /// Planned cigarettes already smoked or skipped.
   int get handled => smoked + skipped;
-  int get remaining => target - handled < 0 ? 0 : target - handled;
-  double get progress => target == 0 ? 0 : handled / target;
+  int get remaining => planned - handled;
+  double get progress => planned == 0 ? 0 : handled / planned;
   int get progressPercent => (progress * 100).round();
 
   List<PlannedCigaretteData> get scheduled => [

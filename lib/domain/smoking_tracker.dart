@@ -1,7 +1,9 @@
 import 'package:drift/drift.dart' as drift;
 import 'package:dropit/core/models/adaptive_plan_scheduler.dart';
+import 'package:dropit/core/models/daily_plan_taper.dart';
 import 'package:dropit/database/tables/daily_plan.dart';
-import 'package:dropit/core/models/smoke_free_recovery.dart';
+import 'package:dropit/core/models/recovery_allowance.dart';
+import 'package:dropit/core/models/smoking_window.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/planned_cigarette.dart';
 import 'package:dropit/domain/trigger.dart';
@@ -65,11 +67,23 @@ class ResolutionRejected implements Exception {
       '$cigaretteId (${status?.name ?? 'missing'})';
 }
 
+/// The last cigarette time is not after the first on the same day
+/// (docs/adr/0003).
+class InvalidSmokingWindow implements Exception {
+  const InvalidSmokingWindow(this.window);
+
+  final SmokingWindow window;
+
+  @override
+  String toString() =>
+      'InvalidSmokingWindow: ${window.firstMinute}-${window.lastMinute}';
+}
+
 final class SmokeRecorded {
   const SmokeRecorded({required this.offerRecovery});
 
-  /// True when an unplanned smoke broke today's zero-target Daily plan, so
-  /// the user may want a short recovery plan (see [SmokingTracker.createRecoveryPlan]).
+  /// True when an unplanned smoke broke today's zero-target Daily plan and it
+  /// has no Recovery allowance yet (see [SmokingTracker.addRecoveryAllowance]).
   final bool offerRecovery;
 }
 
@@ -113,7 +127,9 @@ class SmokingTracker {
   }) async {
     final todayPlan = await _db.dailyPlanDao.getPlanForDay(_clock());
     final offerRecovery =
-        _sameDay(at, _clock()) && todayPlan?.targetCigarettes == 0;
+        _sameDay(at, _clock()) &&
+        todayPlan?.targetCigarettes == 0 &&
+        !await _hasRecoveryAllowance(todayPlan!);
     await _db.smokingEventDao.insertSmokingEvent(
       SmokingEventCompanion(
         timestamp: drift.Value(at),
@@ -166,11 +182,16 @@ class SmokingTracker {
     final scheduled = cigarettes.where(
       (c) => c.status == CigaretteStatus.scheduled,
     );
+    // A Recovery allowance sits on a zero target, so what is left of it is
+    // its Scheduled cigarettes, not the target minus the resolved ones.
     final remaining =
-        (plan.targetCigarettes - (cigarettes.length - scheduled.length)).clamp(
-          0,
-          100,
-        );
+        isRecoveryAllowance(
+          target: plan.targetCigarettes,
+          planned: cigarettes.length,
+        )
+        ? scheduled.length
+        : (plan.targetCigarettes - (cigarettes.length - scheduled.length))
+              .clamp(0, 100);
     final schedule = await _schedule(
       now,
       targetCigarettes: remaining,
@@ -185,36 +206,78 @@ class SmokingTracker {
     await _notifications.sync(_db);
   }
 
-  /// Turns today's empty zero-target Daily plan into a short recovery plan.
-  /// Never touches resolved cigarettes or other days. Returns how many
-  /// Planned cigarettes were created (0 when not applicable).
-  Future<int> createRecoveryPlan() async {
+  /// Saves the user's profile [details] with their Smoking window in one
+  /// write, creating the profile when there is none (onboarding). See
+  /// [changeSmokingWindow] for how the window is validated and applied.
+  Future<void> saveProfile(
+    UserProfileCompanion details, {
+    required SmokingWindow window,
+  }) => _saveProfile(details, window, createIfMissing: true);
+
+  /// Saves the user's Smoking window on their existing profile; does
+  /// nothing without one. Throws [InvalidSmokingWindow] without changing
+  /// anything when the last time is not after the first. A changed window
+  /// reschedules today's remaining Scheduled cigarettes inside it.
+  Future<void> changeSmokingWindow(SmokingWindow window) => _saveProfile(
+    const UserProfileCompanion(),
+    window,
+    createIfMissing: false,
+  );
+
+  /// The one write path for the Smoking window.
+  Future<void> _saveProfile(
+    UserProfileCompanion details,
+    SmokingWindow window, {
+    required bool createIfMissing,
+  }) async {
+    if (!window.isValid) throw InvalidSmokingWindow(window);
+    final profile = await _db.userProfileDao.getLastUserProfile();
+    if (profile == null && !createIfMissing) return;
+    final row = details.copyWith(
+      firstCigaretteMinute: drift.Value(window.firstMinute),
+      lastCigaretteMinute: drift.Value(window.lastMinute),
+    );
+    if (profile == null) {
+      await _db.userProfileDao.insertUserProfile(row);
+    } else {
+      await _db.userProfileDao.writeUserProfile(profile.id, row);
+    }
+    if (profile?.smokingWindow != window &&
+        await _db.dailyPlanDao.getPlanForDay(_clock()) != null) {
+      await regenerateToday();
+    }
+  }
+
+  /// Adds a Recovery allowance to today's empty zero-target Daily plan; the
+  /// target stays zero. Never touches resolved cigarettes or other days.
+  /// Returns how many Planned cigarettes were created (0 when not
+  /// applicable).
+  Future<int> addRecoveryAllowance() async {
     final now = _clock();
     final profile = await _db.userProfileDao.getLastUserProfile();
-    final slots = buildSmokeFreeRecoverySlots(
+    final times = recoveryAllowanceTimes(
       now: now,
       baselineCigarettesPerDay: profile?.cigarettesPerDay ?? 1,
+      window: profile?.smokingWindow ?? SmokingWindow.defaultWindow,
     );
-    if (slots.isEmpty) return 0;
+    if (times.isEmpty) return 0;
+    final history = await _history(now);
 
     final created = await _db.transaction(() async {
       final plan = await _db.dailyPlanDao.getPlanForDay(now);
       if (plan == null || plan.targetCigarettes != 0) return 0;
-      final existing = await _db.plannedCigaretteDao.getForPlanId(plan.id);
-      if (existing.isNotEmpty) return 0;
-      await _db.dailyPlanDao.updateDailyPlan(
-        plan.copyWith(targetCigarettes: slots.length),
-      );
-      for (final slot in slots) {
+      if (await _hasRecoveryAllowance(plan)) return 0;
+      for (final time in times) {
         await _db.plannedCigaretteDao.insertPlannedCigarette(
           PlannedCigaretteCompanion(
             planId: drift.Value(plan.id),
-            plannedTime: drift.Value(slot.time),
+            plannedTime: drift.Value(time),
             status: const drift.Value(CigaretteStatus.scheduled),
+            notes: drift.Value(_adviceAt(time, history)),
           ),
         );
       }
-      return slots.length;
+      return times.length;
     });
     if (created > 0) await _notifications.sync(_db);
     return created;
@@ -223,7 +286,10 @@ class SmokingTracker {
   /// Returns whether this call created the plan; a concurrent caller that
   /// got there first wins and this one does nothing.
   Future<bool> _createTodayPlan(DateTime now) async {
-    final schedule = await _schedule(now);
+    final schedule = await _schedule(
+      now,
+      targetCigarettes: await _taperedTarget(now),
+    );
     return _db.transaction(() async {
       if (await _db.dailyPlanDao.getPlanForDay(now) != null) return false;
       final planId = await _db.dailyPlanDao.insertDailyPlan(
@@ -236,6 +302,23 @@ class SmokingTracker {
       await _insertSlots(planId, schedule.slots);
       return true;
     });
+  }
+
+  /// Today's Daily plan target, tapered from the previous Daily plan.
+  Future<int> _taperedTarget(DateTime now) async {
+    final profile = await _db.userProfileDao.getLastUserProfile();
+    final fagerstrom = await _db.fagerstromResultDao.getLastFagerstromResult();
+    final previous = await _db.dailyPlanDao.getLatestPlanBefore(now);
+    return taperedTarget(
+      baseline: _baseline(profile),
+      fagerstromScore: fagerstrom?.score,
+      previousPlan: previous == null
+          ? null
+          : PreviousDailyPlan(
+              target: previous.targetCigarettes,
+              smoked: await _db.smokingEventDao.countOnDay(previous.date),
+            ),
+    );
   }
 
   Future<void> _insertSlots(
@@ -257,39 +340,60 @@ class SmokingTracker {
   /// Gathers the scheduler's inputs from the user's profile and history.
   Future<AdaptivePlanSchedule> _schedule(
     DateTime now, {
-    int? targetCigarettes,
+    required int targetCigarettes,
     bool startingFromNow = false,
   }) async {
     final profile = await _db.userProfileDao.getLastUserProfile();
     final fagerstrom = await _db.fagerstromResultDao.getLastFagerstromResult();
-    final meals = await _db.mealScheduleDao.getAllMealSchedules();
-    final cravings = await _db.cravingEventsDao.getAllCravingEvents();
-    final smokes = await _db.smokingEventDao.getAllSmokingEvents();
-    final firstCigaretteMinutes = profile?.firstCigarreteMinutes ?? 0;
+    final history = await _history(now);
+    final window = profile?.smokingWindow ?? SmokingWindow.defaultWindow;
     return const AdaptivePlanScheduler().createSchedule(
       date: now,
-      baselineCigarettes: profile?.cigarettesPerDay ?? 20,
+      baselineCigarettes: _baseline(profile),
       fagerstromScore: fagerstrom?.score ?? 10,
-      firstCigaretteMinutes: startingFromNow
-          ? _nextHalfHourOrLater(now, firstCigaretteMinutes)
-          : firstCigaretteMinutes,
-      cravings: [
-        for (final c in cravings)
-          CravingPattern(timestamp: c.timestamp, intensity: c.intensity),
-      ],
-      smokingEvents: [for (final e in smokes) e.timestamp],
-      mealTimes: [
-        for (final meal in meals)
-          if (meal.enabled) _mealDateTime(now, meal.time),
-      ],
+      window: startingFromNow ? window.remainingFrom(now) : window,
+      cravings: history.cravings,
+      smokingEvents: history.smokingEvents,
+      mealTimes: history.mealTimes,
       targetCigarettes: targetCigarettes,
     );
   }
 
-  static int _nextHalfHourOrLater(DateTime now, int minutes) {
-    final nextHalfHour = ((now.hour * 60 + now.minute + 29) ~/ 30) * 30;
-    return nextHalfHour > minutes ? nextHalfHour : minutes;
+  /// The user's Cravings, Smoking events and enabled meal times on [day]'s
+  /// date: what the scheduler places Planned cigarettes and Advice from.
+  Future<_History> _history(DateTime day) async {
+    final meals = await _db.mealScheduleDao.getAllMealSchedules();
+    final cravings = await _db.cravingEventsDao.getAllCravingEvents();
+    final smokingEvents = await _db.smokingEventDao.getAllSmokingEvents();
+    return (
+      cravings: [
+        for (final c in cravings)
+          CravingPattern(timestamp: c.timestamp, intensity: c.intensity),
+      ],
+      smokingEvents: [for (final e in smokingEvents) e.timestamp],
+      mealTimes: [
+        for (final meal in meals)
+          if (meal.enabled) _mealDateTime(day, meal.time),
+      ],
+    );
   }
+
+  /// The Advice for a Planned cigarette at [time].
+  static String _adviceAt(DateTime time, _History history) =>
+      const AdaptivePlanScheduler().adviceFor(
+        time: time,
+        cravings: history.cravings,
+        smokingEvents: history.smokingEvents,
+        mealTimes: history.mealTimes,
+      );
+
+  /// The Advice for a Planned cigarette moved to [time].
+  Future<String> _adviceFor(DateTime time) async =>
+      _adviceAt(time, await _history(time));
+
+  /// Baseline from the profile; 20 before onboarding has saved one.
+  static int _baseline(UserProfileData? profile) =>
+      profile?.cigarettesPerDay ?? 20;
 
   /// Meal times are stored as hour.minute, e.g. 13.30.
   static DateTime _mealDateTime(DateTime day, double mealTime) {
@@ -339,15 +443,21 @@ class SmokingTracker {
         final base = cigarette.plannedTime.isAfter(now)
             ? cigarette.plannedTime
             : now;
+        final to = base.add(Duration(minutes: minutes));
         await _db.plannedCigaretteDao.updatePlannedCigarette(
           cigarette.copyWith(
-            plannedTime: base.add(Duration(minutes: minutes)),
+            plannedTime: to,
+            notes: drift.Value(await _adviceFor(to)),
             actionReason: reason,
           ),
         );
       case Rescheduled(:final to):
         await _db.plannedCigaretteDao.updatePlannedCigarette(
-          cigarette.copyWith(plannedTime: to, actionReason: reason),
+          cigarette.copyWith(
+            plannedTime: to,
+            notes: drift.Value(await _adviceFor(to)),
+            actionReason: reason,
+          ),
         );
     }
   }
@@ -360,6 +470,18 @@ class SmokingTracker {
         Delayed() || Rescheduled() => status == CigaretteStatus.scheduled,
       };
 
+  Future<bool> _hasRecoveryAllowance(DailyPlanData plan) async =>
+      isRecoveryAllowance(
+        target: plan.targetCigarettes,
+        planned: (await _db.plannedCigaretteDao.getForPlanId(plan.id)).length,
+      );
+
   static bool _sameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
 }
+
+typedef _History = ({
+  List<CravingPattern> cravings,
+  List<DateTime> smokingEvents,
+  List<DateTime> mealTimes,
+});

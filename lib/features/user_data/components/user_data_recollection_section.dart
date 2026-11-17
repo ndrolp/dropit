@@ -2,8 +2,12 @@ import 'package:dropit/app/theme.dart';
 import 'package:dropit/core/components/tone_badge.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:dropit/core/components/custom_text_field.dart';
+import 'package:dropit/core/components/smoking_window_editor.dart';
 import 'package:dropit/core/models/currency.dart';
+import 'package:dropit/core/models/smoking_window.dart';
 import 'package:dropit/database/database.dart';
+import 'package:dropit/domain/smoking_tracker.dart';
+import 'package:dropit/domain/smoking_tracker_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dropit/l10n/app_localizations.dart';
@@ -24,6 +28,7 @@ class _UserDataRecollectionSectionState
   final pricePerPackController = TextEditingController();
   final cigarettesPerPackController = TextEditingController();
   String _currencyCode = 'EUR';
+  SmokingWindow _window = SmokingWindow.defaultWindow;
 
   @override
   void dispose() {
@@ -35,7 +40,6 @@ class _UserDataRecollectionSectionState
 
   @override
   Widget build(BuildContext context) {
-    final db = ref.read(databaseProvider);
     final l10n = AppLocalizations.of(context)!;
     return ListView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -84,6 +88,11 @@ class _UserDataRecollectionSectionState
           keyboardType: TextInputType.number,
         ),
         const SizedBox(height: 28),
+        SmokingWindowEditor(
+          window: _window,
+          onChanged: (window) => setState(() => _window = window),
+        ),
+        const SizedBox(height: 28),
         FilledButton(
           onPressed: () async {
             final messenger = ScaffoldMessenger.of(context);
@@ -111,18 +120,23 @@ class _UserDataRecollectionSectionState
             }
 
             try {
-              await db.userProfileDao.insertUserProfile(
-                UserProfileCompanion(
-                  cigarettesPerDay: drift.Value(cigarettesPerDay),
-                  pricePerPack: drift.Value(pricePerPack),
-                  currencyCode: drift.Value(_currencyCode),
-                  cigarettesPerPack: drift.Value(cigarettesPerPack),
-                ),
-              );
+              await ref
+                  .read(smokingTrackerProvider)
+                  .saveProfile(
+                    UserProfileCompanion(
+                      cigarettesPerDay: drift.Value(cigarettesPerDay),
+                      pricePerPack: drift.Value(pricePerPack),
+                      currencyCode: drift.Value(_currencyCode),
+                      cigarettesPerPack: drift.Value(cigarettesPerPack),
+                    ),
+                    window: _window,
+                  );
 
               if (!mounted) return;
 
               widget.onNextPressed();
+            } on InvalidSmokingWindow {
+              SmokingWindowEditor.showInvalid(messenger, l10n);
             } catch (e, stackTrace) {
               debugPrint('Failed to insert user profile: $e');
               debugPrintStack(stackTrace: stackTrace);

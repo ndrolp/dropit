@@ -1,5 +1,7 @@
 import 'package:drift/drift.dart' as drift;
 import 'package:drift/native.dart';
+import 'package:dropit/core/models/planner_advice.dart';
+import 'package:dropit/core/models/smoking_window.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/daily_plan.dart';
 import 'package:dropit/database/tables/planned_cigarette.dart';
@@ -128,6 +130,112 @@ void main() {
       expect(today.plan!.id, isNot(first.id));
       expect(today.pendingConfirmations, greaterThan(0));
     });
+
+    group('tapers the Daily plan target', () {
+      setUp(() async {
+        await db.userProfileDao.insertUserProfile(
+          const UserProfileCompanion(cigarettesPerDay: drift.Value(20)),
+        );
+        await db.fagerstromResultDao.insertFagerstromResult(
+          const FagerstromResultCompanion(score: drift.Value(7)),
+        );
+      });
+
+      Future<int> todayTarget() async {
+        await tracker.startDay();
+        return (await db.dailyPlanDao.getPlanForDay(now))!.targetCigarettes;
+      }
+
+      test('first plan is Baseline minus the step', () async {
+        expect(await todayTarget(), 19);
+      });
+
+      test('a gap of days without plans takes one step from the last '
+          'plan', () async {
+        final lastPlanDay = now.subtract(const Duration(days: 4));
+        await plan(lastPlanDay, target: 10);
+        for (var i = 0; i < 10; i++) {
+          await tracker.recordSmoke(at: lastPlanDay.add(Duration(minutes: i)));
+        }
+
+        expect(await todayTarget(), 9);
+      });
+
+      test('holds the target when the last planned day went over it, '
+          'counting unplanned smokes', () async {
+        final yesterday = now.subtract(const Duration(days: 1));
+        final planId = await plan(yesterday, target: 10);
+        for (var i = 0; i < 10; i++) {
+          final at = yesterday.add(Duration(minutes: i));
+          final id = await cigarette(planId, CigaretteStatus.scheduled, at);
+          await tracker.resolve(id, Smoked(at: at));
+        }
+        await tracker.recordSmoke(
+          at: yesterday.add(const Duration(minutes: 30)),
+        );
+
+        expect(await todayTarget(), 10);
+      });
+
+      test('keeps the tapered target when the Smoking window fits fewer, '
+          'and tapers the next day from it', () async {
+        await tracker.changeSmokingWindow(
+          const SmokingWindow(firstMinute: 18 * 60, lastMinute: 21 * 60),
+        );
+        await db.mealScheduleDao.insertMealSchedule(
+          const MealScheduleCompanion(time: drift.Value(19.30)),
+        );
+
+        expect(await todayTarget(), 19);
+        final placed = await db.plannedCigaretteDao.getForPlanId(
+          (await db.dailyPlanDao.getPlanForDay(now))!.id,
+        );
+        expect(placed.map((c) => c.plannedTime), [
+          DateTime(2026, 10, 1, 18),
+          DateTime(2026, 10, 1, 18, 30),
+          DateTime(2026, 10, 1, 20, 30),
+          DateTime(2026, 10, 1, 21),
+        ]);
+
+        now = now.add(const Duration(days: 1));
+        expect(await todayTarget(), 18);
+      });
+
+      test('a Fagerström change applies from the next step on, not to past '
+          'steps', () async {
+        await plan(now.subtract(const Duration(days: 2)), target: 19);
+        await plan(now.subtract(const Duration(days: 1)), target: 18);
+        await db.fagerstromResultDao.insertFagerstromResult(
+          const FagerstromResultCompanion(score: drift.Value(1)),
+        );
+
+        expect(await todayTarget(), 15);
+      });
+
+      test('a zero-target plan stays zero after its Recovery allowance was '
+          'smoked', () async {
+        final yesterday = now
+            .subtract(const Duration(days: 1))
+            .copyWith(hour: 9);
+        final planId = await plan(yesterday, target: 0);
+        await SmokingTracker(
+          db,
+          notifications: notifications,
+          clock: () => yesterday,
+        ).addRecoveryAllowance();
+        for (final c in await db.plannedCigaretteDao.getForPlanId(planId)) {
+          await tracker.resolve(c.id, const Smoked());
+        }
+
+        expect(await todayTarget(), 0);
+      });
+
+      test('a zero-target plan is followed by a zero-target plan', () async {
+        await plan(now.subtract(const Duration(days: 1)), target: 0);
+
+        expect(await todayTarget(), 0);
+      });
+    });
   });
 
   test('regenerateToday keeps resolved cigarettes and the target, and '
@@ -161,6 +269,43 @@ void main() {
     expect((await db.dailyPlanDao.getPlanForDay(now))!.targetCigarettes, 4);
     expect(notifications.syncs, 1);
   });
+
+  test(
+    'regenerateToday gives every rescheduled cigarette fresh Advice',
+    () async {
+      // Strong Cravings around the clock on two recent days: any time today
+      // earns the high-craving Advice.
+      for (final daysAgo in [1, 2]) {
+        final day = DateTime(now.year, now.month, now.day - daysAgo);
+        for (var minute = 0; minute < 24 * 60; minute += 30) {
+          await tracker.recordCraving(
+            at: day.add(Duration(minutes: minute)),
+            intensity: 8,
+          );
+        }
+      }
+      final planId = await plan(now, target: 2);
+      for (final hours in [1, 2]) {
+        await db.plannedCigaretteDao.insertPlannedCigarette(
+          PlannedCigaretteCompanion.insert(
+            planId: planId,
+            plannedTime: now.add(Duration(hours: hours)),
+            status: CigaretteStatus.scheduled,
+            notes: const drift.Value(PlannerAdvice.afterMeal),
+          ),
+        );
+      }
+
+      await tracker.regenerateToday();
+
+      final scheduled = await db.plannedCigaretteDao.getForPlanId(planId);
+      expect(scheduled, isNotEmpty);
+      expect(
+        scheduled.map((c) => c.notes),
+        everyElement(PlannerAdvice.highCraving),
+      );
+    },
+  );
 
   group('loadTodaySnapshot', () {
     test('reads today at one instant without writing', () async {
@@ -208,5 +353,42 @@ void main() {
       expect(today.pricePerCigarette, closeTo(0.3, 1e-9));
       expect(today.currencyCode, 'USD');
     });
+
+    test(
+      'measures progress against the Planned cigarettes, not the target',
+      () async {
+        final todayPlan = await plan(now, target: 19);
+        await cigarette(todayPlan, CigaretteStatus.smoked, now);
+        await cigarette(todayPlan, CigaretteStatus.smoked, now);
+        await cigarette(todayPlan, CigaretteStatus.skipped, now);
+        await cigarette(todayPlan, CigaretteStatus.skipped, now);
+
+        final today = await loadTodaySnapshot(db, now);
+
+        expect(today.target, 19);
+        expect(today.planned, 4);
+        expect(today.remaining, 0);
+        expect(today.progressPercent, 100);
+      },
+    );
+
+    test(
+      'counts Recovery allowance cigarettes on a zero-target plan',
+      () async {
+        final todayPlan = await plan(now, target: 0);
+        await cigarette(todayPlan, CigaretteStatus.skipped, now);
+        await cigarette(
+          todayPlan,
+          CigaretteStatus.scheduled,
+          now.add(const Duration(hours: 2)),
+        );
+
+        final today = await loadTodaySnapshot(db, now);
+
+        expect(today.planned, 2);
+        expect(today.remaining, 1);
+        expect(today.progressPercent, 50);
+      },
+    );
   });
 }

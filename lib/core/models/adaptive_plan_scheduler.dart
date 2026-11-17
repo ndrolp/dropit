@@ -1,4 +1,6 @@
+import 'package:dropit/core/models/daily_plan_taper.dart';
 import 'package:dropit/core/models/planner_advice.dart';
+import 'package:dropit/core/models/smoking_window.dart';
 
 class CravingPattern {
   const CravingPattern({required this.timestamp, required this.intensity});
@@ -20,16 +22,22 @@ class AdaptivePlanSchedule {
     required this.slots,
   });
 
+  /// The Daily plan's target, kept even when fewer [slots] fit the
+  /// Smoking window.
   final int targetCigarettes;
+
+  /// As many Planned cigarettes as fit, up to [targetCigarettes].
   final List<PlannedCigaretteSlot> slots;
 }
 
 class AdaptivePlanScheduler {
+  /// How many days of Cravings and Smoking events shape the plan.
+  static const historyDays = 14;
+  static const _strongCraving = 7;
   static const _slotInterval = Duration(minutes: 30);
   static const _mealBuffer = Duration(minutes: 30);
+  static const _afterMealWindow = Duration(minutes: 90);
   static const _patternWindow = Duration(minutes: 45);
-  static const _earliestMinute = 5 * 60 + 30;
-  static const _latestMinute = 23 * 60 + 30;
 
   const AdaptivePlanScheduler();
 
@@ -37,7 +45,7 @@ class AdaptivePlanScheduler {
     required DateTime date,
     required int baselineCigarettes,
     required int fagerstromScore,
-    required int firstCigaretteMinutes,
+    required SmokingWindow window,
     required List<CravingPattern> cravings,
     required List<DateTime> smokingEvents,
     required List<DateTime> mealTimes,
@@ -46,19 +54,17 @@ class AdaptivePlanScheduler {
     final target =
         targetCigarettes ??
         _targetCigarettes(
-          date: date,
           baselineCigarettes: baselineCigarettes,
           fagerstromScore: fagerstromScore,
-          smokingEvents: smokingEvents,
         );
-    final startMinute = _clampInt(
-      firstCigaretteMinutes,
-      _earliestMinute,
-      _latestMinute,
-    );
+    final (cravings: recentCravings, smokingEvents: recentSmokingEvents) =
+        _recentHistory(date, cravings, smokingEvents);
+    final startMinute = window.firstMinute;
+    final endMinute = window.lastMinute;
     final candidates = _candidates(
       date: date,
       startMinute: startMinute,
+      endMinute: endMinute,
       mealTimes: mealTimes,
     );
     final count = _clampInt(target, 0, candidates.length);
@@ -69,13 +75,18 @@ class AdaptivePlanScheduler {
       final end = (index + 1) * candidates.length ~/ count;
       final idealMinute =
           startMinute +
-          ((index + 1) * (_latestMinute - startMinute) ~/ (count + 1));
+          ((index + 1) * (endMinute - startMinute) ~/ (count + 1));
       final candidate = candidates
           .sublist(start, end)
           .reduce(
             (best, next) =>
-                _score(next, idealMinute, cravings, smokingEvents) >
-                    _score(best, idealMinute, cravings, smokingEvents)
+                _score(next, idealMinute, recentCravings, recentSmokingEvents) >
+                    _score(
+                      best,
+                      idealMinute,
+                      recentCravings,
+                      recentSmokingEvents,
+                    )
                 ? next
                 : best,
           );
@@ -83,71 +94,79 @@ class AdaptivePlanScheduler {
       slots.add(
         PlannedCigaretteSlot(
           time: candidate,
-          notes: _notesFor(
+          notes: _adviceAt(
             candidate: candidate,
-            idealMinute: idealMinute,
-            cravings: cravings,
-            smokingEvents: smokingEvents,
+            cravings: recentCravings,
+            smokingEvents: recentSmokingEvents,
             mealTimes: mealTimes,
           ),
         ),
       );
     }
 
-    return AdaptivePlanSchedule(targetCigarettes: count, slots: slots);
+    return AdaptivePlanSchedule(targetCigarettes: target, slots: slots);
   }
 
+  /// The Advice for a Planned cigarette at [time], from the same rules and
+  /// [historyDays] of history as [createSchedule]. Use it whenever a Planned
+  /// cigarette gets a new time.
+  String adviceFor({
+    required DateTime time,
+    required List<CravingPattern> cravings,
+    required List<DateTime> smokingEvents,
+    required List<DateTime> mealTimes,
+  }) {
+    final recent = _recentHistory(time, cravings, smokingEvents);
+    return _adviceAt(
+      candidate: time,
+      cravings: recent.cravings,
+      smokingEvents: recent.smokingEvents,
+      mealTimes: mealTimes,
+    );
+  }
+
+  /// The Cravings and Smoking events in the [historyDays] before [date]'s
+  /// day.
+  static ({List<CravingPattern> cravings, List<DateTime> smokingEvents})
+  _recentHistory(
+    DateTime date,
+    List<CravingPattern> cravings,
+    List<DateTime> smokingEvents,
+  ) {
+    final historyEnd = DateTime(date.year, date.month, date.day);
+    final historyStart = historyEnd.subtract(const Duration(days: historyDays));
+    bool isRecent(DateTime time) =>
+        !time.isBefore(historyStart) && time.isBefore(historyEnd);
+    return (
+      cravings: [
+        for (final craving in cravings)
+          if (isRecent(craving.timestamp)) craving,
+      ],
+      smokingEvents: smokingEvents.where(isRecent).toList(),
+    );
+  }
+
+  /// A first Daily plan's target; callers pass [targetCigarettes] to taper
+  /// from earlier Daily plans (see [taperedTarget]).
   int _targetCigarettes({
-    required DateTime date,
     required int baselineCigarettes,
     required int fagerstromScore,
-    required List<DateTime> smokingEvents,
-  }) {
-    final baseline = _clampInt(baselineCigarettes, 0, 100);
-    final reduction = switch (fagerstromScore) {
-      <= 2 => 3,
-      <= 5 => 2,
-      _ => 1,
-    };
-    var target = _clampInt(baseline - reduction, 0, baseline);
-    final periodStart = DateTime(
-      date.year,
-      date.month,
-      date.day,
-    ).subtract(const Duration(days: 7));
-    final recentEvents = smokingEvents
-        .where((event) => !event.isBefore(periodStart) && event.isBefore(date))
-        .toList();
-
-    if (recentEvents.isEmpty) {
-      return target;
-    }
-
-    final activeDays = recentEvents
-        .map((event) => DateTime(event.year, event.month, event.day))
-        .toSet()
-        .length;
-    final recentDailyAverage = recentEvents.length / activeDays;
-
-    if (recentDailyAverage > baseline) {
-      target = _clampInt(target + 1, 0, baseline);
-    } else if (recentDailyAverage <= target - 1) {
-      target = _clampInt(target - 1, 0, baseline);
-    }
-
-    return target;
-  }
+  }) => taperedTarget(
+    baseline: _clampInt(baselineCigarettes, 0, 100),
+    fagerstromScore: fagerstromScore,
+  );
 
   List<DateTime> _candidates({
     required DateTime date,
     required int startMinute,
+    required int endMinute,
     required List<DateTime> mealTimes,
   }) {
     final day = DateTime(date.year, date.month, date.day);
     return [
       for (
         var minute = startMinute;
-        minute <= _latestMinute;
+        minute <= endMinute;
         minute += _slotInterval.inMinutes
       )
         if (!_isInMealBuffer(day.add(Duration(minutes: minute)), mealTimes))
@@ -176,43 +195,43 @@ class AdaptivePlanScheduler {
     return cravingScore * 20 + smokingScore * 10 - distancePenalty;
   }
 
-  String _notesFor({
+  /// The single Advice for a Planned cigarette: the first matching rule
+  /// wins, or none.
+  String _adviceAt({
     required DateTime candidate,
-    required int idealMinute,
     required List<CravingPattern> cravings,
     required List<DateTime> smokingEvents,
     required List<DateTime> mealTimes,
   }) {
-    final craving = cravings
-        .where((item) => _isNear(candidate, item.timestamp))
-        .fold<int?>(null, (highest, item) {
-          if (highest == null || item.intensity > highest) {
-            return item.intensity;
-          }
-          return highest;
-        });
-    final notes = <String>[];
-
-    if (craving != null && craving >= 7) {
-      notes.add(PlannerAdvice.highCraving);
-    }
-    final matchingSmokingEvents = smokingEvents
-        .where((event) => _isNear(candidate, event))
+    final strongCravings = cravings
+        .where(
+          (item) =>
+              item.intensity >= _strongCraving &&
+              _isNear(candidate, item.timestamp),
+        )
         .length;
-    if (matchingSmokingEvents >= 2) {
-      notes.add(PlannerAdvice.usualSmokingTime);
+    if (strongCravings >= 2) {
+      return PlannerAdvice.highCraving;
     }
-    final ideal = DateTime(
-      candidate.year,
-      candidate.month,
-      candidate.day,
-      0,
-      idealMinute,
-    );
-    if (_isInMealBuffer(ideal, mealTimes)) {
-      notes.add(PlannerAdvice.mealBuffer);
+    if (_isAfterMeal(candidate, mealTimes)) {
+      return PlannerAdvice.afterMeal;
     }
-    return notes.join('\n');
+    final smokingDays = smokingEvents
+        .where((event) => _isNear(candidate, event))
+        .map((event) => DateTime(event.year, event.month, event.day))
+        .toSet()
+        .length;
+    if (smokingDays * 2 >= historyDays) {
+      return PlannerAdvice.usualSmokingTime;
+    }
+    return '';
+  }
+
+  bool _isAfterMeal(DateTime candidate, List<DateTime> mealTimes) {
+    return mealTimes.any((meal) {
+      final sinceMeal = candidate.difference(_onDate(meal, candidate));
+      return sinceMeal > Duration.zero && sinceMeal <= _afterMealWindow;
+    });
   }
 
   bool _isInMealBuffer(DateTime candidate, List<DateTime> mealTimes) {

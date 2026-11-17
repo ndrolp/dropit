@@ -398,11 +398,35 @@ abstract class AppLocalizations {
   /// **'Cigarettes per pack'**
   String get cigarettesPerPack;
 
-  /// No description provided for @minutesToFirstCigarette.
+  /// No description provided for @firstCigaretteTime.
   ///
   /// In en, this message translates to:
-  /// **'Minutes until the first cigarette'**
-  String get minutesToFirstCigarette;
+  /// **'First cigarette'**
+  String get firstCigaretteTime;
+
+  /// No description provided for @lastCigaretteTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Last cigarette'**
+  String get lastCigaretteTime;
+
+  /// No description provided for @smokingWindowDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned cigarettes are only placed between these times.'**
+  String get smokingWindowDescription;
+
+  /// No description provided for @smokingWindowInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The last cigarette must come after the first one on the same day.'**
+  String get smokingWindowInvalid;
+
+  /// No description provided for @smokingWindowTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Smoking window is too short for {count, plural, =1{1 cigarette} other{{count} cigarettes}}'**
+  String smokingWindowTooShort(int count);
 
   /// No description provided for @enterValidValues.
   ///
@@ -1682,18 +1706,6 @@ abstract class AppLocalizations {
   /// **'After eating, brush your teeth or take a short walk.'**
   String get plannerAfterMeal;
 
-  /// No description provided for @plannerBeforeMeal.
-  ///
-  /// In en, this message translates to:
-  /// **'Before eating, try delaying it until after your meal.'**
-  String get plannerBeforeMeal;
-
-  /// No description provided for @plannerMealBuffer.
-  ///
-  /// In en, this message translates to:
-  /// **'This time was adjusted to leave room before your meal.'**
-  String get plannerMealBuffer;
-
   /// No description provided for @smokeFreeLapseTitle.
   ///
   /// In en, this message translates to:
@@ -1969,6 +1981,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A quick view of how your plan is going.'**
   String get planProgressDescription;
+
+  /// The few Planned cigarettes added to a zero-target Daily plan after a lapse; see GLOSSARY.md
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery allowance'**
+  String get recoveryAllowanceTitle;
+
+  /// No description provided for @recoveryAllowanceDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A few cigarettes to ease you back today. Your target stays at zero.'**
+  String get recoveryAllowanceDescription;
 
   /// No description provided for @selectDate.
   ///

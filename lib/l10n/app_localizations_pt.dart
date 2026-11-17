@@ -165,7 +165,29 @@ class AppLocalizationsPt extends AppLocalizations {
   String get cigarettesPerPack => 'Cigarros por maço';
 
   @override
-  String get minutesToFirstCigarette => 'Minutos até o primeiro cigarro';
+  String get firstCigaretteTime => 'Primeiro cigarro';
+
+  @override
+  String get lastCigaretteTime => 'Último cigarro';
+
+  @override
+  String get smokingWindowDescription =>
+      'Os cigarros planejados só são colocados entre estes horários.';
+
+  @override
+  String get smokingWindowInvalid =>
+      'O último cigarro deve vir depois do primeiro, no mesmo dia.';
+
+  @override
+  String smokingWindowTooShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cigarros',
+      one: '1 cigarro',
+    );
+    return 'Sua janela para fumar é curta demais para $_temp0';
+  }
 
   @override
   String get enterValidValues => 'Insira valores válidos';
@@ -908,14 +930,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Depois de comer, escove os dentes ou faça uma caminhada curta.';
 
   @override
-  String get plannerBeforeMeal =>
-      'Antes de comer, tente adiar até depois da refeição.';
-
-  @override
-  String get plannerMealBuffer =>
-      'Este horário foi ajustado para deixar espaço antes da refeição.';
-
-  @override
   String get smokeFreeLapseTitle => 'Um deslize não apaga seu progresso';
 
   @override
@@ -1083,6 +1097,13 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get planProgressDescription =>
       'Uma visão rápida de como seu plano está indo.';
+
+  @override
+  String get recoveryAllowanceTitle => 'Margem de recuperação';
+
+  @override
+  String get recoveryAllowanceDescription =>
+      'Alguns cigarros para ajudar você a retomar hoje. Sua meta continua em zero.';
 
   @override
   String get selectDate => 'Selecione uma data';

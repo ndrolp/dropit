@@ -164,7 +164,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cigarettesPerPack => 'Cigarettes per pack';
 
   @override
-  String get minutesToFirstCigarette => 'Minutes until the first cigarette';
+  String get firstCigaretteTime => 'First cigarette';
+
+  @override
+  String get lastCigaretteTime => 'Last cigarette';
+
+  @override
+  String get smokingWindowDescription =>
+      'Planned cigarettes are only placed between these times.';
+
+  @override
+  String get smokingWindowInvalid =>
+      'The last cigarette must come after the first one on the same day.';
+
+  @override
+  String smokingWindowTooShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cigarettes',
+      one: '1 cigarette',
+    );
+    return 'Your Smoking window is too short for $_temp0';
+  }
 
   @override
   String get enterValidValues => 'Enter valid values';
@@ -899,14 +921,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'After eating, brush your teeth or take a short walk.';
 
   @override
-  String get plannerBeforeMeal =>
-      'Before eating, try delaying it until after your meal.';
-
-  @override
-  String get plannerMealBuffer =>
-      'This time was adjusted to leave room before your meal.';
-
-  @override
   String get smokeFreeLapseTitle => 'A lapse does not erase your progress';
 
   @override
@@ -1073,6 +1087,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get planProgressDescription =>
       'A quick view of how your plan is going.';
+
+  @override
+  String get recoveryAllowanceTitle => 'Recovery allowance';
+
+  @override
+  String get recoveryAllowanceDescription =>
+      'A few cigarettes to ease you back today. Your target stays at zero.';
 
   @override
   String get selectDate => 'Select a date';

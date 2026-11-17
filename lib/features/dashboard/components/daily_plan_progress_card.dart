@@ -13,7 +13,8 @@ class DailyPlanProgressCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    if (today.target == 0) {
+    final recovery = today.hasRecoveryAllowance;
+    if (today.target == 0 && !recovery) {
       return Card(
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -55,9 +56,13 @@ class DailyPlanProgressCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             CardHeader(
-              icon: Icons.today_rounded,
-              title: l10n.todayPlanProgress,
-              tone: Pastels.of(context).mint,
+              icon: recovery ? Icons.healing_outlined : Icons.today_rounded,
+              title: recovery
+                  ? l10n.recoveryAllowanceTitle
+                  : l10n.todayPlanProgress,
+              tone: recovery
+                  ? Pastels.of(context).peach
+                  : Pastels.of(context).mint,
               trailing: Text(
                 '${today.progressPercent}%',
                 style: theme.textTheme.titleMedium?.copyWith(
@@ -66,6 +71,13 @@ class DailyPlanProgressCard extends StatelessWidget {
                 ),
               ),
             ),
+            if (recovery) ...[
+              const SizedBox(height: 8),
+              Text(
+                l10n.recoveryAllowanceDescription,
+                style: theme.textTheme.bodySmall,
+              ),
+            ],
             const SizedBox(height: 16),
             TweenAnimationBuilder<double>(
               tween: Tween(begin: 0, end: today.progress),
@@ -76,7 +88,7 @@ class DailyPlanProgressCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              l10n.resolvedCigarettes(today.handled, today.target),
+              l10n.resolvedCigarettes(today.handled, today.planned),
               style: theme.textTheme.bodySmall,
             ),
             const SizedBox(height: 14),

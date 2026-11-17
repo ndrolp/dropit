@@ -165,7 +165,29 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cigarettesPerPack => 'Cigarettes par paquet';
 
   @override
-  String get minutesToFirstCigarette => 'Minutes avant la première cigarette';
+  String get firstCigaretteTime => 'Première cigarette';
+
+  @override
+  String get lastCigaretteTime => 'Dernière cigarette';
+
+  @override
+  String get smokingWindowDescription =>
+      'Les cigarettes prévues sont placées uniquement entre ces heures.';
+
+  @override
+  String get smokingWindowInvalid =>
+      'La dernière cigarette doit venir après la première, le même jour.';
+
+  @override
+  String smokingWindowTooShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cigarettes',
+      one: '1 cigarette',
+    );
+    return 'Votre plage pour fumer est trop courte pour $_temp0';
+  }
 
   @override
   String get enterValidValues => 'Saisissez des valeurs valides';
@@ -910,14 +932,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Après le repas, brossez-vous les dents ou faites une courte promenade.';
 
   @override
-  String get plannerBeforeMeal =>
-      'Avant le repas, essayez de reporter cela après avoir mangé.';
-
-  @override
-  String get plannerMealBuffer =>
-      'Cette heure a été ajustée pour laisser une marge avant le repas.';
-
-  @override
   String get smokeFreeLapseTitle => 'Un écart n’efface pas vos progrès';
 
   @override
@@ -1087,6 +1101,13 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get planProgressDescription =>
       'Un aperçu rapide de l’avancement de votre plan.';
+
+  @override
+  String get recoveryAllowanceTitle => 'Marge de reprise';
+
+  @override
+  String get recoveryAllowanceDescription =>
+      'Quelques cigarettes pour vous aider à reprendre pied aujourd’hui. Votre objectif reste à zéro.';
 
   @override
   String get selectDate => 'Sélectionnez une date';

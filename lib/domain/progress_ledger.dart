@@ -21,7 +21,7 @@ class DailySmokingRecord {
   /// tracked: never Smoke-free days, never Savings.
   final bool hasPlan;
 
-  /// The Daily plan's target.
+  /// Planned cigarettes on the Daily plan, whatever its target.
   final int planned;
   final int plannedSmoked;
   final int unplannedSmoked;
@@ -140,14 +140,12 @@ ProgressLedger buildProgressLedger({
   final counts = <DateTime, _Counts>{};
   _Counts at(DateTime day) => counts[day] ??= _Counts();
   for (final plan in tracked) {
-    at(_dayOf(plan.date))
-      ..hasPlan = true
-      ..planned += plan.targetCigarettes;
+    at(_dayOf(plan.date)).hasPlan = true;
   }
   for (final c in plannedCigarettes) {
     final day = planDay[c.planId];
     if (day == null) continue;
-    final n = at(day);
+    final n = at(day)..planned += 1;
     switch (c.status) {
       case CigaretteStatus.smoked:
         n.plannedSmoked++;

@@ -59,7 +59,18 @@
   "cigarettesPerDay": "Cigarettes per day",
   "pricePerPack": "Price per pack",
   "cigarettesPerPack": "Cigarettes per pack",
-  "minutesToFirstCigarette": "Minutes until the first cigarette",
+  "firstCigaretteTime": "First cigarette",
+  "lastCigaretteTime": "Last cigarette",
+  "smokingWindowDescription": "Planned cigarettes are only placed between these times.",
+  "smokingWindowInvalid": "The last cigarette must come after the first one on the same day.",
+  "smokingWindowTooShort": "Your Smoking window is too short for {count, plural, =1{1 cigarette} other{{count} cigarettes}}",
+  "@smokingWindowTooShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "enterValidValues": "Enter valid values",
   "saveProfileError": "Could not save the profile.",
   "fagerstromQuestionFirstCigarette": "How soon after waking do you smoke your first cigarette?",
@@ -465,8 +476,6 @@
   "plannerHighCraving": "A strong craving is usual at this time: wait 10 minutes, drink water, and breathe slowly for 2 minutes.",
   "plannerUsualSmokingTime": "This is a usual smoking time: change activity for 10 minutes before deciding.",
   "plannerAfterMeal": "After eating, brush your teeth or take a short walk.",
-  "plannerBeforeMeal": "Before eating, try delaying it until after your meal.",
-  "plannerMealBuffer": "This time was adjusted to leave room before your meal.",
   "smokeFreeLapseTitle": "A lapse does not erase your progress",
   "smokeFreeLapseDescription": "Would you like to stay smoke-free with support, or create a short recovery plan for the rest of today?",
   "remainSmokeFree": "Stay smoke-free",
@@ -520,6 +529,11 @@
   "planTimeline": "Today's timeline",
   "planTimelineDescription": "Tap a pending cigarette to update it.",
   "planProgressDescription": "A quick view of how your plan is going.",
+  "recoveryAllowanceTitle": "Recovery allowance",
+  "@recoveryAllowanceTitle": {
+    "description": "The few Planned cigarettes added to a zero-target Daily plan after a lapse; see GLOSSARY.md"
+  },
+  "recoveryAllowanceDescription": "A few cigarettes to ease you back today. Your target stays at zero.",
   "selectDate": "Select a date",
   "selectTime": "Select a time"
 }

@@ -54,12 +54,12 @@ void main() {
         ],
       );
 
-      expect(analytics.totalPlanned, 3);
+      expect(analytics.totalPlanned, 2);
       expect(analytics.totalPlannedSmoked, 1);
       expect(analytics.totalUnplanned, 1);
       expect(analytics.totalActualSmoked, 2);
       expect(analytics.totalMissed, 1);
-      expect(analytics.adherencePercent, 33);
+      expect(analytics.adherencePercent, 50);
       expect(analytics.topUnplannedTrigger, Trigger.stress);
     },
   );

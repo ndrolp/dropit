@@ -14,6 +14,21 @@ class SmokingEventDao extends DatabaseAccessor<AppDatabase>
     return await select(smokingEvent).get();
   }
 
+  /// How many Smoking events, planned and unplanned, fell on the calendar
+  /// day containing [day].
+  Future<int> countOnDay(DateTime day) async {
+    final start = DateTime(day.year, day.month, day.day);
+    final end = start.add(const Duration(days: 1));
+    final count = smokingEvent.id.count();
+    final query = selectOnly(smokingEvent)
+      ..addColumns([count])
+      ..where(
+        smokingEvent.timestamp.isBiggerOrEqualValue(start) &
+            smokingEvent.timestamp.isSmallerThanValue(end),
+      );
+    return (await query.getSingle()).read(count) ?? 0;
+  }
+
   Future<List<SmokingEventData>> getUnplannedEventsForDate(
     DateTime date,
   ) async {
