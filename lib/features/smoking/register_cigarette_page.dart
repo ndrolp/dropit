@@ -152,16 +152,13 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
                   title: Text(
                     '${l10n.cigaretteNumber(index + 1)} · ${_formatTime(_pendingCigarettes[index].plannedTime)}',
                   ),
-                  subtitle:
-                      _pendingCigarettes[index].notes?.trim().isNotEmpty ??
-                          false
-                      ? Text(
-                          PlannerAdvice.localize(
-                            l10n,
-                            _pendingCigarettes[index].notes,
-                          ),
-                        )
-                      : null,
+                  subtitle: switch (PlannerAdvice.localize(
+                    l10n,
+                    _pendingCigarettes[index].notes,
+                  )) {
+                    '' => null,
+                    final advice => Text(advice),
+                  },
                   selected:
                       _selectedPlannedCigarette?.id ==
                       _pendingCigarettes[index].id,

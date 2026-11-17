@@ -33,8 +33,6 @@ class CigaretteListItem extends StatelessWidget {
     this.onAction,
   });
 
-  bool get _hasNotes => notes?.trim().isNotEmpty ?? false;
-
   StatusTone _statusTone(BuildContext context) {
     final colors = StatusColors.of(context);
     return switch (status) {
@@ -131,7 +129,7 @@ class CigaretteListItem extends StatelessWidget {
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
 
-                if (_hasNotes) ...[
+                if (localizedNotes.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   Text(
                     l10n.suggestion,
@@ -339,7 +337,7 @@ class CigaretteListItem extends StatelessWidget {
                     style: theme.textTheme.bodySmall,
                   ),
                 ],
-                if (_hasNotes) ...[
+                if (localizedNotes.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(
