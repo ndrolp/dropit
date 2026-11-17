@@ -205,28 +205,44 @@ class SmokingTracker {
     await _notifications.sync(_db);
   }
 
-  /// Saves the user's Smoking window and reschedules today's remaining
-  /// Scheduled cigarettes inside it. Throws [InvalidSmokingWindow] without
-  /// changing anything when the last time is not after the first.
-  Future<void> changeSmokingWindow(SmokingWindow window) async {
+  /// Saves the user's profile [details] with their Smoking window in one
+  /// write, creating the profile when there is none (onboarding). See
+  /// [changeSmokingWindow] for how the window is validated and applied.
+  Future<void> saveProfile(
+    UserProfileCompanion details, {
+    required SmokingWindow window,
+  }) => _saveProfile(details, window, createIfMissing: true);
+
+  /// Saves the user's Smoking window on their existing profile; does
+  /// nothing without one. Throws [InvalidSmokingWindow] without changing
+  /// anything when the last time is not after the first. A changed window
+  /// reschedules today's remaining Scheduled cigarettes inside it.
+  Future<void> changeSmokingWindow(SmokingWindow window) => _saveProfile(
+    const UserProfileCompanion(),
+    window,
+    createIfMissing: false,
+  );
+
+  /// The one write path for the Smoking window.
+  Future<void> _saveProfile(
+    UserProfileCompanion details,
+    SmokingWindow window, {
+    required bool createIfMissing,
+  }) async {
     if (!window.isValid) throw InvalidSmokingWindow(window);
     final profile = await _db.userProfileDao.getLastUserProfile();
+    if (profile == null && !createIfMissing) return;
+    final row = details.copyWith(
+      firstCigaretteMinute: drift.Value(window.firstMinute),
+      lastCigaretteMinute: drift.Value(window.lastMinute),
+    );
     if (profile == null) {
-      await _db.userProfileDao.insertUserProfile(
-        UserProfileCompanion(
-          firstCigaretteMinute: drift.Value(window.firstMinute),
-          lastCigaretteMinute: drift.Value(window.lastMinute),
-        ),
-      );
+      await _db.userProfileDao.insertUserProfile(row);
     } else {
-      await _db.userProfileDao.updateUserProfile(
-        profile.copyWith(
-          firstCigaretteMinute: window.firstMinute,
-          lastCigaretteMinute: window.lastMinute,
-        ),
-      );
+      await _db.userProfileDao.writeUserProfile(profile.id, row);
     }
-    if (await _db.dailyPlanDao.getPlanForDay(_clock()) != null) {
+    if (profile?.smokingWindow != window &&
+        await _db.dailyPlanDao.getPlanForDay(_clock()) != null) {
       await regenerateToday();
     }
   }

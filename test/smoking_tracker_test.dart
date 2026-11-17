@@ -533,6 +533,54 @@ void main() {
       expect((await reload(smoked)).plannedTime, on(9));
     });
 
+    test('changing it without a profile creates none', () async {
+      await tracker.changeSmokingWindow(
+        const SmokingWindow(firstMinute: 7 * 60, lastMinute: 16 * 60),
+      );
+
+      expect(await db.userProfileDao.getLastUserProfile(), isNull);
+    });
+
+    test('saving the profile creates it with the Smoking window', () async {
+      const window = SmokingWindow(firstMinute: 7 * 60, lastMinute: 16 * 60);
+
+      await tracker.saveProfile(
+        const UserProfileCompanion(cigarettesPerDay: drift.Value(12)),
+        window: window,
+      );
+
+      final profile = (await db.userProfileDao.getLastUserProfile())!;
+      expect(profile.cigarettesPerDay, 12);
+      expect(profile.smokingWindow, window);
+    });
+
+    test('saving the profile rejects an invalid Smoking window', () async {
+      await expectLater(
+        tracker.saveProfile(
+          const UserProfileCompanion(cigarettesPerDay: drift.Value(12)),
+          window: const SmokingWindow(firstMinute: 20 * 60, lastMinute: 4 * 60),
+        ),
+        throwsA(isA<InvalidSmokingWindow>()),
+      );
+
+      expect(await db.userProfileDao.getLastUserProfile(), isNull);
+    });
+
+    test('widening it refills today toward the target', () async {
+      await profileWindow(
+        const SmokingWindow(firstMinute: 11 * 60, lastMinute: 12 * 60),
+      );
+      await cigarette(CigaretteStatus.smoked, on(9));
+      await at(on(12)).regenerateToday();
+      expect(await scheduledToday(), hasLength(1));
+
+      await at(on(12)).changeSmokingWindow(
+        const SmokingWindow(firstMinute: 8 * 60, lastMinute: 20 * 60),
+      );
+
+      expect(await scheduledToday(), hasLength(2));
+    });
+
     test('rejects a last cigarette time that is not after the first', () async {
       await profileWindow(SmokingWindow.defaultWindow);
       final scheduled = await cigarette(CigaretteStatus.scheduled, on(20));

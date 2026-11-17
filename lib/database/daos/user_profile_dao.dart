@@ -24,6 +24,13 @@ class UserProfileDao extends DatabaseAccessor<AppDatabase>
     await update(userProfile).replace(userProfileData);
   }
 
+  /// Writes only the fields present in [changes] to profile [id].
+  Future<void> writeUserProfile(int id, UserProfileCompanion changes) async {
+    await (update(
+      userProfile,
+    )..where((tbl) => tbl.id.equals(id))).write(changes);
+  }
+
   Future<void> deleteUserProfile(int id) async {
     await (delete(userProfile)..where((tbl) => tbl.id.equals(id))).go();
   }
