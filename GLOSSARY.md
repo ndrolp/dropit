@@ -20,6 +20,10 @@ _Avoid_: Note, phrase (Notes belong to Smoking events)
 The part of one calendar day, from the user's first cigarette time to their last, in which Planned cigarettes are placed; it never crosses midnight.
 _Avoid_: Day range, active hours
 
+**Recovery allowance**:
+The few Planned cigarettes added to a zero-target Daily plan after the user smokes on it, to ease them back; the day's target stays zero.
+_Avoid_: Recovery target
+
 **Scheduled**:
 A Planned cigarette still ahead of the user today, not yet smoked or skipped.
 _Avoid_: Planed, pending (reserved for Pending confirmation)
