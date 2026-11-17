@@ -5,12 +5,20 @@ A smoking-cessation app: the user follows a tapering Daily plan of Planned cigar
 ## Plan
 
 **Daily plan**:
-The set of Planned cigarettes for one calendar day, with a target count that tapers over time.
+The set of Planned cigarettes for one calendar day, with a target count that tapers over time: each day's target is the previous Daily plan's target minus a step, held (never raised) when the user went over target.
 _Avoid_: Schedule, day plan
 
 **Planned cigarette**:
 One cigarette the Daily plan allows at a specific time; plan bookkeeping, not evidence of smoking.
 _Avoid_: Planed cigarrete, slot, cigar
+
+**Advice**:
+A short tip attached to a Planned cigarette suggesting how to get through or delay it; at most one per Planned cigarette.
+_Avoid_: Note, phrase (Notes belong to Smoking events)
+
+**Smoking window**:
+The part of one calendar day, from the user's first cigarette time to their last, in which Planned cigarettes are placed; it never crosses midnight.
+_Avoid_: Day range, active hours
 
 **Scheduled**:
 A Planned cigarette still ahead of the user today, not yet smoked or skipped.
