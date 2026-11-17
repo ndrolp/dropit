@@ -42,4 +42,17 @@ void main() {
       isEmpty,
     );
   });
+
+  test('starts no earlier than the first cigarette time', () {
+    final slots = buildSmokeFreeRecoverySlots(
+      now: DateTime(2026, 10, 2, 5),
+      baselineCigarettesPerDay: 12,
+      window: const SmokingWindow(firstMinute: 8 * 60, lastMinute: 10 * 60),
+    );
+
+    expect(slots.map((slot) => slot.time), [
+      DateTime(2026, 10, 2, 8, 40),
+      DateTime(2026, 10, 2, 9, 20),
+    ]);
+  });
 }
