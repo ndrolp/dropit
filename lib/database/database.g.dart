@@ -2630,7 +2630,7 @@ class $UserProfileTable extends UserProfile
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultValue: const Constant(8 * 60),
+    defaultValue: const Constant(SmokingWindow.defaultFirstMinute),
   );
   static const VerificationMeta _lastCigaretteMinuteMeta =
       const VerificationMeta('lastCigaretteMinute');
@@ -2641,7 +2641,7 @@ class $UserProfileTable extends UserProfile
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultValue: const Constant(22 * 60 + 30),
+    defaultValue: const Constant(SmokingWindow.defaultLastMinute),
   );
   static const VerificationMeta _targetDateMeta = const VerificationMeta(
     'targetDate',

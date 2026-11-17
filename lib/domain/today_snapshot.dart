@@ -1,3 +1,4 @@
+import 'package:dropit/core/models/recovery_allowance.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/planned_cigarette.dart';
 
@@ -40,7 +41,8 @@ class TodaySnapshot {
 
   /// Whether today's Planned cigarettes are a Recovery allowance: added to a
   /// zero-target Daily plan after a lapse (see GLOSSARY.md).
-  bool get hasRecoveryAllowance => plan != null && target == 0 && planned > 0;
+  bool get hasRecoveryAllowance =>
+      plan != null && isRecoveryAllowance(target: target, planned: planned);
   int get smoked => _count(CigaretteStatus.smoked);
   int get skipped => _count(CigaretteStatus.skipped);
   int get unplanned => unplannedSmokes.length;

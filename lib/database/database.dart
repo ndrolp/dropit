@@ -116,9 +116,59 @@ class AppDatabase extends _$AppDatabase {
         await migrator.addColumn(userProfile, userProfile.firstCigaretteMinute);
         await migrator.addColumn(userProfile, userProfile.lastCigaretteMinute);
         await migrator.alterTable(TableMigration(userProfile));
+        await _resetRecoveryAllowanceTargets();
       }
     },
   );
+
+  /// Schema v9: the old recovery plan raised a zero-target Daily plan's
+  /// target to its 1-3 recovery cigarettes; a Recovery allowance now leaves
+  /// it at zero, and the taper reads the previous stored target. Such a
+  /// plan is told apart by all of:
+  /// - its target is 1-3 (the old recovery plan's size),
+  /// - an Unplanned smoke falls on its day no later than its first Planned
+  ///   cigarette (the lapse that offered the recovery plan), and
+  /// - its target rose: the previous Daily plan (after earlier resets) had
+  ///   a lower target, or there is none.
+  /// A recovery plan on a day after a non-zero target at least as high is
+  /// missed; old targets moved by one at most, so that needs a Baseline of
+  /// about one cigarette a day.
+  Future<void> _resetRecoveryAllowanceTargets() async {
+    DateTime date(Object? seconds) =>
+        DateTime.fromMillisecondsSinceEpoch((seconds as int) * 1000);
+    DateTime dayOf(DateTime t) => DateTime(t.year, t.month, t.day);
+    final unplannedSmokeDays = <DateTime, DateTime>{};
+    for (final row in await customSelect(
+      'SELECT timestampt FROM smoking_event '
+      'WHERE planned_cigarette_id IS NULL ORDER BY timestampt',
+    ).get()) {
+      final at = date(row.data['timestampt']);
+      unplannedSmokeDays.putIfAbsent(dayOf(at), () => at);
+    }
+    int? previousTarget;
+    for (final plan in await customSelect(
+      'SELECT p.id, p.date, p.target_cigarettes, MIN(c.planed_time) AS first '
+      'FROM daily_plan p LEFT JOIN planed_cigarrete c ON c.plan_id = p.id '
+      'GROUP BY p.id ORDER BY p.date',
+    ).get()) {
+      final target = plan.data['target_cigarettes'] as int;
+      final firstSmoke = unplannedSmokeDays[dayOf(date(plan.data['date']))];
+      final firstCigarette = plan.data['first'];
+      final lapsed =
+          firstSmoke != null &&
+          (firstCigarette == null || !firstSmoke.isAfter(date(firstCigarette)));
+      final rose = previousTarget == null || target > previousTarget;
+      if (target >= 1 && target <= 3 && lapsed && rose) {
+        await customStatement(
+          'UPDATE daily_plan SET target_cigarettes = 0 WHERE id = ?',
+          [plan.data['id']],
+        );
+        previousTarget = 0;
+      } else {
+        previousTarget = target;
+      }
+    }
+  }
 
   /// Schema v7: links legacy planned Smoking events and backfills missing
   /// ones. Uses raw SQL because the generated classes describe v7, not v6.

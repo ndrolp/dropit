@@ -1,5 +1,7 @@
 import 'package:drift/drift.dart';
 
+import '../../core/models/smoking_window.dart';
+
 class UserProfile extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get cigarettesPerDay => integer().withDefault(const Constant(0))();
@@ -9,9 +11,9 @@ class UserProfile extends Table {
 
   /// Smoking window bounds, in minutes since midnight (docs/adr/0003).
   IntColumn get firstCigaretteMinute =>
-      integer().withDefault(const Constant(8 * 60))();
+      integer().withDefault(const Constant(SmokingWindow.defaultFirstMinute))();
   IntColumn get lastCigaretteMinute =>
-      integer().withDefault(const Constant(22 * 60 + 30))();
+      integer().withDefault(const Constant(SmokingWindow.defaultLastMinute))();
   DateTimeColumn get targetDate => dateTime().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }
