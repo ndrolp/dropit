@@ -212,6 +212,7 @@ class SmokingTracker {
             planId: drift.Value(plan.id),
             plannedTime: drift.Value(slot.time),
             status: const drift.Value(CigaretteStatus.scheduled),
+            notes: drift.Value(await _adviceFor(slot.time)),
           ),
         );
       }
@@ -316,6 +317,26 @@ class SmokingTracker {
     );
   }
 
+  /// The Advice for a Planned cigarette at [time], from the user's meals
+  /// and history.
+  Future<String> _adviceFor(DateTime time) async {
+    final meals = await _db.mealScheduleDao.getAllMealSchedules();
+    final cravings = await _db.cravingEventsDao.getAllCravingEvents();
+    final smokes = await _db.smokingEventDao.getAllSmokingEvents();
+    return const AdaptivePlanScheduler().adviceFor(
+      time: time,
+      cravings: [
+        for (final c in cravings)
+          CravingPattern(timestamp: c.timestamp, intensity: c.intensity),
+      ],
+      smokingEvents: [for (final e in smokes) e.timestamp],
+      mealTimes: [
+        for (final meal in meals)
+          if (meal.enabled) _mealDateTime(time, meal.time),
+      ],
+    );
+  }
+
   static int _nextHalfHourOrLater(DateTime now, int minutes) {
     final nextHalfHour = ((now.hour * 60 + now.minute + 29) ~/ 30) * 30;
     return nextHalfHour > minutes ? nextHalfHour : minutes;
@@ -369,15 +390,21 @@ class SmokingTracker {
         final base = cigarette.plannedTime.isAfter(now)
             ? cigarette.plannedTime
             : now;
+        final to = base.add(Duration(minutes: minutes));
         await _db.plannedCigaretteDao.updatePlannedCigarette(
           cigarette.copyWith(
-            plannedTime: base.add(Duration(minutes: minutes)),
+            plannedTime: to,
+            notes: drift.Value(await _adviceFor(to)),
             actionReason: reason,
           ),
         );
       case Rescheduled(:final to):
         await _db.plannedCigaretteDao.updatePlannedCigarette(
-          cigarette.copyWith(plannedTime: to, actionReason: reason),
+          cigarette.copyWith(
+            plannedTime: to,
+            notes: drift.Value(await _adviceFor(to)),
+            actionReason: reason,
+          ),
         );
     }
   }

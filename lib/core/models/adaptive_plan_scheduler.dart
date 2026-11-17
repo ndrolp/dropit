@@ -54,14 +54,7 @@ class AdaptivePlanScheduler {
           baselineCigarettes: baselineCigarettes,
           fagerstromScore: fagerstromScore,
         );
-    final historyStart = DateTime(
-      date.year,
-      date.month,
-      date.day,
-    ).subtract(const Duration(days: historyDays));
-    final historyEnd = DateTime(date.year, date.month, date.day);
-    bool isRecent(DateTime time) =>
-        !time.isBefore(historyStart) && time.isBefore(historyEnd);
+    final isRecent = _inHistoryOf(date);
     final recentCravings = [
       for (final craving in cravings)
         if (isRecent(craving.timestamp)) craving,
@@ -115,6 +108,34 @@ class AdaptivePlanScheduler {
     }
 
     return AdaptivePlanSchedule(targetCigarettes: count, slots: slots);
+  }
+
+  /// The Advice for a Planned cigarette at [time], from the same rules and
+  /// [historyDays] of history as [createSchedule]. Use it whenever a Planned
+  /// cigarette gets a new time.
+  String adviceFor({
+    required DateTime time,
+    required List<CravingPattern> cravings,
+    required List<DateTime> smokingEvents,
+    required List<DateTime> mealTimes,
+  }) {
+    final isRecent = _inHistoryOf(time);
+    return _notesFor(
+      candidate: time,
+      cravings: [
+        for (final craving in cravings)
+          if (isRecent(craving.timestamp)) craving,
+      ],
+      smokingEvents: smokingEvents.where(isRecent).toList(),
+      mealTimes: mealTimes,
+    );
+  }
+
+  /// Whether a time falls in the [historyDays] before [date]'s day.
+  static bool Function(DateTime) _inHistoryOf(DateTime date) {
+    final historyEnd = DateTime(date.year, date.month, date.day);
+    final historyStart = historyEnd.subtract(const Duration(days: historyDays));
+    return (time) => !time.isBefore(historyStart) && time.isBefore(historyEnd);
   }
 
   /// A first Daily plan's target; callers pass [targetCigarettes] to taper
