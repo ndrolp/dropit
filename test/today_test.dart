@@ -128,6 +128,59 @@ void main() {
       expect(today.plan!.id, isNot(first.id));
       expect(today.pendingConfirmations, greaterThan(0));
     });
+
+    group('tapers the Daily plan target', () {
+      setUp(() async {
+        await db.userProfileDao.insertUserProfile(
+          const UserProfileCompanion(cigarettesPerDay: drift.Value(20)),
+        );
+        await db.fagerstromResultDao.insertFagerstromResult(
+          const FagerstromResultCompanion(score: drift.Value(7)),
+        );
+      });
+
+      Future<int> todayTarget() async {
+        await tracker.startDay();
+        return (await db.dailyPlanDao.getPlanForDay(now))!.targetCigarettes;
+      }
+
+      test('first plan is Baseline minus the step', () async {
+        expect(await todayTarget(), 19);
+      });
+
+      test('a gap of days without plans takes one step from the last '
+          'plan', () async {
+        final lastPlanDay = now.subtract(const Duration(days: 4));
+        await plan(lastPlanDay, target: 10);
+        for (var i = 0; i < 10; i++) {
+          await tracker.recordSmoke(at: lastPlanDay.add(Duration(minutes: i)));
+        }
+
+        expect(await todayTarget(), 9);
+      });
+
+      test('holds the target when the last planned day went over it, '
+          'counting unplanned smokes', () async {
+        final yesterday = now.subtract(const Duration(days: 1));
+        final planId = await plan(yesterday, target: 10);
+        for (var i = 0; i < 10; i++) {
+          final at = yesterday.add(Duration(minutes: i));
+          final id = await cigarette(planId, CigaretteStatus.scheduled, at);
+          await tracker.resolve(id, Smoked(at: at));
+        }
+        await tracker.recordSmoke(
+          at: yesterday.add(const Duration(minutes: 30)),
+        );
+
+        expect(await todayTarget(), 10);
+      });
+
+      test('a zero-target plan is followed by a zero-target plan', () async {
+        await plan(now.subtract(const Duration(days: 1)), target: 0);
+
+        expect(await todayTarget(), 0);
+      });
+    });
   });
 
   test('regenerateToday keeps resolved cigarettes and the target, and '
