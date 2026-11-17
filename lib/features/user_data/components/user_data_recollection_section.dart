@@ -2,7 +2,9 @@ import 'package:dropit/app/theme.dart';
 import 'package:dropit/core/components/tone_badge.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:dropit/core/components/custom_text_field.dart';
+import 'package:dropit/core/components/custom_time_field.dart';
 import 'package:dropit/core/models/currency.dart';
+import 'package:dropit/core/models/smoking_window.dart';
 import 'package:dropit/database/database.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,6 +26,7 @@ class _UserDataRecollectionSectionState
   final pricePerPackController = TextEditingController();
   final cigarettesPerPackController = TextEditingController();
   String _currencyCode = 'EUR';
+  SmokingWindow _window = SmokingWindow.defaultWindow;
 
   @override
   void dispose() {
@@ -84,6 +87,33 @@ class _UserDataRecollectionSectionState
           keyboardType: TextInputType.number,
         ),
         const SizedBox(height: 28),
+        Text(
+          l10n.smokingWindowDescription,
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+        const SizedBox(height: 12),
+        CustomTimeField(
+          label: l10n.firstCigaretteTime,
+          selectedTime: _timeOf(_window.firstMinute),
+          onChanged: (time) => setState(
+            () => _window = SmokingWindow(
+              firstMinute: time.hour * 60 + time.minute,
+              lastMinute: _window.lastMinute,
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        CustomTimeField(
+          label: l10n.lastCigaretteTime,
+          selectedTime: _timeOf(_window.lastMinute),
+          onChanged: (time) => setState(
+            () => _window = SmokingWindow(
+              firstMinute: _window.firstMinute,
+              lastMinute: time.hour * 60 + time.minute,
+            ),
+          ),
+        ),
+        const SizedBox(height: 28),
         FilledButton(
           onPressed: () async {
             final messenger = ScaffoldMessenger.of(context);
@@ -110,6 +140,14 @@ class _UserDataRecollectionSectionState
               return;
             }
 
+            final window = _window;
+            if (!window.isValid) {
+              messenger.showSnackBar(
+                SnackBar(content: Text(l10n.smokingWindowInvalid)),
+              );
+              return;
+            }
+
             try {
               await db.userProfileDao.insertUserProfile(
                 UserProfileCompanion(
@@ -117,6 +155,8 @@ class _UserDataRecollectionSectionState
                   pricePerPack: drift.Value(pricePerPack),
                   currencyCode: drift.Value(_currencyCode),
                   cigarettesPerPack: drift.Value(cigarettesPerPack),
+                  firstCigaretteMinute: drift.Value(window.firstMinute),
+                  lastCigaretteMinute: drift.Value(window.lastMinute),
                 ),
               );
 
@@ -140,6 +180,9 @@ class _UserDataRecollectionSectionState
     );
   }
 }
+
+TimeOfDay _timeOf(int minuteOfDay) =>
+    TimeOfDay(hour: minuteOfDay ~/ 60, minute: minuteOfDay % 60);
 
 class _OnboardingStepIcon extends StatelessWidget {
   const _OnboardingStepIcon({required this.icon});
