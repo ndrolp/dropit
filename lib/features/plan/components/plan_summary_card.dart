@@ -116,8 +116,47 @@ class PlanSummaryCard extends StatelessWidget {
                 ],
               ],
             ),
+            if (today.target > total) ...[
+              const SizedBox(height: 12),
+              _WindowTooShortNote(target: today.target),
+            ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// One line telling the user the Smoking window holds fewer Planned
+/// cigarettes than the Daily plan's target.
+class _WindowTooShortNote extends StatelessWidget {
+  const _WindowTooShortNote({required this.target});
+
+  final int target;
+
+  @override
+  Widget build(BuildContext context) {
+    final tone = Pastels.of(context).butter;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: tone.fill,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: tone.border),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.schedule_rounded, size: 16, color: tone.ink),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              AppLocalizations.of(context)!.smokingWindowTooShort(target),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: tone.ink),
+            ),
+          ),
+        ],
       ),
     );
   }

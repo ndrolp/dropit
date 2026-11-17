@@ -79,6 +79,7 @@
   "lastCigaretteTime": "Letzte Zigarette",
   "smokingWindowDescription": "Geplante Zigaretten werden nur zwischen diesen Uhrzeiten eingeplant.",
   "smokingWindowInvalid": "Die letzte Zigarette muss am selben Tag nach der ersten kommen.",
+  "smokingWindowTooShort": "Dein Raucherfenster ist zu kurz für {count, plural, =1{1 Zigarette} other{{count} Zigaretten}}",
   "enterValidValues": "Gib gültige Werte ein",
   "saveProfileError": "Das Profil konnte nicht gespeichert werden.",
   "mealsTitle": "Wann isst du normalerweise?",

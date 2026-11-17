@@ -79,6 +79,7 @@
   "lastCigaretteTime": "Dernière cigarette",
   "smokingWindowDescription": "Les cigarettes prévues sont placées uniquement entre ces heures.",
   "smokingWindowInvalid": "La dernière cigarette doit venir après la première, le même jour.",
+  "smokingWindowTooShort": "Votre plage pour fumer est trop courte pour {count, plural, =1{1 cigarette} other{{count} cigarettes}}",
   "enterValidValues": "Saisissez des valeurs valides",
   "saveProfileError": "Impossible d’enregistrer le profil.",
   "mealsTitle": "Quand mangez-vous habituellement ?",

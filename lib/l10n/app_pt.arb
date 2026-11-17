@@ -79,6 +79,7 @@
   "lastCigaretteTime": "Último cigarro",
   "smokingWindowDescription": "Os cigarros planejados só são colocados entre estes horários.",
   "smokingWindowInvalid": "O último cigarro deve vir depois do primeiro, no mesmo dia.",
+  "smokingWindowTooShort": "Sua janela para fumar é curta demais para {count, plural, =1{1 cigarro} other{{count} cigarros}}",
   "enterValidValues": "Insira valores válidos",
   "saveProfileError": "Não foi possível salvar o perfil.",
   "mealsTitle": "Quando você costuma comer?",
