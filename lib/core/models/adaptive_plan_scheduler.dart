@@ -1,3 +1,4 @@
+import 'package:dropit/core/models/daily_plan_taper.dart';
 import 'package:dropit/core/models/planner_advice.dart';
 
 class CravingPattern {
@@ -46,10 +47,8 @@ class AdaptivePlanScheduler {
     final target =
         targetCigarettes ??
         _targetCigarettes(
-          date: date,
           baselineCigarettes: baselineCigarettes,
           fagerstromScore: fagerstromScore,
-          smokingEvents: smokingEvents,
         );
     final startMinute = _clampInt(
       firstCigaretteMinutes,
@@ -97,46 +96,16 @@ class AdaptivePlanScheduler {
     return AdaptivePlanSchedule(targetCigarettes: count, slots: slots);
   }
 
+  /// A first Daily plan's target; callers pass [targetCigarettes] to taper
+  /// from earlier Daily plans (see [taperedTarget]).
   int _targetCigarettes({
-    required DateTime date,
     required int baselineCigarettes,
     required int fagerstromScore,
-    required List<DateTime> smokingEvents,
-  }) {
-    final baseline = _clampInt(baselineCigarettes, 0, 100);
-    final reduction = switch (fagerstromScore) {
-      <= 2 => 3,
-      <= 5 => 2,
-      _ => 1,
-    };
-    var target = _clampInt(baseline - reduction, 0, baseline);
-    final periodStart = DateTime(
-      date.year,
-      date.month,
-      date.day,
-    ).subtract(const Duration(days: 7));
-    final recentEvents = smokingEvents
-        .where((event) => !event.isBefore(periodStart) && event.isBefore(date))
-        .toList();
-
-    if (recentEvents.isEmpty) {
-      return target;
-    }
-
-    final activeDays = recentEvents
-        .map((event) => DateTime(event.year, event.month, event.day))
-        .toSet()
-        .length;
-    final recentDailyAverage = recentEvents.length / activeDays;
-
-    if (recentDailyAverage > baseline) {
-      target = _clampInt(target + 1, 0, baseline);
-    } else if (recentDailyAverage <= target - 1) {
-      target = _clampInt(target - 1, 0, baseline);
-    }
-
-    return target;
-  }
+  }) => taperedTarget(
+    baseline: _clampInt(baselineCigarettes, 0, 100),
+    fagerstromScore: fagerstromScore,
+    previousPlans: const [],
+  );
 
   List<DateTime> _candidates({
     required DateTime date,
