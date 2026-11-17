@@ -76,7 +76,7 @@ class DailyPlanProgressCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              l10n.resolvedCigarettes(today.handled, today.target),
+              l10n.resolvedCigarettes(today.handled, today.planned),
               style: theme.textTheme.bodySmall,
             ),
             const SizedBox(height: 14),

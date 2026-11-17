@@ -18,7 +18,7 @@ class PlanSummaryCard extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    final total = today.cigarettes.length;
+    final total = today.planned;
     final smoked = today.smoked;
     final missed = today.skipped;
     final extras = today.unplanned;
@@ -26,7 +26,7 @@ class PlanSummaryCard extends StatelessWidget {
     final remaining = total - smoked - missed;
 
     // Same definition as the Today screen: resolved (smoked or skipped)
-    // out of the Daily plan's target.
+    // out of the Planned cigarettes on the Daily plan.
     final percentage = today.progressPercent;
     final theme = Theme.of(context);
     final status = StatusColors.of(context);

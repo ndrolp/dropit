@@ -324,5 +324,42 @@ void main() {
       expect(today.pricePerCigarette, closeTo(0.3, 1e-9));
       expect(today.currencyCode, 'USD');
     });
+
+    test(
+      'measures progress against the Planned cigarettes, not the target',
+      () async {
+        final todayPlan = await plan(now, target: 19);
+        await cigarette(todayPlan, CigaretteStatus.smoked, now);
+        await cigarette(todayPlan, CigaretteStatus.smoked, now);
+        await cigarette(todayPlan, CigaretteStatus.skipped, now);
+        await cigarette(todayPlan, CigaretteStatus.skipped, now);
+
+        final today = await loadTodaySnapshot(db, now);
+
+        expect(today.target, 19);
+        expect(today.planned, 4);
+        expect(today.remaining, 0);
+        expect(today.progressPercent, 100);
+      },
+    );
+
+    test(
+      'counts Recovery allowance cigarettes on a zero-target plan',
+      () async {
+        final todayPlan = await plan(now, target: 0);
+        await cigarette(todayPlan, CigaretteStatus.skipped, now);
+        await cigarette(
+          todayPlan,
+          CigaretteStatus.scheduled,
+          now.add(const Duration(hours: 2)),
+        );
+
+        final today = await loadTodaySnapshot(db, now);
+
+        expect(today.planned, 2);
+        expect(today.remaining, 1);
+        expect(today.progressPercent, 50);
+      },
+    );
   });
 }

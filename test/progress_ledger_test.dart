@@ -209,6 +209,20 @@ void main() {
     });
   });
 
+  group('Planned totals', () {
+    test('count Planned cigarettes on the plan, not the target', () {
+      h
+        ..day(1, target: 19, smoked: 2, skipped: 2)
+        ..day(0, target: 0, skipped: 1, scheduled: 1); // Recovery allowance
+
+      final ledger = h.ledger();
+      final short = ledger.day(h.ago(1));
+      expect(short.planned, 4);
+      expect(short.adherencePercent, 50);
+      expect(ledger.day(h.ago(0)).planned, 2);
+    });
+  });
+
   group('Smoke-free days and streaks', () {
     test('days without a Daily plan are never smoke-free', () {
       h.day(0, target: 0);
