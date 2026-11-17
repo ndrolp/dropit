@@ -921,14 +921,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Après le repas, brossez-vous les dents ou faites une courte promenade.';
 
   @override
-  String get plannerBeforeMeal =>
-      'Avant le repas, essayez de reporter cela après avoir mangé.';
-
-  @override
-  String get plannerMealBuffer =>
-      'Cette heure a été ajustée pour laisser une marge avant le repas.';
-
-  @override
   String get smokeFreeLapseTitle => 'Un écart n’efface pas vos progrès';
 
   @override

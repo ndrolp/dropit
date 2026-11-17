@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart' as drift;
 import 'package:dropit/core/models/adaptive_plan_scheduler.dart';
+import 'package:dropit/core/models/daily_plan_taper.dart';
 import 'package:dropit/database/tables/daily_plan.dart';
 import 'package:dropit/core/models/smoke_free_recovery.dart';
 import 'package:dropit/core/models/smoking_window.dart';
@@ -251,6 +252,7 @@ class SmokingTracker {
             planId: drift.Value(plan.id),
             plannedTime: drift.Value(slot.time),
             status: const drift.Value(CigaretteStatus.scheduled),
+            notes: drift.Value(await _adviceFor(slot.time)),
           ),
         );
       }
@@ -263,7 +265,10 @@ class SmokingTracker {
   /// Returns whether this call created the plan; a concurrent caller that
   /// got there first wins and this one does nothing.
   Future<bool> _createTodayPlan(DateTime now) async {
-    final schedule = await _schedule(now);
+    final schedule = await _schedule(
+      now,
+      targetCigarettes: await _taperedTarget(now),
+    );
     return _db.transaction(() async {
       if (await _db.dailyPlanDao.getPlanForDay(now) != null) return false;
       final planId = await _db.dailyPlanDao.insertDailyPlan(
@@ -276,6 +281,32 @@ class SmokingTracker {
       await _insertSlots(planId, schedule.slots);
       return true;
     });
+  }
+
+  /// Today's Daily plan target, tapered from the Daily plans before today.
+  Future<int> _taperedTarget(DateTime now) async {
+    final profile = await _db.userProfileDao.getLastUserProfile();
+    final fagerstrom = await _db.fagerstromResultDao.getLastFagerstromResult();
+    final today = DateTime(now.year, now.month, now.day);
+    final plans =
+        (await _db.dailyPlanDao.getAllDailyPlans())
+            .where((plan) => plan.date.isBefore(today))
+            .toList()
+          ..sort((a, b) => a.date.compareTo(b.date));
+    final smokes = await _db.smokingEventDao.getAllSmokingEvents();
+    return taperedTarget(
+      baseline: profile?.cigarettesPerDay ?? 20,
+      fagerstromScore: fagerstrom?.score,
+      previousPlans: [
+        for (final plan in plans)
+          PreviousDailyPlan(
+            target: plan.targetCigarettes,
+            smoked: smokes
+                .where((e) => _sameDay(e.timestamp, plan.date))
+                .length,
+          ),
+      ],
+    );
   }
 
   Future<void> _insertSlots(
@@ -321,6 +352,26 @@ class SmokingTracker {
           if (meal.enabled) _mealDateTime(now, meal.time),
       ],
       targetCigarettes: targetCigarettes,
+    );
+  }
+
+  /// The Advice for a Planned cigarette at [time], from the user's meals
+  /// and history.
+  Future<String> _adviceFor(DateTime time) async {
+    final meals = await _db.mealScheduleDao.getAllMealSchedules();
+    final cravings = await _db.cravingEventsDao.getAllCravingEvents();
+    final smokes = await _db.smokingEventDao.getAllSmokingEvents();
+    return const AdaptivePlanScheduler().adviceFor(
+      time: time,
+      cravings: [
+        for (final c in cravings)
+          CravingPattern(timestamp: c.timestamp, intensity: c.intensity),
+      ],
+      smokingEvents: [for (final e in smokes) e.timestamp],
+      mealTimes: [
+        for (final meal in meals)
+          if (meal.enabled) _mealDateTime(time, meal.time),
+      ],
     );
   }
 
@@ -372,15 +423,21 @@ class SmokingTracker {
         final base = cigarette.plannedTime.isAfter(now)
             ? cigarette.plannedTime
             : now;
+        final to = base.add(Duration(minutes: minutes));
         await _db.plannedCigaretteDao.updatePlannedCigarette(
           cigarette.copyWith(
-            plannedTime: base.add(Duration(minutes: minutes)),
+            plannedTime: to,
+            notes: drift.Value(await _adviceFor(to)),
             actionReason: reason,
           ),
         );
       case Rescheduled(:final to):
         await _db.plannedCigaretteDao.updatePlannedCigarette(
-          cigarette.copyWith(plannedTime: to, actionReason: reason),
+          cigarette.copyWith(
+            plannedTime: to,
+            notes: drift.Value(await _adviceFor(to)),
+            actionReason: reason,
+          ),
         );
     }
   }

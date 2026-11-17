@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart' as drift;
 import 'package:drift/native.dart';
+import 'package:dropit/core/models/planner_advice.dart';
 import 'package:dropit/core/models/smoking_window.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/daily_plan.dart';
@@ -146,6 +147,54 @@ void main() {
       expect(delayed.plannedTime, planned.add(const Duration(minutes: 30)));
       expect(delayed.actionReason, 'meeting');
       expect(delayed.status, CigaretteStatus.scheduled);
+    });
+
+    test('gives Advice for the new time when it lands after a meal', () async {
+      await db.mealScheduleDao.insertMealSchedule(
+        const MealScheduleCompanion(time: drift.Value(13.0)),
+      );
+      final id = await cigarette(CigaretteStatus.scheduled, now);
+
+      await tracker.resolve(id, const Delayed(90));
+
+      expect((await reload(id)).notes, PlannerAdvice.afterMeal);
+    });
+
+    test(
+      'gives Advice for the new time when it lands on a craving time',
+      () async {
+        for (final daysAgo in [1, 2]) {
+          await tracker.recordCraving(
+            at: now
+                .subtract(Duration(days: daysAgo))
+                .copyWith(hour: 15, minute: 0),
+            intensity: 8,
+          );
+        }
+        final id = await cigarette(CigaretteStatus.scheduled, now);
+
+        await tracker.resolve(id, const Delayed(180));
+
+        expect((await reload(id)).notes, PlannerAdvice.highCraving);
+      },
+    );
+
+    test('drops Advice that no longer fits the new time', () async {
+      await db.mealScheduleDao.insertMealSchedule(
+        const MealScheduleCompanion(time: drift.Value(11.0)),
+      );
+      final id = await db.plannedCigaretteDao.insertPlannedCigarette(
+        PlannedCigaretteCompanion.insert(
+          planId: planId,
+          plannedTime: now,
+          status: CigaretteStatus.scheduled,
+          notes: const drift.Value(PlannerAdvice.afterMeal),
+        ),
+      );
+
+      await tracker.resolve(id, const Delayed(120));
+
+      expect((await reload(id)).notes, isEmpty);
     });
   });
 
@@ -301,6 +350,26 @@ void main() {
       );
       expect((await reload(historical)).status, CigaretteStatus.smoked);
       expect(notifications.syncs, 1);
+    });
+
+    test('gives each Planned cigarette Advice for its time', () async {
+      final plan = (await db.dailyPlanDao.getPlanForDay(now))!;
+      await db.dailyPlanDao.updateDailyPlan(plan.copyWith(targetCigarettes: 0));
+      await db.mealScheduleDao.insertMealSchedule(
+        const MealScheduleCompanion(time: drift.Value(15.0)),
+      );
+      tracker = SmokingTracker(
+        db,
+        notifications: notifications,
+        clock: () => now.copyWith(hour: 10),
+      );
+
+      expect(await tracker.createRecoveryPlan(), 1);
+
+      final recovery = (await db.plannedCigaretteDao.getForPlanId(planId))
+          .single;
+      expect(recovery.plannedTime, now.copyWith(hour: 16, minute: 15));
+      expect(recovery.notes, PlannerAdvice.afterMeal);
     });
 
     test('does nothing when today has a non-zero target', () async {
