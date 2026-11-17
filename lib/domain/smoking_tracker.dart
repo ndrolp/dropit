@@ -82,8 +82,8 @@ class InvalidSmokingWindow implements Exception {
 final class SmokeRecorded {
   const SmokeRecorded({required this.offerRecovery});
 
-  /// True when an unplanned smoke broke today's zero-target Daily plan, so
-  /// the user may want a short recovery plan (see [SmokingTracker.createRecoveryPlan]).
+  /// True when an unplanned smoke broke today's zero-target Daily plan and it
+  /// has no Recovery allowance yet (see [SmokingTracker.createRecoveryPlan]).
   final bool offerRecovery;
 }
 
@@ -127,7 +127,12 @@ class SmokingTracker {
   }) async {
     final todayPlan = await _db.dailyPlanDao.getPlanForDay(_clock());
     final offerRecovery =
-        _sameDay(at, _clock()) && todayPlan?.targetCigarettes == 0;
+        _sameDay(at, _clock()) &&
+        todayPlan?.targetCigarettes == 0 &&
+        !_hasRecoveryAllowance(
+          todayPlan!,
+          await _db.plannedCigaretteDao.getForPlanId(todayPlan.id),
+        );
     await _db.smokingEventDao.insertSmokingEvent(
       SmokingEventCompanion(
         timestamp: drift.Value(at),
@@ -180,11 +185,12 @@ class SmokingTracker {
     final scheduled = cigarettes.where(
       (c) => c.status == CigaretteStatus.scheduled,
     );
-    final remaining =
-        (plan.targetCigarettes - (cigarettes.length - scheduled.length)).clamp(
-          0,
-          100,
-        );
+    // A Recovery allowance sits on a zero target, so what is left of it is
+    // its Scheduled cigarettes, not the target minus the resolved ones.
+    final remaining = _hasRecoveryAllowance(plan, cigarettes)
+        ? scheduled.length
+        : (plan.targetCigarettes - (cigarettes.length - scheduled.length))
+              .clamp(0, 100);
     final schedule = await _schedule(
       now,
       targetCigarettes: remaining,
@@ -225,8 +231,8 @@ class SmokingTracker {
     }
   }
 
-  /// Turns today's empty zero-target Daily plan into a short recovery plan.
-  /// Never touches resolved cigarettes or other days. Returns how many
+  /// Adds a Recovery allowance to today's empty zero-target Daily plan; the
+  /// target stays zero. Never touches resolved cigarettes or other days. Returns how many
   /// Planned cigarettes were created (0 when not applicable).
   Future<int> createRecoveryPlan() async {
     final now = _clock();
@@ -243,9 +249,6 @@ class SmokingTracker {
       if (plan == null || plan.targetCigarettes != 0) return 0;
       final existing = await _db.plannedCigaretteDao.getForPlanId(plan.id);
       if (existing.isNotEmpty) return 0;
-      await _db.dailyPlanDao.updateDailyPlan(
-        plan.copyWith(targetCigarettes: slots.length),
-      );
       for (final slot in slots) {
         await _db.plannedCigaretteDao.insertPlannedCigarette(
           PlannedCigaretteCompanion(
@@ -283,29 +286,32 @@ class SmokingTracker {
     });
   }
 
-  /// Today's Daily plan target, tapered from the Daily plans before today.
+  /// Today's Daily plan target, tapered from the previous Daily plan.
   Future<int> _taperedTarget(DateTime now) async {
     final profile = await _db.userProfileDao.getLastUserProfile();
     final fagerstrom = await _db.fagerstromResultDao.getLastFagerstromResult();
     final today = DateTime(now.year, now.month, now.day);
-    final plans =
-        (await _db.dailyPlanDao.getAllDailyPlans())
-            .where((plan) => plan.date.isBefore(today))
-            .toList()
-          ..sort((a, b) => a.date.compareTo(b.date));
-    final smokes = await _db.smokingEventDao.getAllSmokingEvents();
+    final previous = (await _db.dailyPlanDao.getAllDailyPlans())
+        .where((plan) => plan.date.isBefore(today))
+        .fold<DailyPlanData?>(
+          null,
+          (latest, plan) =>
+              latest == null || plan.date.isAfter(latest.date) ? plan : latest,
+        );
+    final smokes = previous == null
+        ? const <SmokingEventData>[]
+        : await _db.smokingEventDao.getAllSmokingEvents();
     return taperedTarget(
       baseline: profile?.cigarettesPerDay ?? 20,
       fagerstromScore: fagerstrom?.score,
-      previousPlans: [
-        for (final plan in plans)
-          PreviousDailyPlan(
-            target: plan.targetCigarettes,
-            smoked: smokes
-                .where((e) => _sameDay(e.timestamp, plan.date))
-                .length,
-          ),
-      ],
+      previousPlan: previous == null
+          ? null
+          : PreviousDailyPlan(
+              target: previous.targetCigarettes,
+              smoked: smokes
+                  .where((e) => _sameDay(e.timestamp, previous.date))
+                  .length,
+            ),
     );
   }
 
@@ -449,6 +455,13 @@ class SmokingTracker {
               status == CigaretteStatus.pendingConfirmation,
         Delayed() || Rescheduled() => status == CigaretteStatus.scheduled,
       };
+
+  /// See **Recovery allowance** in GLOSSARY.md: Planned cigarettes on a
+  /// zero-target Daily plan.
+  static bool _hasRecoveryAllowance(
+    DailyPlanData plan,
+    List<PlannedCigaretteData> cigarettes,
+  ) => plan.targetCigarettes == 0 && cigarettes.isNotEmpty;
 
   static bool _sameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;

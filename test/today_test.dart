@@ -201,6 +201,35 @@ void main() {
         expect(await todayTarget(), 18);
       });
 
+      test('a Fagerström change applies from the next step on, not to past '
+          'steps', () async {
+        await plan(now.subtract(const Duration(days: 2)), target: 19);
+        await plan(now.subtract(const Duration(days: 1)), target: 18);
+        await db.fagerstromResultDao.insertFagerstromResult(
+          const FagerstromResultCompanion(score: drift.Value(1)),
+        );
+
+        expect(await todayTarget(), 15);
+      });
+
+      test('a zero-target plan stays zero after its Recovery allowance was '
+          'smoked', () async {
+        final yesterday = now
+            .subtract(const Duration(days: 1))
+            .copyWith(hour: 9);
+        final planId = await plan(yesterday, target: 0);
+        await SmokingTracker(
+          db,
+          notifications: notifications,
+          clock: () => yesterday,
+        ).createRecoveryPlan();
+        for (final c in await db.plannedCigaretteDao.getForPlanId(planId)) {
+          await tracker.resolve(c.id, const Smoked());
+        }
+
+        expect(await todayTarget(), 0);
+      });
+
       test('a zero-target plan is followed by a zero-target plan', () async {
         await plan(now.subtract(const Duration(days: 1)), target: 0);
 

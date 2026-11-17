@@ -5,6 +5,7 @@ import 'package:dropit/core/models/smoking_window.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/daily_plan.dart';
 import 'package:dropit/database/tables/planned_cigarette.dart';
+import 'package:dropit/domain/progress_ledger.dart';
 import 'package:dropit/domain/smoking_tracker.dart';
 import 'package:dropit/domain/trigger.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -318,10 +319,29 @@ void main() {
         isFalse,
       );
     });
+
+    test('does not offer recovery again once today has a Recovery '
+        'allowance', () async {
+      final plan = (await db.dailyPlanDao.getPlanForDay(now))!;
+      await db.dailyPlanDao.updateDailyPlan(plan.copyWith(targetCigarettes: 0));
+      tracker = SmokingTracker(
+        db,
+        notifications: notifications,
+        clock: () => now.copyWith(hour: 10),
+      );
+      await tracker.recordSmoke(at: now.copyWith(hour: 9));
+      await tracker.createRecoveryPlan();
+
+      expect(
+        (await tracker.recordSmoke(at: now.copyWith(hour: 10))).offerRecovery,
+        isFalse,
+      );
+    });
   });
 
   group('createRecoveryPlan', () {
-    test('fills only an empty zero-target plan for today', () async {
+    test('adds a Recovery allowance to an empty zero-target plan for today, '
+        'keeping its target at zero', () async {
       final plan = (await db.dailyPlanDao.getPlanForDay(now))!;
       await db.dailyPlanDao.updateDailyPlan(plan.copyWith(targetCigarettes: 0));
       final historical = await db.plannedCigaretteDao.insertPlannedCigarette(
@@ -340,10 +360,7 @@ void main() {
       final created = await tracker.createRecoveryPlan();
 
       expect(created, greaterThan(0));
-      expect(
-        (await db.dailyPlanDao.getPlanForDay(now))!.targetCigarettes,
-        created,
-      );
+      expect((await db.dailyPlanDao.getPlanForDay(now))!.targetCigarettes, 0);
       expect(
         await db.plannedCigaretteDao.getForPlanId(planId),
         hasLength(created),
@@ -371,6 +388,54 @@ void main() {
       expect(recovery.plannedTime, now.copyWith(hour: 16, minute: 15));
       expect(recovery.notes, PlannerAdvice.afterMeal);
     });
+
+    test('Smoke-free since counts a day with a Recovery allowance as a '
+        'zero-target day', () async {
+      final plan = (await db.dailyPlanDao.getPlanForDay(now))!;
+      await db.dailyPlanDao.updateDailyPlan(plan.copyWith(targetCigarettes: 0));
+      final lapse = now.copyWith(hour: 9, minute: 40);
+      tracker = SmokingTracker(
+        db,
+        notifications: notifications,
+        clock: () => now.copyWith(hour: 10),
+      );
+      await tracker.recordSmoke(at: lapse);
+
+      await tracker.createRecoveryPlan();
+
+      final ledger = await loadProgressLedger(db, now.copyWith(hour: 10));
+      expect(ledger.smokeFreeSince, lapse);
+    });
+
+    test(
+      'regenerating today reschedules the remaining Recovery allowance',
+      () async {
+        await db.userProfileDao.insertUserProfile(
+          UserProfileCompanion.insert(cigarettesPerDay: const drift.Value(6)),
+        );
+        final plan = (await db.dailyPlanDao.getPlanForDay(now))!;
+        await db.dailyPlanDao.updateDailyPlan(
+          plan.copyWith(targetCigarettes: 0),
+        );
+        SmokingTracker at(int hour) => SmokingTracker(
+          db,
+          notifications: notifications,
+          clock: () => now.copyWith(hour: hour, minute: 0),
+        );
+        expect(await at(10).createRecoveryPlan(), 3);
+        final first = (await db.plannedCigaretteDao.getForPlanId(planId)).first;
+        await at(12).resolve(first.id, const Smoked());
+
+        await at(12).regenerateToday();
+
+        final cigarettes = await db.plannedCigaretteDao.getForPlanId(planId);
+        expect(
+          cigarettes.where((c) => c.status == CigaretteStatus.scheduled),
+          hasLength(2),
+        );
+        expect((await db.dailyPlanDao.getPlanForDay(now))!.targetCigarettes, 0);
+      },
+    );
 
     test('does nothing when today has a non-zero target', () async {
       expect(await tracker.createRecoveryPlan(), 0);

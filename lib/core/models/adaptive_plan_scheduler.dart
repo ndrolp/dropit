@@ -147,7 +147,6 @@ class AdaptivePlanScheduler {
   }) => taperedTarget(
     baseline: _clampInt(baselineCigarettes, 0, 100),
     fagerstromScore: fagerstromScore,
-    previousPlans: const [],
   );
 
   List<DateTime> _candidates({

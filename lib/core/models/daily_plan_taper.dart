@@ -1,5 +1,5 @@
-/// An earlier Daily plan as the taper sees it: its target and how many
-/// Smoking events (planned and unplanned) fell on its day.
+/// The previous Daily plan as the taper sees it: its stored target and how
+/// many Smoking events (planned and unplanned) fell on its day.
 class PreviousDailyPlan {
   const PreviousDailyPlan({required this.target, required this.smoked});
 
@@ -7,28 +7,22 @@ class PreviousDailyPlan {
   final int smoked;
 }
 
-/// The target for the next Daily plan (see **Daily plan** in GLOSSARY.md).
+/// The target for the next Daily plan (see **Daily plan** in GLOSSARY.md):
+/// the previous Daily plan's stored target minus a step, held when the user
+/// went over it. Stored targets never rise (a Recovery allowance leaves the
+/// target at zero), so only the previous plan matters; without one the
+/// step is taken from Baseline.
 int taperedTarget({
   required int baseline,
   required int? fagerstromScore,
-  required List<PreviousDailyPlan> previousPlans,
+  PreviousDailyPlan? previousPlan,
 }) {
-  if (previousPlans.isEmpty) return _stepDown(baseline, fagerstromScore);
-  // Walk the history so a stored target above the taper never raises it: a
-  // recovery plan lifts a zero target to its slot count, and older plans
-  // were not built by this rule.
-  var effective = previousPlans.first.target.clamp(0, 100);
-  for (var i = 1; i < previousPlans.length; i++) {
-    final expected = _next(effective, previousPlans[i - 1], fagerstromScore);
-    effective = expected == 0 ? 0 : previousPlans[i].target.clamp(0, effective);
-  }
-  return _next(effective, previousPlans.last, fagerstromScore);
+  if (previousPlan == null) return _stepDown(baseline, fagerstromScore);
+  final target = previousPlan.target.clamp(0, 100);
+  return previousPlan.smoked > target
+      ? target
+      : _stepDown(target, fagerstromScore);
 }
-
-int _next(int effective, PreviousDailyPlan plan, int? fagerstromScore) =>
-    plan.smoked > plan.target
-    ? effective
-    : _stepDown(effective, fagerstromScore);
 
 int _stepDown(int target, int? fagerstromScore) {
   final step = _step(fagerstromScore);
