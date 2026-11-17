@@ -1,3 +1,5 @@
+import 'package:dropit/core/models/smoking_window.dart';
+
 class RecoverySlot {
   const RecoverySlot(this.time);
 
@@ -6,11 +8,13 @@ class RecoverySlot {
 
 /// Builds a short, forward-looking plan after a smoke-free lapse.
 /// Existing rows are deliberately not considered or changed by this rule.
+/// The day ends at the Smoking window's last cigarette time.
 List<RecoverySlot> buildSmokeFreeRecoverySlots({
   required DateTime now,
   required int baselineCigarettesPerDay,
+  required SmokingWindow window,
 }) {
-  final dayEnd = DateTime(now.year, now.month, now.day, 22, 30);
+  final dayEnd = window.endOn(now);
   if (!now.isBefore(dayEnd)) return const [];
 
   final availableHours = dayEnd.difference(now).inMinutes / 60;

@@ -7,6 +7,8 @@ import 'package:dropit/database/database.dart';
 import 'package:dropit/domain/trigger.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'migration_v9_test.dart' show v8UserProfile;
+
 void main() {
   group('catalogue', () {
     test('cravings offer every trigger except craving itself', () {
@@ -80,6 +82,9 @@ void main() {
           CravingEventCompanion(trigger: drift.Value(trigger)),
         );
       }
+      // user_profile as v7 had it, for the v9 step.
+      await v7.customStatement('DROP TABLE user_profile');
+      await v7.customStatement(v8UserProfile);
       await v7.customStatement('PRAGMA user_version = 7');
       await v7.close();
 

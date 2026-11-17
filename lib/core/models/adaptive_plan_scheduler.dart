@@ -1,4 +1,5 @@
 import 'package:dropit/core/models/planner_advice.dart';
+import 'package:dropit/core/models/smoking_window.dart';
 
 class CravingPattern {
   const CravingPattern({required this.timestamp, required this.intensity});
@@ -28,8 +29,6 @@ class AdaptivePlanScheduler {
   static const _slotInterval = Duration(minutes: 30);
   static const _mealBuffer = Duration(minutes: 30);
   static const _patternWindow = Duration(minutes: 45);
-  static const _earliestMinute = 5 * 60 + 30;
-  static const _latestMinute = 23 * 60 + 30;
 
   const AdaptivePlanScheduler();
 
@@ -37,7 +36,7 @@ class AdaptivePlanScheduler {
     required DateTime date,
     required int baselineCigarettes,
     required int fagerstromScore,
-    required int firstCigaretteMinutes,
+    required SmokingWindow window,
     required List<CravingPattern> cravings,
     required List<DateTime> smokingEvents,
     required List<DateTime> mealTimes,
@@ -51,14 +50,12 @@ class AdaptivePlanScheduler {
           fagerstromScore: fagerstromScore,
           smokingEvents: smokingEvents,
         );
-    final startMinute = _clampInt(
-      firstCigaretteMinutes,
-      _earliestMinute,
-      _latestMinute,
-    );
+    final startMinute = window.firstMinute;
+    final endMinute = window.lastMinute;
     final candidates = _candidates(
       date: date,
       startMinute: startMinute,
+      endMinute: endMinute,
       mealTimes: mealTimes,
     );
     final count = _clampInt(target, 0, candidates.length);
@@ -69,7 +66,7 @@ class AdaptivePlanScheduler {
       final end = (index + 1) * candidates.length ~/ count;
       final idealMinute =
           startMinute +
-          ((index + 1) * (_latestMinute - startMinute) ~/ (count + 1));
+          ((index + 1) * (endMinute - startMinute) ~/ (count + 1));
       final candidate = candidates
           .sublist(start, end)
           .reduce(
@@ -141,13 +138,14 @@ class AdaptivePlanScheduler {
   List<DateTime> _candidates({
     required DateTime date,
     required int startMinute,
+    required int endMinute,
     required List<DateTime> mealTimes,
   }) {
     final day = DateTime(date.year, date.month, date.day);
     return [
       for (
         var minute = startMinute;
-        minute <= _latestMinute;
+        minute <= endMinute;
         minute += _slotInterval.inMinutes
       )
         if (!_isInMealBuffer(day.add(Duration(minutes: minute)), mealTimes))

@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' as drift;
 import 'package:drift/native.dart';
 import 'package:dropit/core/data/local_data_backup.dart';
+import 'package:dropit/core/models/smoking_window.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/daily_plan.dart';
 import 'package:dropit/database/tables/planned_cigarette.dart';
@@ -78,6 +79,28 @@ void main() {
     },
   );
 
+  test('imports a v3 backup profile with the default Smoking window', () async {
+    final database = AppDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
+    const v3 = '''{
+      "version": 3,
+      "userProfiles": [{"id": 1, "cigarettesPerDay": 12, "pricePerPack": 6,
+        "currencyCode": "EUR", "cigarettesPerPack": 20,
+        "firstCigarreteMinutes": 15, "targetDate": null,
+        "createdAt": "2026-10-01T00:00:00.000"}],
+      "dailyPlans": [], "plannedCigarettes": [], "smokingEvents": [],
+      "cravingEvents": [], "mealSchedules": [], "fagerstromResults": [],
+      "appSettings": []
+    }''';
+
+    await LocalDataTransfer(database)
+        .importBackup(LocalDataBackup.fromJson(v3));
+
+    final profile = (await database.userProfileDao.getAllUserProfiles()).single;
+    expect(profile.cigarettesPerDay, 12);
+    expect(profile.smokingWindow, SmokingWindow.defaultWindow);
+  });
+
   test('exported backup can transactionally restore user data', () async {
     final database = AppDatabase(NativeDatabase.memory());
     addTearDown(database.close);
@@ -86,7 +109,8 @@ void main() {
         cigarettesPerDay: const drift.Value(8),
         pricePerPack: const drift.Value(6),
         cigarettesPerPack: const drift.Value(20),
-        firstCigarreteMinutes: const drift.Value(15),
+        firstCigaretteMinute: const drift.Value(9 * 60),
+        lastCigaretteMinute: const drift.Value(21 * 60),
       ),
     );
     final planId = await database.dailyPlanDao.insertDailyPlan(
@@ -100,11 +124,11 @@ void main() {
     await LocalDataTransfer(database)
         .importBackup(LocalDataBackup.fromJson(exported.encode()));
 
+    final profile = (await database.userProfileDao.getAllUserProfiles()).single;
+    expect(profile.cigarettesPerDay, 8);
     expect(
-      (await database.userProfileDao.getAllUserProfiles())
-          .single
-          .cigarettesPerDay,
-      8,
+      profile.smokingWindow,
+      const SmokingWindow(firstMinute: 9 * 60, lastMinute: 21 * 60),
     );
     expect((await database.dailyPlanDao.getAllDailyPlans()).single.id, planId);
   });

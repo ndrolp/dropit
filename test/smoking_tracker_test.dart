@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart' as drift;
 import 'package:drift/native.dart';
+import 'package:dropit/core/models/smoking_window.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/daily_plan.dart';
 import 'package:dropit/database/tables/planned_cigarette.dart';
@@ -305,6 +306,115 @@ void main() {
     test('does nothing when today has a non-zero target', () async {
       expect(await tracker.createRecoveryPlan(), 0);
       expect(notifications.syncs, 0);
+    });
+  });
+
+  group('Smoking window', () {
+    DateTime on(int hour, [int minute = 0]) =>
+        now.copyWith(hour: hour, minute: minute);
+
+    Future<void> profileWindow(SmokingWindow window) =>
+        db.userProfileDao.insertUserProfile(
+          UserProfileCompanion.insert(
+            cigarettesPerDay: const drift.Value(6),
+            firstCigaretteMinute: drift.Value(window.firstMinute),
+            lastCigaretteMinute: drift.Value(window.lastMinute),
+          ),
+        );
+
+    SmokingTracker at(DateTime time) =>
+        SmokingTracker(db, notifications: notifications, clock: () => time);
+
+    Future<List<PlannedCigaretteData>> scheduledToday() async => [
+      for (final c in await db.plannedCigaretteDao.getForPlanId(planId))
+        if (c.status == CigaretteStatus.scheduled) c,
+    ];
+
+    Matcher within(DateTime from, DateTime to) => everyElement(
+      predicate<PlannedCigaretteData>(
+        (c) => !c.plannedTime.isBefore(from) && !c.plannedTime.isAfter(to),
+        'planned between $from and $to',
+      ),
+    );
+
+    test('a new Daily plan places Planned cigarettes inside it', () async {
+      await profileWindow(
+        const SmokingWindow(firstMinute: 10 * 60, lastMinute: 14 * 60),
+      );
+      final tomorrow = now.add(const Duration(days: 1)).copyWith(hour: 6);
+
+      await at(tomorrow).startDay();
+
+      final plan = (await db.dailyPlanDao.getPlanForDay(tomorrow))!;
+      final cigarettes = await db.plannedCigaretteDao.getForPlanId(plan.id);
+      expect(cigarettes, isNotEmpty);
+      expect(
+        cigarettes,
+        within(tomorrow.copyWith(hour: 10), tomorrow.copyWith(hour: 14)),
+      );
+    });
+
+    test('regenerating today places what is left between the next half '
+        'hour and the last cigarette time', () async {
+      await profileWindow(
+        const SmokingWindow(firstMinute: 8 * 60, lastMinute: 14 * 60),
+      );
+      await cigarette(CigaretteStatus.smoked, on(9));
+      await cigarette(CigaretteStatus.scheduled, on(20));
+
+      await at(on(12, 10)).regenerateToday();
+
+      final scheduled = await scheduledToday();
+      expect(scheduled, hasLength(2));
+      expect(scheduled, within(on(12, 30), on(14)));
+    });
+
+    test('the recovery plan ends at the last cigarette time', () async {
+      await profileWindow(
+        const SmokingWindow(firstMinute: 8 * 60, lastMinute: 13 * 60),
+      );
+      final plan = (await db.dailyPlanDao.getPlanForDay(now))!;
+      await db.dailyPlanDao.updateDailyPlan(plan.copyWith(targetCigarettes: 0));
+
+      expect(await at(on(10)).createRecoveryPlan(), greaterThan(0));
+      expect(await scheduledToday(), within(on(10), on(13)));
+    });
+
+    test('changing it saves the profile and reschedules only today\'s '
+        'Scheduled cigarettes', () async {
+      await profileWindow(SmokingWindow.defaultWindow);
+      final smoked = await cigarette(CigaretteStatus.smoked, on(9));
+      await cigarette(CigaretteStatus.scheduled, on(20));
+      const narrower = SmokingWindow(firstMinute: 7 * 60, lastMinute: 16 * 60);
+
+      await tracker.changeSmokingWindow(narrower);
+
+      expect(
+        (await db.userProfileDao.getLastUserProfile())!.smokingWindow,
+        narrower,
+      );
+      final scheduled = await scheduledToday();
+      expect(scheduled, hasLength(2));
+      expect(scheduled, within(on(12), on(16)));
+      expect((await reload(smoked)).plannedTime, on(9));
+    });
+
+    test('rejects a last cigarette time that is not after the first', () async {
+      await profileWindow(SmokingWindow.defaultWindow);
+      final scheduled = await cigarette(CigaretteStatus.scheduled, on(20));
+
+      await expectLater(
+        tracker.changeSmokingWindow(
+          const SmokingWindow(firstMinute: 20 * 60, lastMinute: 4 * 60),
+        ),
+        throwsA(isA<InvalidSmokingWindow>()),
+      );
+
+      expect(
+        (await db.userProfileDao.getLastUserProfile())!.smokingWindow,
+        SmokingWindow.defaultWindow,
+      );
+      expect((await reload(scheduled)).plannedTime, on(20));
     });
   });
 

@@ -85,7 +85,8 @@ class History {
       pricePerPack: pricePerPack,
       currencyCode: 'EUR',
       cigarettesPerPack: 20,
-      firstCigarreteMinutes: 0,
+      firstCigaretteMinute: 8 * 60,
+      lastCigaretteMinute: 22 * 60 + 30,
       createdAt: today,
     ),
   );

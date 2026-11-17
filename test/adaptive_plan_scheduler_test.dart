@@ -1,17 +1,75 @@
 import 'package:dropit/core/models/adaptive_plan_scheduler.dart';
 import 'package:dropit/core/models/planner_advice.dart';
+import 'package:dropit/core/models/smoking_window.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   const scheduler = AdaptivePlanScheduler();
   final date = DateTime(2026, 10, 1);
+  const wideWindow = SmokingWindow(
+    firstMinute: 5 * 60 + 30,
+    lastMinute: 23 * 60 + 30,
+  );
+
+  test('places Planned cigarettes only inside the Smoking window', () {
+    final schedule = scheduler.createSchedule(
+      date: date,
+      baselineCigarettes: 12,
+      fagerstromScore: 5,
+      window: const SmokingWindow(firstMinute: 9 * 60, lastMinute: 21 * 60),
+      cravings: const [],
+      smokingEvents: const [],
+      mealTimes: const [],
+    );
+
+    expect(schedule.slots, hasLength(10));
+    for (final slot in schedule.slots) {
+      expect(slot.time.isBefore(DateTime(2026, 10, 1, 9)), isFalse);
+      expect(slot.time.isAfter(DateTime(2026, 10, 1, 21)), isFalse);
+    }
+  });
+
+  test('fits a window shorter than the default', () {
+    final schedule = scheduler.createSchedule(
+      date: date,
+      baselineCigarettes: 4,
+      fagerstromScore: 0,
+      window: const SmokingWindow(firstMinute: 18 * 60, lastMinute: 19 * 60),
+      cravings: const [],
+      smokingEvents: const [],
+      mealTimes: const [],
+    );
+
+    expect(schedule.slots.map((slot) => slot.time), [
+      DateTime(2026, 10, 1, 18, 30),
+    ]);
+  });
+
+  test('regenerating near the end of the window keeps to what is left', () {
+    final now = DateTime(2026, 10, 1, 21, 50);
+    final schedule = scheduler.createSchedule(
+      date: now,
+      baselineCigarettes: 6,
+      fagerstromScore: 8,
+      window: SmokingWindow.defaultWindow.remainingFrom(now),
+      cravings: const [],
+      smokingEvents: const [],
+      mealTimes: const [],
+      targetCigarettes: 3,
+    );
+
+    expect(schedule.slots.map((slot) => slot.time), [
+      DateTime(2026, 10, 1, 22),
+      DateTime(2026, 10, 1, 22, 30),
+    ]);
+  });
 
   test('excludes overnight hours and the 30-minute meal buffer', () {
     final schedule = scheduler.createSchedule(
       date: date,
       baselineCigarettes: 12,
       fagerstromScore: 5,
-      firstCigaretteMinutes: 0,
+      window: wideWindow,
       cravings: const [],
       smokingEvents: const [],
       mealTimes: [DateTime(2026, 10, 1, 12)],
@@ -53,7 +111,7 @@ void main() {
       date: date,
       baselineCigarettes: 8,
       fagerstromScore: 8,
-      firstCigaretteMinutes: 0,
+      window: wideWindow,
       cravings: [
         CravingPattern(timestamp: DateTime(2026, 9, 30, 10), intensity: 10),
       ],
@@ -71,7 +129,7 @@ void main() {
       date: date,
       baselineCigarettes: 4,
       fagerstromScore: 8,
-      firstCigaretteMinutes: 0,
+      window: wideWindow,
       cravings: const [],
       smokingEvents: const [],
       mealTimes: const [],
@@ -90,7 +148,7 @@ void main() {
       date: date,
       baselineCigarettes: 4,
       fagerstromScore: 0,
-      firstCigaretteMinutes: 0,
+      window: wideWindow,
       cravings: const [],
       smokingEvents: const [],
       mealTimes: [DateTime(2026, 10, 1, 14)],
@@ -105,7 +163,7 @@ void main() {
       date: date,
       baselineCigarettes: 10,
       fagerstromScore: 4,
-      firstCigaretteMinutes: 0,
+      window: wideWindow,
       cravings: const [],
       smokingEvents: List.generate(
         11,
@@ -122,7 +180,7 @@ void main() {
       date: date,
       baselineCigarettes: 1,
       fagerstromScore: 0,
-      firstCigaretteMinutes: 0,
+      window: wideWindow,
       cravings: const [],
       smokingEvents: const [],
       mealTimes: const [],

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:drift/drift.dart' as drift;
+import 'package:dropit/core/models/smoking_window.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/daily_plan.dart';
 import 'package:dropit/database/tables/planned_cigarette.dart';
@@ -13,8 +14,10 @@ class LocalDataBackup {
   /// v2: Smoking events link to Planned cigarettes and statuses are
   /// `scheduled` / `skipped` (docs/adr/0001, 0002).
   /// v3: triggers are stable keys (lib/domain/trigger.dart).
+  /// v4: profiles store a Smoking window instead of minutes until the first
+  /// cigarette (docs/adr/0003).
   /// Older versions are upgraded step by step on import.
-  static const formatVersion = 3;
+  static const formatVersion = 4;
   final Map<String, Object?> _data;
 
   String encode() => const JsonEncoder.withIndent('  ').convert(_data);
@@ -22,7 +25,7 @@ class LocalDataBackup {
   static LocalDataBackup fromJson(String source) {
     var decoded = jsonDecode(source);
     if (decoded is! Map<String, dynamic> ||
-        !const [1, 2, formatVersion].contains(decoded['version'])) {
+        !const [1, 2, 3, formatVersion].contains(decoded['version'])) {
       throw const FormatException('Unsupported backup format.');
     }
     for (final key in _tableKeys) {
@@ -32,8 +35,29 @@ class LocalDataBackup {
     }
     if (decoded['version'] == 1) decoded = _upgradeFromV1(decoded);
     if (decoded['version'] == 2) decoded = _upgradeFromV2(decoded);
+    if (decoded['version'] == 3) decoded = _upgradeFromV3(decoded);
     _validateRows(decoded);
     return LocalDataBackup._(decoded);
+  }
+
+  /// Same conversion as schema v9: profiles get the default Smoking window.
+  static Map<String, dynamic> _upgradeFromV3(Map<String, dynamic> v3) {
+    try {
+      return {
+        ...v3,
+        'version': 4,
+        'userProfiles': [
+          for (final row in v3['userProfiles'] as List)
+            {
+              ...(row as Map<String, dynamic>)..remove('firstCigarreteMinutes'),
+              'firstCigaretteMinute': SmokingWindow.defaultWindow.firstMinute,
+              'lastCigaretteMinute': SmokingWindow.defaultWindow.lastMinute,
+            },
+        ],
+      };
+    } on Object {
+      throw const FormatException('Invalid backup row.');
+    }
   }
 
   /// Same conversion as schema v8: legacy trigger labels become keys.
@@ -159,7 +183,8 @@ class LocalDataBackup {
         'cigarettesPerDay',
         'pricePerPack',
         'cigarettesPerPack',
-        'firstCigarreteMinutes',
+        'firstCigaretteMinute',
+        'lastCigaretteMinute',
         'targetDate',
         'createdAt',
       ]);
@@ -169,7 +194,8 @@ class LocalDataBackup {
           'id',
           'cigarettesPerDay',
           'cigarettesPerPack',
-          'firstCigarreteMinutes',
+          'firstCigaretteMinute',
+          'lastCigaretteMinute',
         ],
         numbers: ['pricePerPack'],
         dates: ['createdAt', 'targetDate'],
@@ -355,7 +381,8 @@ class LocalDataTransfer {
               'pricePerPack': v.pricePerPack,
               'currencyCode': v.currencyCode,
               'cigarettesPerPack': v.cigarettesPerPack,
-              'firstCigarreteMinutes': v.firstCigarreteMinutes,
+              'firstCigaretteMinute': v.firstCigaretteMinute,
+              'lastCigaretteMinute': v.lastCigaretteMinute,
               'targetDate': v.targetDate?.toIso8601String(),
               'createdAt': v.createdAt.toIso8601String(),
             },
@@ -458,9 +485,10 @@ class LocalDataTransfer {
               pricePerPack: drift.Value((v['pricePerPack'] as num).toDouble()),
               currencyCode: drift.Value(v['currencyCode'] as String? ?? 'EUR'),
               cigarettesPerPack: drift.Value(v['cigarettesPerPack'] as int),
-              firstCigarreteMinutes: drift.Value(
-                v['firstCigarreteMinutes'] as int,
+              firstCigaretteMinute: drift.Value(
+                v['firstCigaretteMinute'] as int,
               ),
+              lastCigaretteMinute: drift.Value(v['lastCigaretteMinute'] as int),
               targetDate: drift.Value(_date(v['targetDate'])),
               createdAt: drift.Value(_date(v['createdAt'])!),
             ),

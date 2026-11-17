@@ -1,9 +1,12 @@
 import 'package:dropit/app/locale.dart';
+import 'package:dropit/core/components/custom_time_field.dart';
 import 'package:dropit/core/components/page_loading_placeholder.dart';
 import 'package:dropit/core/models/currency.dart';
+import 'package:dropit/core/models/smoking_window.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/app/theme.dart';
 import 'package:dropit/core/services/plan_notification_service.dart';
+import 'package:dropit/domain/smoking_tracker_provider.dart';
 import 'package:dropit/l10n/app_localizations.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:flutter/material.dart';
@@ -21,7 +24,7 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
   final _cigarettes = TextEditingController();
   final _price = TextEditingController();
   final _perPack = TextEditingController();
-  final _firstCigarette = TextEditingController();
+  SmokingWindow _window = SmokingWindow.defaultWindow;
   String _currencyCode = 'EUR';
   UserProfileData? _profile;
   bool _loading = true;
@@ -44,7 +47,7 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
       _cigarettes.text = profile?.cigarettesPerDay.toString() ?? '';
       _price.text = profile?.pricePerPack.toString() ?? '';
       _perPack.text = profile?.cigarettesPerPack.toString() ?? '';
-      _firstCigarette.text = profile?.firstCigarreteMinutes.toString() ?? '';
+      _window = profile?.smokingWindow ?? SmokingWindow.defaultWindow;
       _currencyCode = profile?.currencyCode ?? 'EUR';
       _loading = false;
     });
@@ -54,17 +57,23 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
     final cigarettes = int.tryParse(_cigarettes.text.trim());
     final price = double.tryParse(_price.text.trim());
     final perPack = int.tryParse(_perPack.text.trim());
-    final first = int.tryParse(_firstCigarette.text.trim());
     if (cigarettes == null ||
         cigarettes <= 0 ||
         price == null ||
         price < 0 ||
         perPack == null ||
-        perPack <= 0 ||
-        first == null ||
-        first < 0) {
+        perPack <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(AppLocalizations.of(context)!.enterValidValues)),
+      );
+      return;
+    }
+    final window = _window;
+    if (!window.isValid) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.smokingWindowInvalid),
+        ),
       );
       return;
     }
@@ -79,7 +88,6 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
             pricePerPack: drift.Value(price),
             currencyCode: drift.Value(_currencyCode),
             cigarettesPerPack: drift.Value(perPack),
-            firstCigarreteMinutes: drift.Value(first),
           ),
         );
       } else {
@@ -89,9 +97,12 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
             pricePerPack: price,
             currencyCode: _currencyCode,
             cigarettesPerPack: perPack,
-            firstCigarreteMinutes: first,
           ),
         );
+      }
+      // Reschedules today's remaining Scheduled cigarettes inside it.
+      if (profile == null || window != profile.smokingWindow) {
+        await ref.read(smokingTrackerProvider).changeSmokingWindow(window);
       }
       if (mounted) {
         Navigator.pop(context, true);
@@ -118,7 +129,6 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
     _cigarettes.dispose();
     _price.dispose();
     _perPack.dispose();
-    _firstCigarette.dispose();
     super.dispose();
   }
 
@@ -157,9 +167,28 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
           ),
           const SizedBox(height: 16),
           _NumberField(controller: _perPack, label: l10n.cigarettesPerPack),
-          _NumberField(
-            controller: _firstCigarette,
-            label: l10n.minutesToFirstCigarette,
+          Text(l10n.smokingWindowDescription),
+          const SizedBox(height: 12),
+          CustomTimeField(
+            label: l10n.firstCigaretteTime,
+            selectedTime: _timeOf(_window.firstMinute),
+            onChanged: (time) => setState(
+              () => _window = SmokingWindow(
+                firstMinute: time.hour * 60 + time.minute,
+                lastMinute: _window.lastMinute,
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          CustomTimeField(
+            label: l10n.lastCigaretteTime,
+            selectedTime: _timeOf(_window.lastMinute),
+            onChanged: (time) => setState(
+              () => _window = SmokingWindow(
+                firstMinute: _window.firstMinute,
+                lastMinute: time.hour * 60 + time.minute,
+              ),
+            ),
           ),
           const SizedBox(height: 24),
           FilledButton(
@@ -171,6 +200,9 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
     );
   }
 }
+
+TimeOfDay _timeOf(int minuteOfDay) =>
+    TimeOfDay(hour: minuteOfDay ~/ 60, minute: minuteOfDay % 60);
 
 class GoalsSettingsPage extends ConsumerStatefulWidget {
   const GoalsSettingsPage({super.key});

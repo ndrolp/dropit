@@ -3,8 +3,10 @@ import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/planned_cigarette.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'migration_v9_test.dart' show v8UserProfile;
+
 /// The tables the upgrade from v6 touches (v7 links smoking events, v8
-/// rewrites triggers), exactly as v6 created them.
+/// rewrites triggers, v9 rebuilds user_profile), exactly as v6 created them.
 const _v6Schema = [
   'CREATE TABLE "craving_event" ("id" INTEGER NOT NULL PRIMARY KEY '
       'AUTOINCREMENT, "timestamp" INTEGER NOT NULL DEFAULT (CAST(strftime('
@@ -20,6 +22,7 @@ const _v6Schema = [
       "'%s', CURRENT_TIMESTAMP) AS INTEGER)), \"planned\" INTEGER NOT NULL "
       'DEFAULT 0 CHECK ("planned" IN (0, 1)), "trigger" TEXT NOT NULL DEFAULT '
       "'', \"notes\" TEXT NOT NULL DEFAULT '')",
+  v8UserProfile, // Unchanged from v6 to v8; the v9 step rebuilds it.
 ];
 
 void main() {

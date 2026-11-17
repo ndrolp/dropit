@@ -3,6 +3,7 @@ import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../core/models/smoking_window.dart';
 import '../domain/legacy_smoke_links.dart';
 import '../domain/trigger.dart';
 
@@ -28,6 +29,13 @@ part 'database.g.dart';
 extension SmokingEventKind on SmokingEventData {
   /// Derived from the link to a Planned cigarette (docs/adr/0001).
   bool get planned => plannedCigaretteId != null;
+}
+
+extension ProfileSmokingWindow on UserProfileData {
+  SmokingWindow get smokingWindow => SmokingWindow(
+    firstMinute: firstCigaretteMinute,
+    lastMinute: lastCigaretteMinute,
+  );
 }
 
 final databaseProvider = Provider<AppDatabase>((ref) {
@@ -60,7 +68,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -101,6 +109,13 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 8) {
         await _storeTriggerKeys();
+      }
+      if (from < 9) {
+        // Smoking window replaces minutes-until-first-cigarette; the old
+        // value was never a time of day, so profiles get the defaults.
+        await migrator.addColumn(userProfile, userProfile.firstCigaretteMinute);
+        await migrator.addColumn(userProfile, userProfile.lastCigaretteMinute);
+        await migrator.alterTable(TableMigration(userProfile));
       }
     },
   );
