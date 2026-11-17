@@ -10,24 +10,25 @@ class PlannerAdvice {
 
   static const _keyPrefix = 'planner.';
 
-  /// Localizes stored notes. Retired Advice keys (e.g. the former meal-buffer
-  /// and before-meal Advice) render as nothing rather than as raw keys.
-  static String localize(AppLocalizations l10n, String? notes) {
-    if (notes == null || notes.trim().isEmpty) {
+  /// Localizes a Planned cigarette's stored Advice (its `notes` column,
+  /// docs/adr/0002). Retired Advice keys (e.g. the former meal-buffer and
+  /// before-meal Advice) render as nothing rather than as raw keys.
+  static String localize(AppLocalizations l10n, String? advice) {
+    if (advice == null || advice.trim().isEmpty) {
       return '';
     }
-    return notes
+    return advice
         .split('\n')
         .map(
-          (note) => switch (note) {
+          (line) => switch (line) {
             highCraving => l10n.plannerHighCraving,
             usualSmokingTime => l10n.plannerUsualSmokingTime,
             afterMeal => l10n.plannerAfterMeal,
-            _ when note.startsWith(_keyPrefix) => '',
-            _ => note,
+            _ when line.startsWith(_keyPrefix) => '',
+            _ => line,
           },
         )
-        .where((note) => note.trim().isNotEmpty)
+        .where((line) => line.trim().isNotEmpty)
         .join('\n');
   }
 }

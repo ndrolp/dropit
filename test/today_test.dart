@@ -222,7 +222,7 @@ void main() {
           db,
           notifications: notifications,
           clock: () => yesterday,
-        ).createRecoveryPlan();
+        ).addRecoveryAllowance();
         for (final c in await db.plannedCigaretteDao.getForPlanId(planId)) {
           await tracker.resolve(c.id, const Smoked());
         }

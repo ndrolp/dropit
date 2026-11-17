@@ -330,7 +330,7 @@ void main() {
         clock: () => now.copyWith(hour: 10),
       );
       await tracker.recordSmoke(at: now.copyWith(hour: 9));
-      await tracker.createRecoveryPlan();
+      await tracker.addRecoveryAllowance();
 
       expect(
         (await tracker.recordSmoke(at: now.copyWith(hour: 10))).offerRecovery,
@@ -339,7 +339,7 @@ void main() {
     });
   });
 
-  group('createRecoveryPlan', () {
+  group('addRecoveryAllowance', () {
     test('adds a Recovery allowance to an empty zero-target plan for today, '
         'keeping its target at zero', () async {
       final plan = (await db.dailyPlanDao.getPlanForDay(now))!;
@@ -357,7 +357,7 @@ void main() {
         clock: () => now.copyWith(hour: 10),
       );
 
-      final created = await tracker.createRecoveryPlan();
+      final created = await tracker.addRecoveryAllowance();
 
       expect(created, greaterThan(0));
       expect((await db.dailyPlanDao.getPlanForDay(now))!.targetCigarettes, 0);
@@ -381,7 +381,7 @@ void main() {
         clock: () => now.copyWith(hour: 10),
       );
 
-      expect(await tracker.createRecoveryPlan(), 1);
+      expect(await tracker.addRecoveryAllowance(), 1);
 
       final recovery = (await db.plannedCigaretteDao.getForPlanId(planId))
           .single;
@@ -401,7 +401,7 @@ void main() {
       );
       await tracker.recordSmoke(at: lapse);
 
-      await tracker.createRecoveryPlan();
+      await tracker.addRecoveryAllowance();
 
       final ledger = await loadProgressLedger(db, now.copyWith(hour: 10));
       expect(ledger.smokeFreeSince, lapse);
@@ -422,7 +422,7 @@ void main() {
           notifications: notifications,
           clock: () => now.copyWith(hour: hour, minute: 0),
         );
-        expect(await at(10).createRecoveryPlan(), 3);
+        expect(await at(10).addRecoveryAllowance(), 3);
         final first = (await db.plannedCigaretteDao.getForPlanId(planId)).first;
         await at(12).resolve(first.id, const Smoked());
 
@@ -438,7 +438,7 @@ void main() {
     );
 
     test('does nothing when today has a non-zero target', () async {
-      expect(await tracker.createRecoveryPlan(), 0);
+      expect(await tracker.addRecoveryAllowance(), 0);
       expect(notifications.syncs, 0);
     });
   });
@@ -503,14 +503,14 @@ void main() {
       expect(scheduled, within(on(12, 30), on(14)));
     });
 
-    test('the recovery plan ends at the last cigarette time', () async {
+    test('the Recovery allowance ends at the last cigarette time', () async {
       await profileWindow(
         const SmokingWindow(firstMinute: 8 * 60, lastMinute: 13 * 60),
       );
       final plan = (await db.dailyPlanDao.getPlanForDay(now))!;
       await db.dailyPlanDao.updateDailyPlan(plan.copyWith(targetCigarettes: 0));
 
-      expect(await at(on(10)).createRecoveryPlan(), greaterThan(0));
+      expect(await at(on(10)).addRecoveryAllowance(), greaterThan(0));
       expect(await scheduledToday(), within(on(10), on(13)));
     });
 

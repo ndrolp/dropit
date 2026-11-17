@@ -1,16 +1,16 @@
 import 'package:dropit/core/models/smoking_window.dart';
 
-class RecoverySlot {
-  const RecoverySlot(this.time);
+/// Whether a Daily plan's Planned cigarettes are a Recovery allowance (see
+/// GLOSSARY.md): Planned cigarettes on a zero-target Daily plan.
+bool isRecoveryAllowance({required int target, required int planned}) =>
+    target == 0 && planned > 0;
 
-  final DateTime time;
-}
-
-/// Builds a short, forward-looking plan after a smoke-free lapse.
-/// Existing rows are deliberately not considered or changed by this rule.
+/// The times of a Recovery allowance after a lapse at [now]: up to three,
+/// fewer for a small Baseline or little time left. Existing Planned
+/// cigarettes are deliberately not considered or changed by this rule.
 /// They lie inside the Smoking window: from now or the first cigarette
 /// time, whichever is later, to the last cigarette time.
-List<RecoverySlot> buildSmokeFreeRecoverySlots({
+List<DateTime> recoveryAllowanceTimes({
   required DateTime now,
   required int baselineCigarettesPerDay,
   required SmokingWindow window,
@@ -31,6 +31,6 @@ List<RecoverySlot> buildSmokeFreeRecoverySlots({
     final candidate = start
         .add(Duration(minutes: intervalMinutes * (index + 1)))
         .copyWith(second: 0, millisecond: 0, microsecond: 0);
-    return RecoverySlot(candidate.isAfter(dayEnd) ? dayEnd : candidate);
+    return candidate.isAfter(dayEnd) ? dayEnd : candidate;
   });
 }

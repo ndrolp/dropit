@@ -229,7 +229,7 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
 
       if (mounted) {
         if (offerRecovery && await _askAboutRecovery() == true) {
-          await tracker.createRecoveryPlan();
+          await tracker.addRecoveryAllowance();
         }
         _leaveRegistration();
       }
