@@ -1105,6 +1105,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get planProgressDescription => 'Una vista rápida de cómo va tu plan.';
 
   @override
+  String get recoveryAllowanceTitle => 'Margen de recuperación';
+
+  @override
+  String get recoveryAllowanceDescription =>
+      'Unos pocos cigarrillos para ayudarte a retomar hoy. Tu objetivo sigue en cero.';
+
+  @override
   String get selectDate => 'Selecciona una fecha';
 
   @override

@@ -19,6 +19,7 @@ class PlanSummaryCard extends StatelessWidget {
     }
 
     final total = today.planned;
+    final recovery = today.hasRecoveryAllowance;
     final smoked = today.smoked;
     final missed = today.skipped;
     final extras = today.unplanned;
@@ -65,12 +66,16 @@ class PlanSummaryCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        l10n.todayPlanProgress,
+                        recovery
+                            ? l10n.recoveryAllowanceTitle
+                            : l10n.todayPlanProgress,
                         style: theme.textTheme.titleMedium,
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        l10n.planProgressDescription,
+                        recovery
+                            ? l10n.recoveryAllowanceDescription
+                            : l10n.planProgressDescription,
                         style: theme.textTheme.bodySmall,
                       ),
                       const SizedBox(height: 8),

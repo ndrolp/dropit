@@ -529,6 +529,11 @@
   "planTimeline": "Today's timeline",
   "planTimelineDescription": "Tap a pending cigarette to update it.",
   "planProgressDescription": "A quick view of how your plan is going.",
+  "recoveryAllowanceTitle": "Recovery allowance",
+  "@recoveryAllowanceTitle": {
+    "description": "The few Planned cigarettes added to a zero-target Daily plan after a lapse; see GLOSSARY.md"
+  },
+  "recoveryAllowanceDescription": "A few cigarettes to ease you back today. Your target stays at zero.",
   "selectDate": "Select a date",
   "selectTime": "Select a time"
 }

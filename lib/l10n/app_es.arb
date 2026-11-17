@@ -522,6 +522,8 @@
   "planTimeline": "Cronología de hoy",
   "planTimelineDescription": "Toca un cigarrillo pendiente para actualizarlo.",
   "planProgressDescription": "Una vista rápida de cómo va tu plan.",
+  "recoveryAllowanceTitle": "Margen de recuperación",
+  "recoveryAllowanceDescription": "Unos pocos cigarrillos para ayudarte a retomar hoy. Tu objetivo sigue en cero.",
   "selectDate": "Selecciona una fecha",
   "selectTime": "Selecciona una hora"
 }

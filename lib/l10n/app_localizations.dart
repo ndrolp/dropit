@@ -1982,6 +1982,18 @@ abstract class AppLocalizations {
   /// **'A quick view of how your plan is going.'**
   String get planProgressDescription;
 
+  /// The few Planned cigarettes added to a zero-target Daily plan after a lapse; see GLOSSARY.md
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery allowance'**
+  String get recoveryAllowanceTitle;
+
+  /// No description provided for @recoveryAllowanceDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A few cigarettes to ease you back today. Your target stays at zero.'**
+  String get recoveryAllowanceDescription;
+
   /// No description provided for @selectDate.
   ///
   /// In en, this message translates to:

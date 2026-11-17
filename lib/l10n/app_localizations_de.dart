@@ -1109,6 +1109,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ein schneller Überblick über deinen Plan.';
 
   @override
+  String get recoveryAllowanceTitle => 'Erholungskontingent';
+
+  @override
+  String get recoveryAllowanceDescription =>
+      'Ein paar Zigaretten, um heute wieder Tritt zu fassen. Dein Ziel bleibt bei null.';
+
+  @override
   String get selectDate => 'Datum auswählen';
 
   @override

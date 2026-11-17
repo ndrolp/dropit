@@ -521,6 +521,8 @@
   "planTimeline": "Chronologie du jour",
   "planTimelineDescription": "Touchez une cigarette en attente pour la mettre à jour.",
   "planProgressDescription": "Un aperçu rapide de l’avancement de votre plan.",
+  "recoveryAllowanceTitle": "Marge de reprise",
+  "recoveryAllowanceDescription": "Quelques cigarettes pour vous aider à reprendre pied aujourd’hui. Votre objectif reste à zéro.",
   "selectDate": "Sélectionnez une date",
   "selectTime": "Sélectionnez une heure"
 }

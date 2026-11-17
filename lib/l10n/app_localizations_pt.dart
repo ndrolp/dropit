@@ -1099,6 +1099,13 @@ class AppLocalizationsPt extends AppLocalizations {
       'Uma visão rápida de como seu plano está indo.';
 
   @override
+  String get recoveryAllowanceTitle => 'Margem de recuperação';
+
+  @override
+  String get recoveryAllowanceDescription =>
+      'Alguns cigarros para ajudar você a retomar hoje. Sua meta continua em zero.';
+
+  @override
   String get selectDate => 'Selecione uma data';
 
   @override
