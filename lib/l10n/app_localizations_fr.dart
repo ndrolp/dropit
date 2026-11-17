@@ -1103,6 +1103,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Un aperçu rapide de l’avancement de votre plan.';
 
   @override
+  String get recoveryAllowanceTitle => 'Marge de reprise';
+
+  @override
+  String get recoveryAllowanceDescription =>
+      'Quelques cigarettes pour vous aider à reprendre pied aujourd’hui. Votre objectif reste à zéro.';
+
+  @override
   String get selectDate => 'Sélectionnez une date';
 
   @override

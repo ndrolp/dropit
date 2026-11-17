@@ -521,6 +521,8 @@
   "planTimeline": "Linha do tempo de hoje",
   "planTimelineDescription": "Toque em um cigarro pendente para atualizá-lo.",
   "planProgressDescription": "Uma visão rápida de como seu plano está indo.",
+  "recoveryAllowanceTitle": "Margem de recuperação",
+  "recoveryAllowanceDescription": "Alguns cigarros para ajudar você a retomar hoje. Sua meta continua em zero.",
   "selectDate": "Selecione uma data",
   "selectTime": "Selecione uma hora"
 }

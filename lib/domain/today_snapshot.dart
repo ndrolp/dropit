@@ -37,6 +37,10 @@ class TodaySnapshot {
   /// than [target] when the Smoking window is short, or more on a Recovery
   /// allowance day.
   int get planned => cigarettes.length;
+
+  /// Whether today's Planned cigarettes are a Recovery allowance: added to a
+  /// zero-target Daily plan after a lapse (see GLOSSARY.md).
+  bool get hasRecoveryAllowance => plan != null && target == 0 && planned > 0;
   int get smoked => _count(CigaretteStatus.smoked);
   int get skipped => _count(CigaretteStatus.skipped);
   int get unplanned => unplannedSmokes.length;

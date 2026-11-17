@@ -521,6 +521,8 @@
   "planTimeline": "Heutiger Zeitplan",
   "planTimelineDescription": "Tippe auf eine ausstehende Zigarette, um sie zu aktualisieren.",
   "planProgressDescription": "Ein schneller Überblick über deinen Plan.",
+  "recoveryAllowanceTitle": "Erholungskontingent",
+  "recoveryAllowanceDescription": "Ein paar Zigaretten, um heute wieder Tritt zu fassen. Dein Ziel bleibt bei null.",
   "selectDate": "Datum auswählen",
   "selectTime": "Uhrzeit auswählen"
 }

@@ -1089,6 +1089,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'A quick view of how your plan is going.';
 
   @override
+  String get recoveryAllowanceTitle => 'Recovery allowance';
+
+  @override
+  String get recoveryAllowanceDescription =>
+      'A few cigarettes to ease you back today. Your target stays at zero.';
+
+  @override
   String get selectDate => 'Select a date';
 
   @override
