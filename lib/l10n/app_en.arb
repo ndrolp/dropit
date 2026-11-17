@@ -246,7 +246,13 @@
     }
   },
   "actualAt": "Recorded at {time}",
-  "@actualAt": {"placeholders": {"time": {"type": "String"}}},
+  "@actualAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "whatHappened": "What happened to this cigarette?",
   "suggestion": "Suggestion",
   "smokedThisCigarette": "I smoked this cigarette",
@@ -535,5 +541,19 @@
   },
   "recoveryAllowanceDescription": "A few cigarettes to ease you back today. Your target stays at zero.",
   "selectDate": "Select a date",
-  "selectTime": "Select a time"
+  "selectTime": "Select a time",
+  "tourTodayTitle": "Today at a glance",
+  "tourTodayBody": "Your Next cigarette, today's progress and what you've saved, all on one screen.",
+  "tourPlanTitle": "Your Daily plan",
+  "tourPlanBody": "Planned cigarettes sit inside your Smoking window, and the target drops a little each day. Tap one to mark it smoked, skip it or delay it, and read its Advice.",
+  "tourAddTitle": "Record it as it happens",
+  "tourAddBody": "Use + to record a cigarette or a craving. Unplanned cigarettes count too: being honest keeps your plan right.",
+  "tourRecordsTitle": "See your progress",
+  "tourRecordsBody": "Follow your trend, your smoke-free days and the money you've saved.",
+  "tourMoreTitle": "Make it yours",
+  "tourMoreBody": "Change your Smoking window, meals and reminders here. You can replay this tour from here too.",
+  "tourSkip": "Skip",
+  "tourStart": "Let's go",
+  "takeTheTour": "Take the tour",
+  "takeTheTourDescription": "A quick walk through the app"
 }

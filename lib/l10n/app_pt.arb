@@ -524,5 +524,19 @@
   "recoveryAllowanceTitle": "Margem de recuperação",
   "recoveryAllowanceDescription": "Alguns cigarros para ajudar você a retomar hoje. Sua meta continua em zero.",
   "selectDate": "Selecione uma data",
-  "selectTime": "Selecione uma hora"
+  "selectTime": "Selecione uma hora",
+  "tourTodayTitle": "Seu dia num relance",
+  "tourTodayBody": "Seu próximo cigarro, o progresso de hoje e o que você economizou, tudo numa tela.",
+  "tourPlanTitle": "Seu plano diário",
+  "tourPlanBody": "Os cigarros planejados ficam dentro do seu horário de fumar, e a meta cai um pouco a cada dia. Toque em um para marcá-lo como fumado, pulá-lo ou adiá-lo, e leia o conselho dele.",
+  "tourAddTitle": "Registre na hora",
+  "tourAddBody": "Use + para registrar um cigarro ou uma vontade. Cigarros não planejados também contam: ser honesto mantém seu plano certo.",
+  "tourRecordsTitle": "Veja seu progresso",
+  "tourRecordsBody": "Acompanhe sua tendência, seus dias sem fumar e o dinheiro economizado.",
+  "tourMoreTitle": "Deixe do seu jeito",
+  "tourMoreBody": "Aqui você muda seu horário de fumar, refeições e lembretes. Também pode repetir este tour daqui.",
+  "tourSkip": "Pular",
+  "tourStart": "Vamos lá",
+  "takeTheTour": "Fazer o tour",
+  "takeTheTourDescription": "Um passeio rápido pelo app"
 }

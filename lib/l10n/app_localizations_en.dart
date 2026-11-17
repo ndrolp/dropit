@@ -1100,4 +1100,51 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get selectTime => 'Select a time';
+
+  @override
+  String get tourTodayTitle => 'Today at a glance';
+
+  @override
+  String get tourTodayBody =>
+      'Your Next cigarette, today\'s progress and what you\'ve saved, all on one screen.';
+
+  @override
+  String get tourPlanTitle => 'Your Daily plan';
+
+  @override
+  String get tourPlanBody =>
+      'Planned cigarettes sit inside your Smoking window, and the target drops a little each day. Tap one to mark it smoked, skip it or delay it, and read its Advice.';
+
+  @override
+  String get tourAddTitle => 'Record it as it happens';
+
+  @override
+  String get tourAddBody =>
+      'Use + to record a cigarette or a craving. Unplanned cigarettes count too: being honest keeps your plan right.';
+
+  @override
+  String get tourRecordsTitle => 'See your progress';
+
+  @override
+  String get tourRecordsBody =>
+      'Follow your trend, your smoke-free days and the money you\'ve saved.';
+
+  @override
+  String get tourMoreTitle => 'Make it yours';
+
+  @override
+  String get tourMoreBody =>
+      'Change your Smoking window, meals and reminders here. You can replay this tour from here too.';
+
+  @override
+  String get tourSkip => 'Skip';
+
+  @override
+  String get tourStart => 'Let\'s go';
+
+  @override
+  String get takeTheTour => 'Take the tour';
+
+  @override
+  String get takeTheTourDescription => 'A quick walk through the app';
 }

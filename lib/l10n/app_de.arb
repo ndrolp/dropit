@@ -524,5 +524,19 @@
   "recoveryAllowanceTitle": "Erholungskontingent",
   "recoveryAllowanceDescription": "Ein paar Zigaretten, um heute wieder Tritt zu fassen. Dein Ziel bleibt bei null.",
   "selectDate": "Datum auswählen",
-  "selectTime": "Uhrzeit auswählen"
+  "selectTime": "Uhrzeit auswählen",
+  "tourTodayTitle": "Dein Tag auf einen Blick",
+  "tourTodayBody": "Deine nächste Zigarette, der heutige Fortschritt und deine Ersparnis auf einem Bildschirm.",
+  "tourPlanTitle": "Dein Tagesplan",
+  "tourPlanBody": "Geplante Zigaretten liegen in deinem Rauchfenster, und das Ziel sinkt jeden Tag ein wenig. Tippe auf eine, um sie als geraucht zu markieren, auszulassen oder zu verschieben, und lies ihren Tipp.",
+  "tourAddTitle": "Sofort erfassen",
+  "tourAddBody": "Mit + erfasst du eine Zigarette oder ein Verlangen. Ungeplante Zigaretten zählen auch: Ehrlichkeit hält deinen Plan richtig.",
+  "tourRecordsTitle": "Sieh deinen Fortschritt",
+  "tourRecordsBody": "Verfolge deinen Trend, deine rauchfreien Tage und das gesparte Geld.",
+  "tourMoreTitle": "Mach es zu deinem",
+  "tourMoreBody": "Hier änderst du dein Rauchfenster, deine Mahlzeiten und Erinnerungen. Du kannst diese Tour auch hier wiederholen.",
+  "tourSkip": "Überspringen",
+  "tourStart": "Los geht’s",
+  "takeTheTour": "Tour starten",
+  "takeTheTourDescription": "Ein kurzer Rundgang durch die App"
 }

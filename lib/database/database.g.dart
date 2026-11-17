@@ -433,6 +433,21 @@ class $AppSettingsTable extends AppSettings
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _guidedTourSeenMeta = const VerificationMeta(
+    'guidedTourSeen',
+  );
+  @override
+  late final GeneratedColumn<bool> guidedTourSeen = GeneratedColumn<bool>(
+    'guided_tour_seen',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("guided_tour_seen" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
   );
@@ -453,6 +468,7 @@ class $AppSettingsTable extends AppSettings
     reminderTimeMinutes,
     localeCode,
     themeMode,
+    guidedTourSeen,
     updatedAt,
   ];
   @override
@@ -509,6 +525,15 @@ class $AppSettingsTable extends AppSettings
         themeMode.isAcceptableOrUnknown(data['theme_mode']!, _themeModeMeta),
       );
     }
+    if (data.containsKey('guided_tour_seen')) {
+      context.handle(
+        _guidedTourSeenMeta,
+        guidedTourSeen.isAcceptableOrUnknown(
+          data['guided_tour_seen']!,
+          _guidedTourSeenMeta,
+        ),
+      );
+    }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
@@ -548,6 +573,10 @@ class $AppSettingsTable extends AppSettings
         DriftSqlType.string,
         data['${effectivePrefix}theme_mode'],
       ),
+      guidedTourSeen: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}guided_tour_seen'],
+      )!,
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
@@ -568,6 +597,9 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
   final int reminderTimeMinutes;
   final String? localeCode;
   final String? themeMode;
+
+  /// Whether the user finished or skipped the first-run guided tour.
+  final bool guidedTourSeen;
   final DateTime updatedAt;
   const AppSetting({
     required this.id,
@@ -576,6 +608,7 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     required this.reminderTimeMinutes,
     this.localeCode,
     this.themeMode,
+    required this.guidedTourSeen,
     required this.updatedAt,
   });
   @override
@@ -591,6 +624,7 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     if (!nullToAbsent || themeMode != null) {
       map['theme_mode'] = Variable<String>(themeMode);
     }
+    map['guided_tour_seen'] = Variable<bool>(guidedTourSeen);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
   }
@@ -607,6 +641,7 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
       themeMode: themeMode == null && nullToAbsent
           ? const Value.absent()
           : Value(themeMode),
+      guidedTourSeen: Value(guidedTourSeen),
       updatedAt: Value(updatedAt),
     );
   }
@@ -627,6 +662,7 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
       ),
       localeCode: serializer.fromJson<String?>(json['localeCode']),
       themeMode: serializer.fromJson<String?>(json['themeMode']),
+      guidedTourSeen: serializer.fromJson<bool>(json['guidedTourSeen']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
   }
@@ -640,6 +676,7 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
       'reminderTimeMinutes': serializer.toJson<int>(reminderTimeMinutes),
       'localeCode': serializer.toJson<String?>(localeCode),
       'themeMode': serializer.toJson<String?>(themeMode),
+      'guidedTourSeen': serializer.toJson<bool>(guidedTourSeen),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
   }
@@ -651,6 +688,7 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     int? reminderTimeMinutes,
     Value<String?> localeCode = const Value.absent(),
     Value<String?> themeMode = const Value.absent(),
+    bool? guidedTourSeen,
     DateTime? updatedAt,
   }) => AppSetting(
     id: id ?? this.id,
@@ -659,6 +697,7 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     reminderTimeMinutes: reminderTimeMinutes ?? this.reminderTimeMinutes,
     localeCode: localeCode.present ? localeCode.value : this.localeCode,
     themeMode: themeMode.present ? themeMode.value : this.themeMode,
+    guidedTourSeen: guidedTourSeen ?? this.guidedTourSeen,
     updatedAt: updatedAt ?? this.updatedAt,
   );
   AppSetting copyWithCompanion(AppSettingsCompanion data) {
@@ -677,6 +716,9 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
           ? data.localeCode.value
           : this.localeCode,
       themeMode: data.themeMode.present ? data.themeMode.value : this.themeMode,
+      guidedTourSeen: data.guidedTourSeen.present
+          ? data.guidedTourSeen.value
+          : this.guidedTourSeen,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
@@ -690,6 +732,7 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
           ..write('reminderTimeMinutes: $reminderTimeMinutes, ')
           ..write('localeCode: $localeCode, ')
           ..write('themeMode: $themeMode, ')
+          ..write('guidedTourSeen: $guidedTourSeen, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
@@ -703,6 +746,7 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     reminderTimeMinutes,
     localeCode,
     themeMode,
+    guidedTourSeen,
     updatedAt,
   );
   @override
@@ -715,6 +759,7 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
           other.reminderTimeMinutes == this.reminderTimeMinutes &&
           other.localeCode == this.localeCode &&
           other.themeMode == this.themeMode &&
+          other.guidedTourSeen == this.guidedTourSeen &&
           other.updatedAt == this.updatedAt);
 }
 
@@ -725,6 +770,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
   final Value<int> reminderTimeMinutes;
   final Value<String?> localeCode;
   final Value<String?> themeMode;
+  final Value<bool> guidedTourSeen;
   final Value<DateTime> updatedAt;
   const AppSettingsCompanion({
     this.id = const Value.absent(),
@@ -733,6 +779,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     this.reminderTimeMinutes = const Value.absent(),
     this.localeCode = const Value.absent(),
     this.themeMode = const Value.absent(),
+    this.guidedTourSeen = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
   AppSettingsCompanion.insert({
@@ -742,6 +789,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     this.reminderTimeMinutes = const Value.absent(),
     this.localeCode = const Value.absent(),
     this.themeMode = const Value.absent(),
+    this.guidedTourSeen = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
   static Insertable<AppSetting> custom({
@@ -751,6 +799,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     Expression<int>? reminderTimeMinutes,
     Expression<String>? localeCode,
     Expression<String>? themeMode,
+    Expression<bool>? guidedTourSeen,
     Expression<DateTime>? updatedAt,
   }) {
     return RawValuesInsertable({
@@ -762,6 +811,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
         'reminder_time_minutes': reminderTimeMinutes,
       if (localeCode != null) 'locale_code': localeCode,
       if (themeMode != null) 'theme_mode': themeMode,
+      if (guidedTourSeen != null) 'guided_tour_seen': guidedTourSeen,
       if (updatedAt != null) 'updated_at': updatedAt,
     });
   }
@@ -773,6 +823,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     Value<int>? reminderTimeMinutes,
     Value<String?>? localeCode,
     Value<String?>? themeMode,
+    Value<bool>? guidedTourSeen,
     Value<DateTime>? updatedAt,
   }) {
     return AppSettingsCompanion(
@@ -782,6 +833,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
       reminderTimeMinutes: reminderTimeMinutes ?? this.reminderTimeMinutes,
       localeCode: localeCode ?? this.localeCode,
       themeMode: themeMode ?? this.themeMode,
+      guidedTourSeen: guidedTourSeen ?? this.guidedTourSeen,
       updatedAt: updatedAt ?? this.updatedAt,
     );
   }
@@ -807,6 +859,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     if (themeMode.present) {
       map['theme_mode'] = Variable<String>(themeMode.value);
     }
+    if (guidedTourSeen.present) {
+      map['guided_tour_seen'] = Variable<bool>(guidedTourSeen.value);
+    }
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
@@ -822,6 +877,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
           ..write('reminderTimeMinutes: $reminderTimeMinutes, ')
           ..write('localeCode: $localeCode, ')
           ..write('themeMode: $themeMode, ')
+          ..write('guidedTourSeen: $guidedTourSeen, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
@@ -3385,6 +3441,7 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<int> reminderTimeMinutes,
       Value<String?> localeCode,
       Value<String?> themeMode,
+      Value<bool> guidedTourSeen,
       Value<DateTime> updatedAt,
     });
 typedef $$AppSettingsTableUpdateCompanionBuilder =
@@ -3395,6 +3452,7 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<int> reminderTimeMinutes,
       Value<String?> localeCode,
       Value<String?> themeMode,
+      Value<bool> guidedTourSeen,
       Value<DateTime> updatedAt,
     });
 
@@ -3434,6 +3492,11 @@ class $$AppSettingsTableFilterComposer
 
   ColumnFilters<String> get themeMode => $composableBuilder(
     column: $table.themeMode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get guidedTourSeen => $composableBuilder(
+    column: $table.guidedTourSeen,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3482,6 +3545,11 @@ class $$AppSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get guidedTourSeen => $composableBuilder(
+    column: $table.guidedTourSeen,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
@@ -3522,6 +3590,11 @@ class $$AppSettingsTableAnnotationComposer
 
   GeneratedColumn<String> get themeMode =>
       $composableBuilder(column: $table.themeMode, builder: (column) => column);
+
+  GeneratedColumn<bool> get guidedTourSeen => $composableBuilder(
+    column: $table.guidedTourSeen,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
@@ -3564,6 +3637,7 @@ class $$AppSettingsTableTableManager
                 Value<int> reminderTimeMinutes = const Value.absent(),
                 Value<String?> localeCode = const Value.absent(),
                 Value<String?> themeMode = const Value.absent(),
+                Value<bool> guidedTourSeen = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => AppSettingsCompanion(
                 id: id,
@@ -3572,6 +3646,7 @@ class $$AppSettingsTableTableManager
                 reminderTimeMinutes: reminderTimeMinutes,
                 localeCode: localeCode,
                 themeMode: themeMode,
+                guidedTourSeen: guidedTourSeen,
                 updatedAt: updatedAt,
               ),
           createCompanionCallback:
@@ -3582,6 +3657,7 @@ class $$AppSettingsTableTableManager
                 Value<int> reminderTimeMinutes = const Value.absent(),
                 Value<String?> localeCode = const Value.absent(),
                 Value<String?> themeMode = const Value.absent(),
+                Value<bool> guidedTourSeen = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => AppSettingsCompanion.insert(
                 id: id,
@@ -3590,6 +3666,7 @@ class $$AppSettingsTableTableManager
                 reminderTimeMinutes: reminderTimeMinutes,
                 localeCode: localeCode,
                 themeMode: themeMode,
+                guidedTourSeen: guidedTourSeen,
                 updatedAt: updatedAt,
               ),
           withReferenceMapper: (p0) => p0

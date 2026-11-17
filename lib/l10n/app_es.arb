@@ -239,7 +239,13 @@
     }
   },
   "actualAt": "Registrado a las {time}",
-  "@actualAt": {"placeholders": {"time": {"type": "String"}}},
+  "@actualAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "whatHappened": "¿Qué pasó con este cigarrillo?",
   "suggestion": "Sugerencia",
   "smokedThisCigarette": "Fumé este cigarrillo",
@@ -525,5 +531,19 @@
   "recoveryAllowanceTitle": "Margen de recuperación",
   "recoveryAllowanceDescription": "Unos pocos cigarrillos para ayudarte a retomar hoy. Tu objetivo sigue en cero.",
   "selectDate": "Selecciona una fecha",
-  "selectTime": "Selecciona una hora"
+  "selectTime": "Selecciona una hora",
+  "tourTodayTitle": "Tu día de un vistazo",
+  "tourTodayBody": "Tu próximo cigarrillo, el progreso de hoy y lo que has ahorrado, todo en una pantalla.",
+  "tourPlanTitle": "Tu plan diario",
+  "tourPlanBody": "Los cigarrillos planificados están dentro de tu horario de fumar y la meta baja un poco cada día. Toca uno para marcarlo como fumado, saltarlo o retrasarlo, y lee su consejo.",
+  "tourAddTitle": "Regístralo en el momento",
+  "tourAddBody": "Usa + para registrar un cigarrillo o un antojo. Los cigarrillos no planificados también cuentan: ser honesto mantiene tu plan correcto.",
+  "tourRecordsTitle": "Mira tu progreso",
+  "tourRecordsBody": "Sigue tu tendencia, tus días sin fumar y el dinero que has ahorrado.",
+  "tourMoreTitle": "Hazlo tuyo",
+  "tourMoreBody": "Aquí cambias tu horario de fumar, tus comidas y recordatorios. También puedes repetir este recorrido desde aquí.",
+  "tourSkip": "Omitir",
+  "tourStart": "¡Vamos!",
+  "takeTheTour": "Ver el recorrido",
+  "takeTheTourDescription": "Un paseo rápido por la app"
 }

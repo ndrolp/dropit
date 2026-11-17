@@ -2005,6 +2005,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select a time'**
   String get selectTime;
+
+  /// No description provided for @tourTodayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today at a glance'**
+  String get tourTodayTitle;
+
+  /// No description provided for @tourTodayBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Next cigarette, today\'s progress and what you\'ve saved, all on one screen.'**
+  String get tourTodayBody;
+
+  /// No description provided for @tourPlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Daily plan'**
+  String get tourPlanTitle;
+
+  /// No description provided for @tourPlanBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned cigarettes sit inside your Smoking window, and the target drops a little each day. Tap one to mark it smoked, skip it or delay it, and read its Advice.'**
+  String get tourPlanBody;
+
+  /// No description provided for @tourAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record it as it happens'**
+  String get tourAddTitle;
+
+  /// No description provided for @tourAddBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Use + to record a cigarette or a craving. Unplanned cigarettes count too: being honest keeps your plan right.'**
+  String get tourAddBody;
+
+  /// No description provided for @tourRecordsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'See your progress'**
+  String get tourRecordsTitle;
+
+  /// No description provided for @tourRecordsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow your trend, your smoke-free days and the money you\'ve saved.'**
+  String get tourRecordsBody;
+
+  /// No description provided for @tourMoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Make it yours'**
+  String get tourMoreTitle;
+
+  /// No description provided for @tourMoreBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Change your Smoking window, meals and reminders here. You can replay this tour from here too.'**
+  String get tourMoreBody;
+
+  /// No description provided for @tourSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get tourSkip;
+
+  /// No description provided for @tourStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s go'**
+  String get tourStart;
+
+  /// No description provided for @takeTheTour.
+  ///
+  /// In en, this message translates to:
+  /// **'Take the tour'**
+  String get takeTheTour;
+
+  /// No description provided for @takeTheTourDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A quick walk through the app'**
+  String get takeTheTourDescription;
 }
 
 class _AppLocalizationsDelegate

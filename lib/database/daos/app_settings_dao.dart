@@ -69,4 +69,19 @@ class AppSettingsDao extends DatabaseAccessor<AppDatabase>
       existing.copyWith(themeMode: Value(themeMode), updatedAt: DateTime.now()),
     );
   }
+
+  Future<bool> isGuidedTourSeen() async =>
+      (await getSettings())?.guidedTourSeen ?? false;
+
+  Future<void> saveGuidedTourSeen(bool seen) async {
+    final existing = await getSettings();
+    if (existing == null) {
+      await into(appSettings)
+          .insert(AppSettingsCompanion.insert(guidedTourSeen: Value(seen)));
+      return;
+    }
+    await update(appSettings).replace(
+      existing.copyWith(guidedTourSeen: seen, updatedAt: DateTime.now()),
+    );
+  }
 }

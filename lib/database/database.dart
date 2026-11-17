@@ -68,7 +68,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -117,6 +117,17 @@ class AppDatabase extends _$AppDatabase {
         await migrator.addColumn(userProfile, userProfile.lastCigaretteMinute);
         await migrator.alterTable(TableMigration(userProfile));
         await _resetRecoveryAllowanceTargets();
+      }
+      if (from < 10) {
+        // Existing users see the guided tour once too. Upgrades from v1
+        // created app_settings above with this column already.
+        final columns = await customSelect(
+          "SELECT name FROM pragma_table_info('app_settings')",
+        ).get();
+        final names = {for (final c in columns) c.read<String>('name')};
+        if (names.isNotEmpty && !names.contains('guided_tour_seen')) {
+          await migrator.addColumn(appSettings, appSettings.guidedTourSeen);
+        }
       }
     },
   );

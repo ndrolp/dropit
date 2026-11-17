@@ -2,6 +2,7 @@ import 'package:dropit/app/theme.dart';
 import 'package:dropit/core/components/tone_badge.dart';
 import 'package:dropit/features/more/more_section_pages.dart';
 import 'package:dropit/features/more/data_management_page.dart';
+import 'package:dropit/features/tour/guided_tour.dart';
 import 'package:dropit/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -85,6 +86,11 @@ class _SettingsMenuState extends ConsumerState<SettingsMenu> {
           icon: Icons.support_agent_outlined,
           tone: Pastels.of(context).sky,
           children: [
+            SettingsTile(
+              title: l10n.takeTheTour,
+              subtitle: l10n.takeTheTourDescription,
+              onTap: () => ref.read(guidedTourProvider.notifier).start(),
+            ),
             SettingsTile(
               title: l10n.security,
               subtitle: l10n.securityDescription,
