@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:dropit/core/models/planner_advice.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/planned_cigarette.dart';
 import 'package:dropit/domain/smoking_tracker.dart';
@@ -168,9 +169,7 @@ class PlanNotificationService implements PlanNotifications {
   ) => _plugin.zonedSchedule(
     id: cigarette.id + _notificationIdOffset,
     title: l10n.notificationPlanTitle,
-    body: cigarette.notes?.trim().isNotEmpty == true
-        ? cigarette.notes
-        : l10n.notificationPlanBody,
+    body: planNotificationBody(l10n, cigarette.notes),
     scheduledDate: tz.TZDateTime.from(cigarette.plannedTime, tz.local),
     notificationDetails: NotificationDetails(
       android: AndroidNotificationDetails(
@@ -210,3 +209,11 @@ class PlanNotificationService implements PlanNotifications {
     payload: 'planned-cigarette:${cigarette.id}',
   );
 }
+
+/// A Planned cigarette's notification text: its localized Advice, or the
+/// generic reminder when it has none (or only retired Advice).
+String planNotificationBody(AppLocalizations l10n, String? advice) =>
+    switch (PlannerAdvice.localize(l10n, advice)) {
+      '' => l10n.notificationPlanBody,
+      final text => text,
+    };
