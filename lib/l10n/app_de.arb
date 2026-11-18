@@ -538,5 +538,8 @@
   "tourSkip": "Überspringen",
   "tourStart": "Los geht’s",
   "takeTheTour": "Tour starten",
-  "takeTheTourDescription": "Ein kurzer Rundgang durch die App"
+  "takeTheTourDescription": "Ein kurzer Rundgang durch die App",
+  "markDaySmoked": "Diesen Tag als geraucht markieren",
+  "markDaySkipped": "Diesen Tag als ausgelassen markieren",
+  "reviewDayCount": "{count, plural, =1{1 zu prüfen} other{{count} zu prüfen}}"
 }

@@ -1167,4 +1167,21 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get takeTheTourDescription => 'Ein kurzer Rundgang durch die App';
+
+  @override
+  String get markDaySmoked => 'Diesen Tag als geraucht markieren';
+
+  @override
+  String get markDaySkipped => 'Diesen Tag als ausgelassen markieren';
+
+  @override
+  String reviewDayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count zu prüfen',
+      one: '1 zu prüfen',
+    );
+    return '$_temp0';
+  }
 }

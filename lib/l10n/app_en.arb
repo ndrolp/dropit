@@ -555,5 +555,15 @@
   "tourSkip": "Skip",
   "tourStart": "Let's go",
   "takeTheTour": "Take the tour",
-  "takeTheTourDescription": "A quick walk through the app"
+  "takeTheTourDescription": "A quick walk through the app",
+  "markDaySmoked": "Mark this day as smoked",
+  "markDaySkipped": "Mark this day as skipped",
+  "reviewDayCount": "{count, plural, =1{1 to review} other{{count} to review}}",
+  "@reviewDayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }
