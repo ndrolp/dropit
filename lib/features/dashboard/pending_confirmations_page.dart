@@ -13,8 +13,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 const _smokedIcon = Icons.smoking_rooms_rounded;
 const _notSmokedIcon = Icons.smoke_free_rounded;
 
-/// The theme's full-width outlined button, narrowed to sit two in a row.
-final _compact = OutlinedButton.styleFrom(
+/// The theme's full-width outlined button, narrowed to sit two in a row
+/// and coloured by the status it resolves to.
+ButtonStyle _bulkStyle(StatusTone tone) => OutlinedButton.styleFrom(
+  foregroundColor: tone.ink,
+  backgroundColor: tone.fill,
+  side: BorderSide(color: tone.border, width: 1.2),
   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
 );
 
@@ -156,7 +160,7 @@ class _PendingConfirmationsPageState
               children: [
                 Expanded(
                   child: OutlinedButton.icon(
-                    style: _compact,
+                    style: _bulkStyle(status.smoked),
                     onPressed: _resolving
                         ? null
                         : () =>
@@ -171,7 +175,7 @@ class _PendingConfirmationsPageState
                 const SizedBox(width: 8),
                 Expanded(
                   child: OutlinedButton.icon(
-                    style: _compact,
+                    style: _bulkStyle(status.skipped),
                     onPressed: _resolving
                         ? null
                         : () =>
