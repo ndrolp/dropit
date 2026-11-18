@@ -13,6 +13,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 const _smokedIcon = Icons.smoking_rooms_rounded;
 const _notSmokedIcon = Icons.smoke_free_rounded;
 
+/// The theme's full-width outlined button, narrowed to sit two in a row.
+final _compact = OutlinedButton.styleFrom(
+  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+);
+
 class PendingConfirmationsPage extends ConsumerStatefulWidget {
   const PendingConfirmationsPage({super.key});
 
@@ -147,28 +152,41 @@ class _PendingConfirmationsPageState
               ],
             ),
             const SizedBox(height: 16),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
+            Row(
               children: [
-                OutlinedButton.icon(
-                  onPressed: _resolving
-                      ? null
-                      : () => _confirmBulk(cigarettes, CigaretteStatus.smoked),
-                  icon: const Icon(_smokedIcon, size: 18),
-                  label: Text(l10n.markAllSmoked),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    style: _compact,
+                    onPressed: _resolving
+                        ? null
+                        : () =>
+                              _confirmBulk(cigarettes, CigaretteStatus.smoked),
+                    icon: const Icon(_smokedIcon, size: 18),
+                    label: Text(
+                      l10n.markAllSmoked,
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
                 ),
-                OutlinedButton.icon(
-                  onPressed: _resolving
-                      ? null
-                      : () => _confirmBulk(cigarettes, CigaretteStatus.skipped),
-                  icon: const Icon(_notSmokedIcon, size: 18),
-                  label: Text(l10n.markAllSkipped),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    style: _compact,
+                    onPressed: _resolving
+                        ? null
+                        : () =>
+                              _confirmBulk(cigarettes, CigaretteStatus.skipped),
+                    icon: const Icon(_notSmokedIcon, size: 18),
+                    label: Text(
+                      l10n.markAllSkipped,
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
                 ),
               ],
             ),
             for (final (day, ofDay) in days) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: 28),
               _ReviewDay(
                 key: ValueKey('review-day-${day.year}-${day.month}-${day.day}'),
                 day: day,
@@ -227,87 +245,76 @@ class _ReviewDay extends StatelessWidget {
     final theme = Theme.of(context);
     final status = StatusColors.of(context);
 
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 8, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        MaterialLocalizations.of(context).formatFullDate(day),
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      Text(
-                        l10n.reviewDayCount(cigarettes.length),
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    MaterialLocalizations.of(context).formatFullDate(day),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
-                ),
-                _ChoiceButton(
-                  icon: _smokedIcon,
-                  tone: status.smoked,
-                  tooltip: l10n.markDaySmoked,
-                  onPressed: resolving
-                      ? null
-                      : () => onResolveDay(CigaretteStatus.smoked),
-                ),
-                const SizedBox(width: 6),
-                _ChoiceButton(
-                  icon: _notSmokedIcon,
-                  tone: status.skipped,
-                  tooltip: l10n.markDaySkipped,
-                  onPressed: resolving
-                      ? null
-                      : () => onResolveDay(CigaretteStatus.skipped),
-                ),
-                const SizedBox(width: 8),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final columns =
-                      ((constraints.maxWidth + _gap) / (_tileWidth + _gap))
-                          .floor()
-                          .clamp(2, 8);
-                  final width =
-                      (constraints.maxWidth - _gap * (columns - 1)) / columns;
-                  return Wrap(
-                    spacing: _gap,
-                    runSpacing: _gap,
-                    children: [
-                      for (final cigarette in cigarettes)
-                        SizedBox(
-                          width: width,
-                          child: _ReviewTile(
-                            cigarette: cigarette,
-                            resolving: resolving,
-                            onResolve: (status) =>
-                                onResolve([cigarette], status),
-                          ),
-                        ),
-                    ],
-                  );
-                },
+                  Text(
+                    l10n.reviewDayCount(cigarettes.length),
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
               ),
+            ),
+            _ChoiceButton(
+              icon: _smokedIcon,
+              tone: status.smoked,
+              tooltip: l10n.markDaySmoked,
+              onPressed: resolving
+                  ? null
+                  : () => onResolveDay(CigaretteStatus.smoked),
+            ),
+            const SizedBox(width: 6),
+            _ChoiceButton(
+              icon: _notSmokedIcon,
+              tone: status.skipped,
+              tooltip: l10n.markDaySkipped,
+              onPressed: resolving
+                  ? null
+                  : () => onResolveDay(CigaretteStatus.skipped),
             ),
           ],
         ),
-      ),
+        const SizedBox(height: 12),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final columns =
+                ((constraints.maxWidth + _gap) / (_tileWidth + _gap))
+                    .floor()
+                    .clamp(2, 8);
+            final width =
+                (constraints.maxWidth - _gap * (columns - 1)) / columns;
+            return Wrap(
+              spacing: _gap,
+              runSpacing: _gap,
+              children: [
+                for (final cigarette in cigarettes)
+                  SizedBox(
+                    width: width,
+                    child: _ReviewTile(
+                      cigarette: cigarette,
+                      resolving: resolving,
+                      onResolve: (status) => onResolve([cigarette], status),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+      ],
     );
   }
 }
@@ -335,8 +342,8 @@ class _ReviewTile extends StatelessWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: status.pending.fill,
-        border: Border.all(color: status.pending.border),
+        color: theme.cardTheme.color ?? theme.colorScheme.surface,
+        border: Border.all(color: theme.colorScheme.outlineVariant),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Padding(
@@ -347,7 +354,6 @@ class _ReviewTile extends StatelessWidget {
               time,
               style: theme.textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w700,
-                color: status.pending.ink,
               ),
             ),
             const SizedBox(height: 8),
