@@ -2089,6 +2089,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A quick walk through the app'**
   String get takeTheTourDescription;
+
+  /// No description provided for @markDaySmoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark this day as smoked'**
+  String get markDaySmoked;
+
+  /// No description provided for @markDaySkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark this day as skipped'**
+  String get markDaySkipped;
+
+  /// No description provided for @reviewDayCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 to review} other{{count} to review}}'**
+  String reviewDayCount(int count);
 }
 
 class _AppLocalizationsDelegate

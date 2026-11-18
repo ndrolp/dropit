@@ -545,5 +545,8 @@
   "tourSkip": "Omitir",
   "tourStart": "¡Vamos!",
   "takeTheTour": "Ver el recorrido",
-  "takeTheTourDescription": "Un paseo rápido por la app"
+  "takeTheTourDescription": "Un paseo rápido por la app",
+  "markDaySmoked": "Marcar este día como fumado",
+  "markDaySkipped": "Marcar este día como omitido",
+  "reviewDayCount": "{count, plural, =1{1 por revisar} other{{count} por revisar}}"
 }
