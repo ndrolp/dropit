@@ -1,3 +1,4 @@
+import 'package:dropit/app/navigation/swipeable_branches.dart';
 import 'package:dropit/app/router_destinations.dart';
 import 'package:dropit/app/scaffold_with_nav_bar.dart';
 import 'package:dropit/features/dashboard/dashboard_page.dart';
@@ -22,10 +23,16 @@ final router = GoRouter(
       path: Routes.onboarding,
       builder: (context, state) => const OnboardingPage(),
     ),
-    StatefulShellRoute.indexedStack(
+    StatefulShellRoute(
       builder: (context, state, navigationShell) {
         return ScaffoldWithNavBar(navigationShell: navigationShell);
       },
+      navigatorContainerBuilder: (context, navigationShell, children) =>
+          SwipeableBranches(
+            currentIndex: navigationShell.currentIndex,
+            onSelect: navigationShell.goBranch,
+            children: children,
+          ),
       branches: [
         StatefulShellBranch(
           routes: [
