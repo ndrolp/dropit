@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home-screen widget colours, from the app's pastel palette (lib/app/theme.dart). -->
+<resources>
+    <color name="widget_background">#FF1A1F1C</color>
+    <color name="widget_border">#FF2E3631</color>
+    <color name="widget_text">#FFECF1EE</color>
+    <color name="widget_text_secondary">#FF9AA59F</color>
+    <color name="widget_smoked_fill">#FF3D2620</color>
+    <color name="widget_smoked_border">#FF5A372C</color>
+    <color name="widget_smoked_ink">#FFF7B9A1</color>
+    <color name="widget_craving_fill">#FF2A2640</color>
+    <color name="widget_craving_border">#FF3F385E</color>
+    <color name="widget_craving_ink">#FFC7BBF3</color>
+</resources>

@@ -1180,4 +1180,43 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get widgetNextCigarette => 'Próximo cigarrillo';
+
+  @override
+  String widgetLeftToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Quedan $count hoy',
+      one: 'Queda 1 hoy',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get widgetDayDone => 'Día completado';
+
+  @override
+  String get widgetDayDoneCaption => 'No quedan cigarrillos planificados hoy';
+
+  @override
+  String get widgetZeroTarget => 'Día sin fumar';
+
+  @override
+  String get widgetZeroTargetCaption => 'Hoy no hay cigarrillos planificados';
+
+  @override
+  String get widgetNoPlan => 'Abre Dropit';
+
+  @override
+  String get widgetNoPlanCaption =>
+      'Configura tu plan para ver aquí tu próximo cigarrillo';
+
+  @override
+  String get widgetSmoked => 'Lo fumé';
+
+  @override
+  String get widgetCraving => 'Antojo';
 }

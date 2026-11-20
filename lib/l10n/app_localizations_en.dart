@@ -1164,4 +1164,43 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get widgetNextCigarette => 'Next cigarette';
+
+  @override
+  String widgetLeftToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count left today',
+      one: '1 left today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get widgetDayDone => 'Day done';
+
+  @override
+  String get widgetDayDoneCaption => 'No more cigarettes planned today';
+
+  @override
+  String get widgetZeroTarget => 'Smoke-free day';
+
+  @override
+  String get widgetZeroTargetCaption => 'No cigarettes planned today';
+
+  @override
+  String get widgetNoPlan => 'Open Dropit';
+
+  @override
+  String get widgetNoPlanCaption =>
+      'Set up your plan to see your Next cigarette here';
+
+  @override
+  String get widgetSmoked => 'Smoked';
+
+  @override
+  String get widgetCraving => 'Craving';
 }

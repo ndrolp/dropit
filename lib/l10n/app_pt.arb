@@ -541,5 +541,15 @@
   "takeTheTourDescription": "Um passeio rápido pelo app",
   "markDaySmoked": "Marcar este dia como fumado",
   "markDaySkipped": "Marcar este dia como pulado",
-  "reviewDayCount": "{count, plural, =1{1 para revisar} other{{count} para revisar}}"
+  "reviewDayCount": "{count, plural, =1{1 para revisar} other{{count} para revisar}}",
+  "widgetNextCigarette": "Próximo cigarro",
+  "widgetLeftToday": "{count, plural, =1{Falta 1 hoje} other{Faltam {count} hoje}}",
+  "widgetDayDone": "Dia concluído",
+  "widgetDayDoneCaption": "Não há mais cigarros planeados hoje",
+  "widgetZeroTarget": "Dia sem fumar",
+  "widgetZeroTargetCaption": "Nenhum cigarro planeado hoje",
+  "widgetNoPlan": "Abre o Dropit",
+  "widgetNoPlanCaption": "Configura o teu plano para ver aqui o próximo cigarro",
+  "widgetSmoked": "Fumei",
+  "widgetCraving": "Desejo"
 }

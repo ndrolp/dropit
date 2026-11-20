@@ -541,5 +541,15 @@
   "takeTheTourDescription": "Ein kurzer Rundgang durch die App",
   "markDaySmoked": "Diesen Tag als geraucht markieren",
   "markDaySkipped": "Diesen Tag als ausgelassen markieren",
-  "reviewDayCount": "{count, plural, =1{1 zu prüfen} other{{count} zu prüfen}}"
+  "reviewDayCount": "{count, plural, =1{1 zu prüfen} other{{count} zu prüfen}}",
+  "widgetNextCigarette": "Nächste Zigarette",
+  "widgetLeftToday": "{count, plural, =1{Noch 1 heute} other{Noch {count} heute}}",
+  "widgetDayDone": "Tag geschafft",
+  "widgetDayDoneCaption": "Heute sind keine Zigaretten mehr geplant",
+  "widgetZeroTarget": "Rauchfreier Tag",
+  "widgetZeroTargetCaption": "Heute sind keine Zigaretten geplant",
+  "widgetNoPlan": "Dropit öffnen",
+  "widgetNoPlanCaption": "Richte deinen Plan ein, um hier deine nächste Zigarette zu sehen",
+  "widgetSmoked": "Geraucht",
+  "widgetCraving": "Verlangen"
 }

@@ -3,7 +3,7 @@ import 'dart:convert';
 
 import 'package:dropit/app/router_destinations.dart';
 import 'package:dropit/core/data/local_data_backup.dart';
-import 'package:dropit/core/services/plan_notification_service.dart';
+import 'package:dropit/domain/smoking_tracker_provider.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/l10n/app_localizations.dart';
 import 'package:file_picker/file_picker.dart';
@@ -65,7 +65,7 @@ class _DataManagementPageState extends ConsumerState<DataManagementPage> {
       if (approved != true) return;
       setState(() => _busy = true);
       await LocalDataTransfer(ref.read(databaseProvider)).importBackup(backup);
-      await PlanNotificationService.instance.sync(ref.read(databaseProvider));
+      await ref.read(planSyncsProvider).sync(ref.read(databaseProvider));
       if (mounted) _show(AppLocalizations.of(context)!.importComplete);
     } on FormatException {
       if (mounted) _show(AppLocalizations.of(context)!.invalidBackup);
@@ -87,7 +87,7 @@ class _DataManagementPageState extends ConsumerState<DataManagementPage> {
     try {
       final database = ref.read(databaseProvider);
       await LocalDataTransfer(database).deleteAll();
-      await PlanNotificationService.instance.sync(database);
+      await ref.read(planSyncsProvider).sync(database);
       if (mounted) context.go(Routes.onboarding);
     } on Exception {
       if (mounted) _show(l10n.dataOperationError);
