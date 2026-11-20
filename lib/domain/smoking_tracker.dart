@@ -6,6 +6,7 @@ import 'package:dropit/core/models/recovery_allowance.dart';
 import 'package:dropit/core/models/smoking_window.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/planned_cigarette.dart';
+import 'package:dropit/domain/today_snapshot.dart';
 import 'package:dropit/domain/trigger.dart';
 
 /// Port for keeping scheduled-cigarette notifications in step with the plan.
@@ -87,6 +88,24 @@ final class SmokeRecorded {
   final bool offerRecovery;
 }
 
+/// How far ahead of a smoke its Next cigarette may be and still be used up.
+const quickSmokeLeeway = Duration(minutes: 30);
+
+/// The Planned cigarette a smoke at [at] uses up: the Next cigarette (the
+/// Scheduled one nearest to [at]) when its planned time has passed or is at
+/// most [quickSmokeLeeway] away. Null means the smoke is an Unplanned smoke,
+/// so smoking at 09:00 never uses up a 13:00 cigarette.
+PlannedCigaretteData? plannedCigaretteForSmoke(
+  List<PlannedCigaretteData> cigarettes,
+  DateTime at,
+) {
+  final next = nearestScheduled(cigarettes, at);
+  if (next == null || next.plannedTime.isAfter(at.add(quickSmokeLeeway))) {
+    return null;
+  }
+  return next;
+}
+
 /// Every write to the smoking record goes through here: starting the day,
 /// Resolutions of Planned cigarettes, Smoking events, Cravings and plan
 /// changes. Each write runs in one transaction and resyncs notifications
@@ -139,6 +158,25 @@ class SmokingTracker {
     );
     await _notifications.sync(_db);
     return SmokeRecorded(offerRecovery: offerRecovery);
+  }
+
+  /// A quick "Smoked now" from any entry point without a form (widget,
+  /// shortcut). Uses up the Planned cigarette [plannedCigaretteForSmoke]
+  /// picks, or records an Unplanned smoke when none is near.
+  Future<SmokeRecorded> smokeNow({Trigger? trigger, String notes = ''}) async {
+    final now = _clock();
+    final plan = await _db.dailyPlanDao.getPlanForDay(now);
+    final planned = plan == null
+        ? null
+        : plannedCigaretteForSmoke(
+            await _db.plannedCigaretteDao.getForPlanId(plan.id),
+            now,
+          );
+    if (planned == null) {
+      return recordSmoke(at: now, trigger: trigger, notes: notes);
+    }
+    await resolve(planned.id, Smoked(at: now, trigger: trigger, notes: notes));
+    return const SmokeRecorded(offerRecovery: false);
   }
 
   Future<void> recordCraving({
