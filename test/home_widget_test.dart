@@ -142,7 +142,7 @@ void main() {
       cravingOpened = 0;
       tracker = SmokingTracker(
         db,
-        notifications: PlanSyncs([sync]),
+        follower: PlanSyncs([sync]),
         clock: () => now,
       );
     });

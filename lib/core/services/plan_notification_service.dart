@@ -19,7 +19,7 @@ bool shouldSchedulePlanNotification(
     cigarette.status == CigaretteStatus.scheduled &&
     cigarette.plannedTime.isAfter(now);
 
-class PlanNotificationService implements PlanNotifications {
+class PlanNotificationService implements PlanFollower {
   PlanNotificationService._();
 
   static final instance = PlanNotificationService._();

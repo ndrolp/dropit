@@ -11,18 +11,19 @@ import 'package:dropit/domain/recent_days.dart';
 import 'package:dropit/domain/today_snapshot.dart';
 import 'package:dropit/domain/trigger.dart';
 
-/// Port for keeping scheduled-cigarette notifications in step with the plan.
-/// Adapters: the flutter_local_notifications one in the app, a fake in tests.
-abstract interface class PlanNotifications {
+/// Port for whatever follows the plan and must be brought in step after a
+/// write. Adapters: scheduled-cigarette notifications and the home-screen
+/// widget in the app (together as [PlanSyncs]), a fake in tests.
+abstract interface class PlanFollower {
   Future<void> sync(AppDatabase database);
 }
 
-/// Several [PlanNotifications] kept in step together, one after another
+/// Several [PlanFollower]s kept in step together, one after another
 /// (notifications and the home-screen widget in the app).
-class PlanSyncs implements PlanNotifications {
+class PlanSyncs implements PlanFollower {
   const PlanSyncs(this._all);
 
-  final List<PlanNotifications> _all;
+  final List<PlanFollower> _all;
 
   @override
   Future<void> sync(AppDatabase database) async {
@@ -125,17 +126,17 @@ PlannedCigaretteData? plannedCigaretteForSmoke(
 
 /// Every write to the smoking record goes through here: starting the day,
 /// Resolutions of Planned cigarettes, Smoking events, Cravings and plan
-/// changes. Each write runs in one transaction and resyncs notifications
-/// afterwards when anything scheduled changed.
+/// changes. Each write runs in one transaction and resyncs its
+/// [PlanFollower] afterwards when anything scheduled changed.
 class SmokingTracker {
   SmokingTracker(
     this._db, {
-    required this._notifications,
+    required this._follower,
     this._clock = DateTime.now,
   });
 
   final AppDatabase _db;
-  final PlanNotifications _notifications;
+  final PlanFollower _follower;
   final DateTime Function() _clock;
 
   /// Throws [ResolutionRejected] when the Resolution is not allowed.
@@ -153,7 +154,7 @@ class SmokingTracker {
         await _resolveOne(id, resolution, now);
       }
     });
-    await _notifications.sync(_db);
+    await _follower.sync(_db);
   }
 
   Future<SmokeRecorded> recordSmoke({
@@ -173,7 +174,7 @@ class SmokingTracker {
         notes: drift.Value(notes),
       ),
     );
-    await _notifications.sync(_db);
+    await _follower.sync(_db);
     return SmokeRecorded(offerRecovery: offerRecovery);
   }
 
@@ -221,7 +222,7 @@ class SmokingTracker {
     final created =
         await _db.dailyPlanDao.getPlanForDay(now) == null &&
         await _createTodayPlan(now);
-    if (marked > 0 || created) await _notifications.sync(_db);
+    if (marked > 0 || created) await _follower.sync(_db);
   }
 
   /// Reschedules today's remaining Scheduled cigarettes from now on, keeping
@@ -230,7 +231,7 @@ class SmokingTracker {
     final now = _clock();
     final plan = await _db.dailyPlanDao.getPlanForDay(now);
     if (plan == null) {
-      if (await _createTodayPlan(now)) await _notifications.sync(_db);
+      if (await _createTodayPlan(now)) await _follower.sync(_db);
       return;
     }
     final cigarettes = await _db.plannedCigaretteDao.getForPlanId(plan.id);
@@ -258,7 +259,7 @@ class SmokingTracker {
       }
       await _insertSlots(plan.id, schedule.slots);
     });
-    await _notifications.sync(_db);
+    await _follower.sync(_db);
   }
 
   /// Saves the user's profile [details] with their Smoking window in one
@@ -357,7 +358,7 @@ class SmokingTracker {
       }
       return times.length;
     });
-    if (created > 0) await _notifications.sync(_db);
+    if (created > 0) await _follower.sync(_db);
     return created;
   }
 
@@ -397,7 +398,7 @@ class SmokingTracker {
       }
       await _insertPlan(tomorrow, schedule, restarted: true);
     });
-    await _notifications.sync(_db);
+    await _follower.sync(_db);
     return target;
   }
 

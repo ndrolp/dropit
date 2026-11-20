@@ -16,7 +16,7 @@ final homeWidgetSyncProvider = Provider<HomeWidgetSync>(
 
 /// Everything that follows the plan: notifications and the home-screen
 /// widget. Run after any write to the plan or smoking record.
-final planSyncsProvider = Provider<PlanNotifications>(
+final planSyncsProvider = Provider<PlanFollower>(
   (ref) => PlanSyncs([
     PlanNotificationService.instance,
     ref.watch(homeWidgetSyncProvider),
@@ -26,7 +26,7 @@ final planSyncsProvider = Provider<PlanNotifications>(
 final smokingTrackerProvider = Provider<SmokingTracker>(
   (ref) => SmokingTracker(
     ref.watch(databaseProvider),
-    notifications: ref.watch(planSyncsProvider),
+    follower: ref.watch(planSyncsProvider),
     clock: ref.watch(clockProvider),
   ),
 );

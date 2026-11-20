@@ -11,10 +11,9 @@ abstract interface class HomeWidgetStore {
   Future<void> show(Map<String, String> data);
 }
 
-/// Keeps the home-screen widget showing today's Next cigarette. Runs
-/// wherever notifications resync, so it follows every Resolution, smoke and
-/// plan change.
-class HomeWidgetSync implements PlanNotifications {
+/// Keeps the home-screen widget showing today's Next cigarette. As a
+/// [PlanFollower] it resyncs after every Resolution, smoke and plan change.
+class HomeWidgetSync implements PlanFollower {
   HomeWidgetSync(this._store, {this._clock = DateTime.now});
 
   final HomeWidgetStore _store;

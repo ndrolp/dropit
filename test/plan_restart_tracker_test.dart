@@ -7,7 +7,7 @@ import 'package:dropit/domain/smoking_tracker.dart';
 import 'package:dropit/domain/today_snapshot.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class RecordingNotifications implements PlanNotifications {
+class RecordingFollower implements PlanFollower {
   int syncs = 0;
 
   @override
@@ -16,19 +16,15 @@ class RecordingNotifications implements PlanNotifications {
 
 void main() {
   late AppDatabase db;
-  late RecordingNotifications notifications;
+  late RecordingFollower notifications;
   late DateTime now;
   late SmokingTracker tracker;
 
   setUp(() async {
     db = AppDatabase(NativeDatabase.memory());
-    notifications = RecordingNotifications();
+    notifications = RecordingFollower();
     now = DateTime(2026, 10, 10, 9);
-    tracker = SmokingTracker(
-      db,
-      notifications: notifications,
-      clock: () => now,
-    );
+    tracker = SmokingTracker(db, follower: notifications, clock: () => now);
     await db.userProfileDao.insertUserProfile(
       const UserProfileCompanion(cigarettesPerDay: drift.Value(20)),
     );

@@ -10,7 +10,7 @@ import 'package:dropit/domain/smoking_tracker.dart';
 import 'package:dropit/domain/trigger.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class RecordingNotifications implements PlanNotifications {
+class RecordingFollower implements PlanFollower {
   int syncs = 0;
 
   @override
@@ -23,7 +23,7 @@ void main() {
   final now = DateTime(today.year, today.month, today.day, 12);
 
   late AppDatabase db;
-  late RecordingNotifications notifications;
+  late RecordingFollower notifications;
   late SmokingTracker tracker;
   late int planId;
 
@@ -41,12 +41,8 @@ void main() {
 
   setUp(() async {
     db = AppDatabase(NativeDatabase.memory());
-    notifications = RecordingNotifications();
-    tracker = SmokingTracker(
-      db,
-      notifications: notifications,
-      clock: () => now,
-    );
+    notifications = RecordingFollower();
+    tracker = SmokingTracker(db, follower: notifications, clock: () => now);
     planId = await db.dailyPlanDao.insertDailyPlan(
       DailyPlanCompanion.insert(
         date: drift.Value(now),
@@ -326,7 +322,7 @@ void main() {
       await db.dailyPlanDao.updateDailyPlan(plan.copyWith(targetCigarettes: 0));
       tracker = SmokingTracker(
         db,
-        notifications: notifications,
+        follower: notifications,
         clock: () => now.copyWith(hour: 10),
       );
       await tracker.recordSmoke(at: now.copyWith(hour: 9));
@@ -353,7 +349,7 @@ void main() {
       );
       tracker = SmokingTracker(
         db,
-        notifications: notifications,
+        follower: notifications,
         clock: () => now.copyWith(hour: 10),
       );
 
@@ -377,7 +373,7 @@ void main() {
       );
       tracker = SmokingTracker(
         db,
-        notifications: notifications,
+        follower: notifications,
         clock: () => now.copyWith(hour: 10),
       );
 
@@ -396,7 +392,7 @@ void main() {
       final lapse = now.copyWith(hour: 9, minute: 40);
       tracker = SmokingTracker(
         db,
-        notifications: notifications,
+        follower: notifications,
         clock: () => now.copyWith(hour: 10),
       );
       await tracker.recordSmoke(at: lapse);
@@ -419,7 +415,7 @@ void main() {
         );
         SmokingTracker at(int hour) => SmokingTracker(
           db,
-          notifications: notifications,
+          follower: notifications,
           clock: () => now.copyWith(hour: hour, minute: 0),
         );
         expect(await at(10).addRecoveryAllowance(), 3);
@@ -457,7 +453,7 @@ void main() {
         );
 
     SmokingTracker at(DateTime time) =>
-        SmokingTracker(db, notifications: notifications, clock: () => time);
+        SmokingTracker(db, follower: notifications, clock: () => time);
 
     Future<List<PlannedCigaretteData>> scheduledToday() async => [
       for (final c in await db.plannedCigaretteDao.getForPlanId(planId))

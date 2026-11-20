@@ -11,7 +11,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class _NoNotifications implements PlanNotifications {
+class _NoFollower implements PlanFollower {
   @override
   Future<void> sync(AppDatabase database) async {}
 }
@@ -139,7 +139,7 @@ void main() {
     final cigarettes = await tester.runAsync(() async {
       await SmokingTracker(
         database,
-        notifications: _NoNotifications(),
+        follower: _NoFollower(),
         clock: () => tomorrow,
       ).startDay();
       final plan = (await database.dailyPlanDao.getPlanForDay(tomorrow))!;

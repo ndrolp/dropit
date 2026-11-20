@@ -12,7 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class NoNotifications implements PlanNotifications {
+class NoFollower implements PlanFollower {
   @override
   Future<void> sync(AppDatabase database) async {}
 }
@@ -25,7 +25,7 @@ void main() {
     addTearDown(database.close);
     final tracker = SmokingTracker(
       database,
-      notifications: NoNotifications(),
+      follower: NoFollower(),
       clock: () => now,
     );
     final yesterday = await database.dailyPlanDao.insertDailyPlan(
