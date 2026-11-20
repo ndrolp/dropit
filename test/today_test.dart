@@ -205,6 +205,30 @@ void main() {
         expect(await todayTarget(), 9);
       });
 
+      /// A day [daysAgo] back with no Daily plan, on which the user smoked
+      /// well over any target.
+      Future<void> dayWithoutPlan(int daysAgo) async {
+        final day = now.subtract(Duration(days: daysAgo)).copyWith(hour: 8);
+        for (var i = 0; i < 25; i++) {
+          await tracker.recordSmoke(at: day.add(Duration(minutes: i)));
+        }
+      }
+
+      test('a day with no Daily plan does not count', () async {
+        await resolvedDay(3);
+        await resolvedDay(2);
+        await dayWithoutPlan(1);
+        expect(await todayTarget(), 10);
+      });
+
+      test('a day with no Daily plan does not reset the run', () async {
+        await resolvedDay(4);
+        await resolvedDay(3);
+        await dayWithoutPlan(2);
+        await resolvedDay(1);
+        expect(await todayTarget(), 9);
+      });
+
       test('a chosen fast Taper pace steps down after each On-target '
           'day', () async {
         await tracker.changeTaperPace(TaperPace.fast);
