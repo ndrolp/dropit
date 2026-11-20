@@ -937,8 +937,29 @@ class $DailyPlanTable extends DailyPlan
         type: DriftSqlType.string,
         requiredDuringInsert: true,
       ).withConverter<Status>($DailyPlanTable.$converterstatus);
+  static const VerificationMeta _restartedMeta = const VerificationMeta(
+    'restarted',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, date, targetCigarettes, status];
+  late final GeneratedColumn<bool> restarted = GeneratedColumn<bool>(
+    'restarted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("restarted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    date,
+    targetCigarettes,
+    status,
+    restarted,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -969,6 +990,12 @@ class $DailyPlanTable extends DailyPlan
         ),
       );
     }
+    if (data.containsKey('restarted')) {
+      context.handle(
+        _restartedMeta,
+        restarted.isAcceptableOrUnknown(data['restarted']!, _restartedMeta),
+      );
+    }
     return context;
   }
 
@@ -996,6 +1023,10 @@ class $DailyPlanTable extends DailyPlan
           data['${effectivePrefix}status'],
         )!,
       ),
+      restarted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}restarted'],
+      )!,
     );
   }
 
@@ -1013,11 +1044,16 @@ class DailyPlanData extends DataClass implements Insertable<DailyPlanData> {
   final DateTime date;
   final int targetCigarettes;
   final Status status;
+
+  /// Whether a Plan restart began on this Daily plan: the On-target run
+  /// starts fresh here, even at the previous target (docs/adr/0004).
+  final bool restarted;
   const DailyPlanData({
     required this.id,
     required this.date,
     required this.targetCigarettes,
     required this.status,
+    required this.restarted,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1030,6 +1066,7 @@ class DailyPlanData extends DataClass implements Insertable<DailyPlanData> {
         $DailyPlanTable.$converterstatus.toSql(status),
       );
     }
+    map['restarted'] = Variable<bool>(restarted);
     return map;
   }
 
@@ -1039,6 +1076,7 @@ class DailyPlanData extends DataClass implements Insertable<DailyPlanData> {
       date: Value(date),
       targetCigarettes: Value(targetCigarettes),
       status: Value(status),
+      restarted: Value(restarted),
     );
   }
 
@@ -1054,6 +1092,7 @@ class DailyPlanData extends DataClass implements Insertable<DailyPlanData> {
       status: $DailyPlanTable.$converterstatus.fromJson(
         serializer.fromJson<String>(json['status']),
       ),
+      restarted: serializer.fromJson<bool>(json['restarted']),
     );
   }
   @override
@@ -1066,6 +1105,7 @@ class DailyPlanData extends DataClass implements Insertable<DailyPlanData> {
       'status': serializer.toJson<String>(
         $DailyPlanTable.$converterstatus.toJson(status),
       ),
+      'restarted': serializer.toJson<bool>(restarted),
     };
   }
 
@@ -1074,11 +1114,13 @@ class DailyPlanData extends DataClass implements Insertable<DailyPlanData> {
     DateTime? date,
     int? targetCigarettes,
     Status? status,
+    bool? restarted,
   }) => DailyPlanData(
     id: id ?? this.id,
     date: date ?? this.date,
     targetCigarettes: targetCigarettes ?? this.targetCigarettes,
     status: status ?? this.status,
+    restarted: restarted ?? this.restarted,
   );
   DailyPlanData copyWithCompanion(DailyPlanCompanion data) {
     return DailyPlanData(
@@ -1088,6 +1130,7 @@ class DailyPlanData extends DataClass implements Insertable<DailyPlanData> {
           ? data.targetCigarettes.value
           : this.targetCigarettes,
       status: data.status.present ? data.status.value : this.status,
+      restarted: data.restarted.present ? data.restarted.value : this.restarted,
     );
   }
 
@@ -1097,13 +1140,15 @@ class DailyPlanData extends DataClass implements Insertable<DailyPlanData> {
           ..write('id: $id, ')
           ..write('date: $date, ')
           ..write('targetCigarettes: $targetCigarettes, ')
-          ..write('status: $status')
+          ..write('status: $status, ')
+          ..write('restarted: $restarted')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, date, targetCigarettes, status);
+  int get hashCode =>
+      Object.hash(id, date, targetCigarettes, status, restarted);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1111,7 +1156,8 @@ class DailyPlanData extends DataClass implements Insertable<DailyPlanData> {
           other.id == this.id &&
           other.date == this.date &&
           other.targetCigarettes == this.targetCigarettes &&
-          other.status == this.status);
+          other.status == this.status &&
+          other.restarted == this.restarted);
 }
 
 class DailyPlanCompanion extends UpdateCompanion<DailyPlanData> {
@@ -1119,29 +1165,34 @@ class DailyPlanCompanion extends UpdateCompanion<DailyPlanData> {
   final Value<DateTime> date;
   final Value<int> targetCigarettes;
   final Value<Status> status;
+  final Value<bool> restarted;
   const DailyPlanCompanion({
     this.id = const Value.absent(),
     this.date = const Value.absent(),
     this.targetCigarettes = const Value.absent(),
     this.status = const Value.absent(),
+    this.restarted = const Value.absent(),
   });
   DailyPlanCompanion.insert({
     this.id = const Value.absent(),
     this.date = const Value.absent(),
     this.targetCigarettes = const Value.absent(),
     required Status status,
+    this.restarted = const Value.absent(),
   }) : status = Value(status);
   static Insertable<DailyPlanData> custom({
     Expression<int>? id,
     Expression<DateTime>? date,
     Expression<int>? targetCigarettes,
     Expression<String>? status,
+    Expression<bool>? restarted,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (date != null) 'date': date,
       if (targetCigarettes != null) 'target_cigarettes': targetCigarettes,
       if (status != null) 'status': status,
+      if (restarted != null) 'restarted': restarted,
     });
   }
 
@@ -1150,12 +1201,14 @@ class DailyPlanCompanion extends UpdateCompanion<DailyPlanData> {
     Value<DateTime>? date,
     Value<int>? targetCigarettes,
     Value<Status>? status,
+    Value<bool>? restarted,
   }) {
     return DailyPlanCompanion(
       id: id ?? this.id,
       date: date ?? this.date,
       targetCigarettes: targetCigarettes ?? this.targetCigarettes,
       status: status ?? this.status,
+      restarted: restarted ?? this.restarted,
     );
   }
 
@@ -1176,6 +1229,9 @@ class DailyPlanCompanion extends UpdateCompanion<DailyPlanData> {
         $DailyPlanTable.$converterstatus.toSql(status.value),
       );
     }
+    if (restarted.present) {
+      map['restarted'] = Variable<bool>(restarted.value);
+    }
     return map;
   }
 
@@ -1185,7 +1241,8 @@ class DailyPlanCompanion extends UpdateCompanion<DailyPlanData> {
           ..write('id: $id, ')
           ..write('date: $date, ')
           ..write('targetCigarettes: $targetCigarettes, ')
-          ..write('status: $status')
+          ..write('status: $status, ')
+          ..write('restarted: $restarted')
           ..write(')'))
         .toString();
   }
@@ -3804,12 +3861,14 @@ typedef $$DailyPlanTableCreateCompanionBuilder = DailyPlanCompanion Function({
   Value<DateTime> date,
   Value<int> targetCigarettes,
   required Status status,
+  Value<bool> restarted,
 });
 typedef $$DailyPlanTableUpdateCompanionBuilder = DailyPlanCompanion Function({
   Value<int> id,
   Value<DateTime> date,
   Value<int> targetCigarettes,
   Value<Status> status,
+  Value<bool> restarted,
 });
 
 class $$DailyPlanTableFilterComposer
@@ -3841,6 +3900,11 @@ class $$DailyPlanTableFilterComposer
         column: $table.status,
         builder: (column) => ColumnWithTypeConverterFilters(column),
       );
+
+  ColumnFilters<bool> get restarted => $composableBuilder(
+    column: $table.restarted,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$DailyPlanTableOrderingComposer
@@ -3871,6 +3935,11 @@ class $$DailyPlanTableOrderingComposer
     column: $table.status,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get restarted => $composableBuilder(
+    column: $table.restarted,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$DailyPlanTableAnnotationComposer
@@ -3895,6 +3964,9 @@ class $$DailyPlanTableAnnotationComposer
 
   GeneratedColumnWithTypeConverter<Status, String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<bool> get restarted =>
+      $composableBuilder(column: $table.restarted, builder: (column) => column);
 }
 
 class $$DailyPlanTableTableManager
@@ -3932,11 +4004,13 @@ class $$DailyPlanTableTableManager
                 Value<DateTime> date = const Value.absent(),
                 Value<int> targetCigarettes = const Value.absent(),
                 Value<Status> status = const Value.absent(),
+                Value<bool> restarted = const Value.absent(),
               }) => DailyPlanCompanion(
                 id: id,
                 date: date,
                 targetCigarettes: targetCigarettes,
                 status: status,
+                restarted: restarted,
               ),
           createCompanionCallback:
               ({
@@ -3944,11 +4018,13 @@ class $$DailyPlanTableTableManager
                 Value<DateTime> date = const Value.absent(),
                 Value<int> targetCigarettes = const Value.absent(),
                 required Status status,
+                Value<bool> restarted = const Value.absent(),
               }) => DailyPlanCompanion.insert(
                 id: id,
                 date: date,
                 targetCigarettes: targetCigarettes,
                 status: status,
+                restarted: restarted,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))

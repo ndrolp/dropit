@@ -76,6 +76,11 @@ void main() {
       };
       expect(statuses[3], CigaretteStatus.scheduled);
       expect(statuses[4], CigaretteStatus.skipped);
+      // Older backups predate Plan restarts.
+      expect(
+        (await database.dailyPlanDao.getAllDailyPlans()).single.restarted,
+        isFalse,
+      );
     },
   );
 
@@ -121,6 +126,7 @@ void main() {
       DailyPlanCompanion.insert(
         targetCigarettes: const drift.Value(3),
         status: Status.inProgress,
+        restarted: const drift.Value(true),
       ),
     );
     final exported = await LocalDataTransfer(database).exportBackup();
@@ -136,6 +142,8 @@ void main() {
     );
     expect(profile.taperPace, 'gentle');
     expect(profile.goalCigarettes, 5);
-    expect((await database.dailyPlanDao.getAllDailyPlans()).single.id, planId);
+    final plan = (await database.dailyPlanDao.getAllDailyPlans()).single;
+    expect(plan.id, planId);
+    expect(plan.restarted, isTrue);
   });
 }

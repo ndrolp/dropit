@@ -211,6 +211,8 @@ class LocalDataBackup {
         integers: ['id', 'targetCigarettes'],
         strings: ['status'],
         dates: ['date'],
+        // Older backups predate Plan restarts; none began on their plans.
+        optionalBools: ['restarted'],
       );
       if (!Status.values.any((value) => value.name == v['status'])) {
         throw const FormatException('Invalid daily plan status.');
@@ -332,6 +334,7 @@ class LocalDataBackup {
     List<String> dates = const [],
     List<String> nullableStrings = const [],
     List<String> optionalStrings = const [],
+    List<String> optionalBools = const [],
   }) {
     if (integers.any((key) => value[key] is! int) ||
         nullableIntegers.any(
@@ -346,6 +349,9 @@ class LocalDataBackup {
           (key) => value.containsKey(key) && value[key] is! String,
         ) ||
         bools.any((key) => value[key] is! bool) ||
+        optionalBools.any(
+          (key) => value.containsKey(key) && value[key] is! bool,
+        ) ||
         dates.any(
           (key) =>
               value[key] != null &&
@@ -399,6 +405,7 @@ class LocalDataTransfer {
               'date': v.date.toIso8601String(),
               'targetCigarettes': v.targetCigarettes,
               'status': v.status.name,
+              'restarted': v.restarted,
             },
           )
           .toList(),
@@ -511,6 +518,7 @@ class LocalDataTransfer {
               date: drift.Value(_date(v['date'])!),
               targetCigarettes: drift.Value(v['targetCigarettes'] as int),
               status: Status.values.byName(v['status'] as String),
+              restarted: drift.Value(v['restarted'] as bool? ?? false),
             ),
           );
     }

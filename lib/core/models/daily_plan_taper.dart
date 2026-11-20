@@ -47,20 +47,42 @@ class Goal {
 }
 
 /// An earlier Daily plan as the taper sees it: its stored target and how
-/// many Smoking events (planned and unplanned) fell on its day, and
-/// whether the day is fully resolved (no open Pending confirmations).
+/// many Smoking events (planned and unplanned) fell on its day, whether
+/// the day is fully resolved (no open Pending confirmations), and whether a
+/// Plan restart began on it.
 class PreviousDailyPlan {
   const PreviousDailyPlan({
     required this.target,
     required this.smoked,
     this.resolved = true,
+    this.restarted = false,
   });
 
   final int target;
   final int smoked;
   final bool resolved;
+  final bool restarted;
 
   bool get _onTarget => smoked <= target;
+}
+
+/// The earlier Daily plans that can be part of the current On-target run,
+/// from [plans] most recent first: those at the latest stored target, back
+/// to and including the one a Plan restart began (a restart starts a fresh
+/// run even at the same target). Days with no Daily plan are simply absent,
+/// so they pause the run. [targetOf] and [restartedOf] read a plan.
+Iterable<T> plansInCurrentRun<T>(
+  Iterable<T> plans, {
+  required int Function(T plan) targetOf,
+  required bool Function(T plan) restartedOf,
+}) sync* {
+  if (plans.isEmpty) return;
+  final latest = targetOf(plans.first);
+  for (final plan in plans) {
+    if (targetOf(plan) != latest) return;
+    yield plan;
+    if (restartedOf(plan)) return;
+  }
 }
 
 /// The target for the next Daily plan (see **Daily plan** in GLOSSARY.md).
@@ -79,8 +101,11 @@ int taperedTarget({
   if (previousPlans.isEmpty) return _stepDown(baseline, fagerstromScore, goal);
   final target = previousPlans.first.target.clamp(0, 100);
   var run = 0;
-  for (final plan in previousPlans) {
-    if (plan.target != previousPlans.first.target) break;
+  for (final plan in plansInCurrentRun(
+    previousPlans,
+    targetOf: (p) => p.target,
+    restartedOf: (p) => p.restarted,
+  )) {
     if (!plan.resolved) continue;
     if (!plan._onTarget) break;
     run++;

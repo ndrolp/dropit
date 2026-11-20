@@ -378,8 +378,9 @@ class SmokingTracker {
   }
 
   /// Starts a Plan restart (docs/adr/0004): stores tomorrow's Daily plan
-  /// now, at [planRestartPreview]'s target, so the taper carries on from
-  /// it as the latest stored target and its On-target run starts there.
+  /// now, at [planRestartPreview]'s target and marked as restarted, so the
+  /// taper carries on from it as the latest stored target and its On-target
+  /// run starts there, even at the previous target.
   /// Today's Daily plan and all history stay as they are. Restarting again
   /// before tomorrow replaces the stored plan. Returns the new target.
   Future<int> restartPlan() async {
@@ -395,7 +396,7 @@ class SmokingTracker {
         }
         await _db.dailyPlanDao.deleteDailyPlan(stored.id);
       }
-      await _insertPlan(tomorrow, schedule);
+      await _insertPlan(tomorrow, schedule, restarted: true);
     });
     await _notifications.sync(_db);
     return target;
@@ -415,12 +416,17 @@ class SmokingTracker {
     });
   }
 
-  Future<void> _insertPlan(DateTime day, AdaptivePlanSchedule schedule) async {
+  Future<void> _insertPlan(
+    DateTime day,
+    AdaptivePlanSchedule schedule, {
+    bool restarted = false,
+  }) async {
     final planId = await _db.dailyPlanDao.insertDailyPlan(
       DailyPlanCompanion(
         date: drift.Value(day),
         status: const drift.Value(Status.inProgress),
         targetCigarettes: drift.Value(schedule.targetCigarettes),
+        restarted: drift.Value(restarted),
       ),
     );
     await _insertSlots(planId, schedule.slots);
@@ -438,15 +444,18 @@ class SmokingTracker {
       pace: TaperPace.fromName(profile?.taperPace),
       goal: Goal.fromCigarettes(profile?.goalCigarettes),
       previousPlans: [
-        // Only plans at the latest target can be part of the run.
-        for (final plan in earlier.takeWhile(
-          (p) => p.targetCigarettes == earlier.first.targetCigarettes,
+        // Only these plans can be part of the run; skip reading the rest.
+        for (final plan in plansInCurrentRun(
+          earlier,
+          targetOf: (p) => p.targetCigarettes,
+          restartedOf: (p) => p.restarted,
         ))
           PreviousDailyPlan(
             target: plan.targetCigarettes,
             smoked: await _db.smokingEventDao.countOnDay(plan.date),
             resolved: !(await _db.plannedCigaretteDao.getForPlanId(plan.id))
                 .any((c) => c.status == CigaretteStatus.pendingConfirmation),
+            restarted: plan.restarted,
           ),
       ],
     );

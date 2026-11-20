@@ -82,6 +82,27 @@ void main() {
     });
   });
 
+  test('a Plan restart starts a fresh run, even at the previous '
+      'target', () {
+    const restart = PreviousDailyPlan(target: 15, smoked: 15, restarted: true);
+    expect(
+      taperedTarget(
+        baseline: 20,
+        fagerstromScore: 4,
+        previousPlans: [day(15), restart, day(15), day(15)],
+      ),
+      15,
+    );
+    expect(
+      taperedTarget(
+        baseline: 20,
+        fagerstromScore: 4,
+        previousPlans: [day(15), day(15), restart, day(15)],
+      ),
+      13,
+    );
+  });
+
   test('gentle pace steps down after 5 On-target days in a row', () {
     int target(int days) => taperedTarget(
       baseline: 20,

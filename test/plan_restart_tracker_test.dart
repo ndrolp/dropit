@@ -106,6 +106,36 @@ void main() {
     expect(await targetOn(now), 2);
   });
 
+  test('starts a fresh On-target run even at the previous target', () async {
+    // 21 Smoking events over the last 7 days: a restart target of 3, the
+    // same as today's. Day 1 began a run at 3 that today carries on.
+    for (final (back, smoked) in [(7, 3), (6, 3), (5, 3), (4, 3), (3, 2)]) {
+      await day(back, target: 3, smoked: smoked);
+    }
+    await day(2, target: 3, smoked: 4);
+    await day(1, target: 3, smoked: 3);
+    await tracker.startDay();
+    expect(await targetOn(now), 3);
+
+    expect(await tracker.restartPlan(), 3);
+
+    Future<void> skipTodayAndMoveOn() async {
+      final plan = (await db.dailyPlanDao.getPlanForDay(now))!;
+      await tracker.resolveAll(
+        (await db.plannedCigaretteDao.getForPlanId(plan.id)).map((c) => c.id),
+        const Skipped(),
+      );
+      now = tomorrow();
+      await tracker.startDay();
+    }
+
+    // Today and the restart day are On-target; with day 1 that would be 3
+    // in a row, but the restart cut the run to the restart day alone.
+    await skipTodayAndMoveOn();
+    await skipTodayAndMoveOn();
+    expect(await targetOn(now), 3);
+  });
+
   test('restarting again before tomorrow replaces the stored plan', () async {
     await day(1, smoked: 7);
     await tracker.startDay();

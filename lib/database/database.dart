@@ -68,7 +68,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -125,38 +125,50 @@ class AppDatabase extends _$AppDatabase {
       if (from < 10) {
         // Existing users see the guided tour once too. Upgrades from v1
         // created app_settings above with this column already.
-        final columns = await customSelect(
-          "SELECT name FROM pragma_table_info('app_settings')",
-        ).get();
-        final names = {for (final c in columns) c.read<String>('name')};
-        if (names.isNotEmpty && !names.contains('guided_tour_seen')) {
-          await migrator.addColumn(appSettings, appSettings.guidedTourSeen);
-        }
+        await _addColumnIfMissing(
+          migrator,
+          appSettings,
+          appSettings.guidedTourSeen,
+        );
       }
       if (from < 11) {
         // Taper pace (docs/adr/0004), defaulting to normal. Upgrades from
         // before v9 added it with the user_profile rebuild above.
-        final columns = await customSelect(
-          "SELECT name FROM pragma_table_info('user_profile')",
-        ).get();
-        final names = {for (final c in columns) c.read<String>('name')};
-        if (names.isNotEmpty && !names.contains('taper_pace')) {
-          await migrator.addColumn(userProfile, userProfile.taperPace);
-        }
+        await _addColumnIfMissing(migrator, userProfile, userProfile.taperPace);
       }
       if (from < 12) {
         // The Goal, defaulting to Quit. Upgrades from before v9 added it
         // with the user_profile rebuild above.
-        final columns = await customSelect(
-          "SELECT name FROM pragma_table_info('user_profile')",
-        ).get();
-        final names = {for (final c in columns) c.read<String>('name')};
-        if (names.isNotEmpty && !names.contains('goal_cigarettes')) {
-          await migrator.addColumn(userProfile, userProfile.goalCigarettes);
-        }
+        await _addColumnIfMissing(
+          migrator,
+          userProfile,
+          userProfile.goalCigarettes,
+        );
+      }
+      if (from < 13) {
+        // Where a Plan restart began; earlier Daily plans began none.
+        await _addColumnIfMissing(migrator, dailyPlan, dailyPlan.restarted);
       }
     },
   );
+
+  /// Adds [column] to [table] unless an earlier step (a rebuild or table
+  /// creation from the current definition) already did. Does nothing when
+  /// the table does not exist.
+  Future<void> _addColumnIfMissing(
+    Migrator migrator,
+    TableInfo table,
+    GeneratedColumn column,
+  ) async {
+    final columns = await customSelect(
+      'SELECT name FROM pragma_table_info(?)',
+      variables: [Variable.withString(table.actualTableName)],
+    ).get();
+    final names = {for (final c in columns) c.read<String>('name')};
+    if (names.isNotEmpty && !names.contains(column.name)) {
+      await migrator.addColumn(table, column);
+    }
+  }
 
   /// Schema v9: the old recovery plan raised a zero-target Daily plan's
   /// target to its 1-3 recovery cigarettes; a Recovery allowance now leaves
