@@ -3,13 +3,19 @@ import 'package:dropit/app/theme.dart';
 import 'package:dropit/app/router_destinations.dart';
 import 'package:dropit/domain/smoking_tracker_provider.dart';
 import 'package:dropit/domain/trigger.dart';
+import 'package:dropit/features/craving/craving_pause_page.dart';
+import 'package:dropit/features/smoking/register_cigarette_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dropit/l10n/app_localizations.dart';
 
 class RegisterCravingPage extends ConsumerStatefulWidget {
-  const RegisterCravingPage({super.key});
+  const RegisterCravingPage({super.key, this.startWithPause = false});
+
+  /// Goes straight into the Craving pause (the home-screen widget's Craving
+  /// button).
+  final bool startWithPause;
 
   @override
   ConsumerState<RegisterCravingPage> createState() =>
@@ -20,8 +26,18 @@ class _RegisterCravingPageState extends ConsumerState<RegisterCravingPage> {
   DateTime _selectedDateTime = DateTime.now();
   double _intensity = 5;
   Trigger? _selectedTrigger;
-  bool _resolved = false;
+  bool _resisted = false;
   bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.startWithPause) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _startPause();
+      });
+    }
+  }
 
   String get _returnRoute {
     final route = GoRouterState.of(context).uri.queryParameters['returnTo'];
@@ -68,7 +84,82 @@ class _RegisterCravingPageState extends ConsumerState<RegisterCravingPage> {
     });
   }
 
-  Future<void> _save() async {
+  Future<void> _startPause() async {
+    final resisted = await Navigator.of(
+      context,
+    ).push<bool>(MaterialPageRoute(builder: (_) => const CravingPausePage()));
+    if (resisted == null || !mounted) {
+      return;
+    }
+    setState(() {
+      _resisted = resisted;
+    });
+    await _save(offerCigarette: !resisted);
+  }
+
+  /// After a Craving that was not Resisted: one tap records the Smoking
+  /// event, prefilled with the Craving's time and Trigger.
+  Future<void> _offerToRecordCigarette() async {
+    final l10n = AppLocalizations.of(context)!;
+    final record = await showModalBottomSheet<bool>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.cravingNotResistedTitle,
+                style: Theme.of(sheetContext).textTheme.titleLarge
+                    ?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 6),
+              Text(l10n.cravingNotResistedDescription),
+              const SizedBox(height: 20),
+              SizedBox(
+                width: double.infinity,
+                height: 54,
+                child: FilledButton.icon(
+                  onPressed: () => Navigator.pop(sheetContext, true),
+                  icon: const Icon(Icons.smoking_rooms_outlined),
+                  label: Text(l10n.recordCigaretteNow),
+                ),
+              ),
+              const SizedBox(height: 8),
+              SizedBox(
+                width: double.infinity,
+                child: TextButton(
+                  onPressed: () => Navigator.pop(sheetContext, false),
+                  child: Text(l10n.notNow),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (!mounted) {
+      return;
+    }
+    if (record == true) {
+      context.go(
+        RegisterCigarettePage.location(
+          at: _selectedDateTime,
+          trigger: _selectedTrigger,
+          returnTo: _returnRoute,
+        ),
+      );
+    } else {
+      _leaveRegistration();
+    }
+  }
+
+  /// Records the Craving; with [offerCigarette], then offers to record the
+  /// Smoking event (the user just answered that it was not Resisted).
+  Future<void> _save({bool offerCigarette = false}) async {
     if (_saving) {
       return;
     }
@@ -85,6 +176,7 @@ class _RegisterCravingPageState extends ConsumerState<RegisterCravingPage> {
       _saving = true;
     });
 
+    var saved = false;
     try {
       await ref
           .read(smokingTrackerProvider)
@@ -92,12 +184,10 @@ class _RegisterCravingPageState extends ConsumerState<RegisterCravingPage> {
             at: _selectedDateTime,
             intensity: _intensity.round(),
             trigger: _selectedTrigger,
-            resolved: _resolved,
+            resisted: _resisted,
           );
 
-      if (mounted) {
-        _leaveRegistration();
-      }
+      saved = true;
     } on Exception catch (error, stackTrace) {
       debugPrint('Error saving craving event: $error');
       debugPrintStack(stackTrace: stackTrace);
@@ -114,6 +204,15 @@ class _RegisterCravingPageState extends ConsumerState<RegisterCravingPage> {
           _saving = false;
         });
       }
+    }
+
+    if (!saved || !mounted) {
+      return;
+    }
+    if (offerCigarette) {
+      await _offerToRecordCigarette();
+    } else {
+      _leaveRegistration();
     }
   }
 
@@ -234,14 +333,20 @@ class _RegisterCravingPageState extends ConsumerState<RegisterCravingPage> {
                   },
                 ),
                 const SizedBox(height: 28),
+                _PauseTile(
+                  title: l10n.cravingPause,
+                  subtitle: l10n.cravingPauseDescription,
+                  onTap: _saving ? null : _startPause,
+                ),
+                const SizedBox(height: 16),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text(l10n.resolvedCraving),
-                  subtitle: Text(l10n.resolvedCravingDescription),
-                  value: _resolved,
+                  title: Text(l10n.resistedCraving),
+                  subtitle: Text(l10n.resistedCravingDescription),
+                  value: _resisted,
                   onChanged: (value) {
                     setState(() {
-                      _resolved = value;
+                      _resisted = value;
                     });
                   },
                 ),
@@ -325,6 +430,70 @@ class _SettingsTile extends StatelessWidget {
                 ),
               ),
               const Icon(Icons.chevron_right_rounded),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The entry to a Craving pause: a soft sky-toned card.
+class _PauseTile extends StatelessWidget {
+  const _PauseTile({
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tone = Pastels.of(context).sky;
+
+    return Material(
+      color: tone.fill,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: tone.border),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              ToneBadge(
+                icon: Icons.self_improvement_rounded,
+                tone: tone,
+                size: 42,
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: TextStyle(
+                        color: tone.ink,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      subtitle,
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: tone.ink),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded, color: tone.ink),
             ],
           ),
         ),

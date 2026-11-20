@@ -583,11 +583,56 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get resolvedCraving => 'Could you resolve it?';
+  String get resistedCraving => 'Did you resist it?';
 
   @override
-  String get resolvedCravingDescription =>
+  String get resistedCravingDescription =>
       'Turn this on if the craving passed without smoking.';
+
+  @override
+  String get cravingPause => 'Take a craving pause';
+
+  @override
+  String get cravingPauseDescription =>
+      'Two minutes of slow breathing to let the urge pass.';
+
+  @override
+  String get cravingPauseTitle => 'Craving pause';
+
+  @override
+  String get breatheIn => 'Breathe in';
+
+  @override
+  String get breatheOut => 'Breathe out';
+
+  @override
+  String get cravingPauseTip =>
+      'A craving rises and falls like a wave: the urge usually fades within a few minutes. Sip some water and keep breathing slowly.';
+
+  @override
+  String get endPause => 'End pause';
+
+  @override
+  String get cravingResistedQuestion => 'Did you resist the craving?';
+
+  @override
+  String get cravingResistedYes => 'Yes, I resisted';
+
+  @override
+  String get cravingResistedNo => 'No, I smoked';
+
+  @override
+  String get cravingNotResistedTitle => 'Record the cigarette?';
+
+  @override
+  String get cravingNotResistedDescription =>
+      'An honest record keeps your plan right. We will use the craving’s time and trigger.';
+
+  @override
+  String get recordCigaretteNow => 'Record cigarette';
+
+  @override
+  String get notNow => 'Not now';
 
   @override
   String get saveCraving => 'Save craving';
@@ -1161,6 +1206,33 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other: '$count to review',
       one: '1 to review',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get taperPace => 'Taper pace';
+
+  @override
+  String get taperPaceDescription =>
+      'How many on-target days in a row before your daily target steps down. A day over target starts the count again; unreviewed days pause it.';
+
+  @override
+  String get taperPaceGentle => 'Gentle';
+
+  @override
+  String get taperPaceNormal => 'Normal';
+
+  @override
+  String get taperPaceFast => 'Fast';
+
+  @override
+  String taperPaceStepsAfter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Steps down after $count on-target days in a row',
+      one: 'Steps down after every on-target day',
     );
     return '$_temp0';
   }

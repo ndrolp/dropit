@@ -99,6 +99,7 @@ void main() {
     final profile = (await database.userProfileDao.getAllUserProfiles()).single;
     expect(profile.cigarettesPerDay, 12);
     expect(profile.smokingWindow, SmokingWindow.defaultWindow);
+    expect(profile.taperPace, 'normal');
   });
 
   test('exported backup can transactionally restore user data', () async {
@@ -111,6 +112,7 @@ void main() {
         cigarettesPerPack: const drift.Value(20),
         firstCigaretteMinute: const drift.Value(9 * 60),
         lastCigaretteMinute: const drift.Value(21 * 60),
+        taperPace: const drift.Value('gentle'),
       ),
     );
     final planId = await database.dailyPlanDao.insertDailyPlan(
@@ -130,6 +132,7 @@ void main() {
       profile.smokingWindow,
       const SmokingWindow(firstMinute: 9 * 60, lastMinute: 21 * 60),
     );
+    expect(profile.taperPace, 'gentle');
     expect((await database.dailyPlanDao.getAllDailyPlans()).single.id, planId);
   });
 }

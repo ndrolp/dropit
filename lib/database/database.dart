@@ -68,7 +68,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -115,6 +115,9 @@ class AppDatabase extends _$AppDatabase {
         // value was never a time of day, so profiles get the defaults.
         await migrator.addColumn(userProfile, userProfile.firstCigaretteMinute);
         await migrator.addColumn(userProfile, userProfile.lastCigaretteMinute);
+        // The rebuild below copies every current column, so v11's Taper
+        // pace has to exist by then too.
+        await migrator.addColumn(userProfile, userProfile.taperPace);
         await migrator.alterTable(TableMigration(userProfile));
         await _resetRecoveryAllowanceTargets();
       }
@@ -127,6 +130,17 @@ class AppDatabase extends _$AppDatabase {
         final names = {for (final c in columns) c.read<String>('name')};
         if (names.isNotEmpty && !names.contains('guided_tour_seen')) {
           await migrator.addColumn(appSettings, appSettings.guidedTourSeen);
+        }
+      }
+      if (from < 11) {
+        // Taper pace (docs/adr/0004), defaulting to normal. Upgrades from
+        // before v9 added it with the user_profile rebuild above.
+        final columns = await customSelect(
+          "SELECT name FROM pragma_table_info('user_profile')",
+        ).get();
+        final names = {for (final c in columns) c.read<String>('name')};
+        if (names.isNotEmpty && !names.contains('taper_pace')) {
+          await migrator.addColumn(userProfile, userProfile.taperPace);
         }
       }
     },

@@ -587,11 +587,56 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get resolvedCraving => '¿Pudiste resolverlo?';
+  String get resistedCraving => '¿Lo resististe?';
 
   @override
-  String get resolvedCravingDescription =>
+  String get resistedCravingDescription =>
       'Actívalo si el antojo pasó sin fumar.';
+
+  @override
+  String get cravingPause => 'Hacer una pausa para el antojo';
+
+  @override
+  String get cravingPauseDescription =>
+      'Dos minutos de respiración lenta para dejar pasar las ganas.';
+
+  @override
+  String get cravingPauseTitle => 'Pausa para el antojo';
+
+  @override
+  String get breatheIn => 'Inhala';
+
+  @override
+  String get breatheOut => 'Exhala';
+
+  @override
+  String get cravingPauseTip =>
+      'Un antojo sube y baja como una ola: las ganas suelen pasar en pocos minutos. Bebe un sorbo de agua y sigue respirando despacio.';
+
+  @override
+  String get endPause => 'Terminar pausa';
+
+  @override
+  String get cravingResistedQuestion => '¿Resististe el antojo?';
+
+  @override
+  String get cravingResistedYes => 'Sí, lo resistí';
+
+  @override
+  String get cravingResistedNo => 'No, fumé';
+
+  @override
+  String get cravingNotResistedTitle => '¿Registrar el cigarrillo?';
+
+  @override
+  String get cravingNotResistedDescription =>
+      'Un registro honesto mantiene tu plan al día. Usaremos la hora y el desencadenante del antojo.';
+
+  @override
+  String get recordCigaretteNow => 'Registrar cigarrillo';
+
+  @override
+  String get notNow => 'Ahora no';
 
   @override
   String get saveCraving => 'Guardar antojo';
@@ -1177,6 +1222,33 @@ class AppLocalizationsEs extends AppLocalizations {
       locale: localeName,
       other: '$count por revisar',
       one: '1 por revisar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get taperPace => 'Ritmo de reducción';
+
+  @override
+  String get taperPaceDescription =>
+      'Cuántos días seguidos dentro del objetivo necesitas antes de que baje tu objetivo diario. Un día por encima reinicia la cuenta; los días sin revisar la pausan.';
+
+  @override
+  String get taperPaceGentle => 'Suave';
+
+  @override
+  String get taperPaceNormal => 'Normal';
+
+  @override
+  String get taperPaceFast => 'Rápido';
+
+  @override
+  String taperPaceStepsAfter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Baja tras $count días seguidos dentro del objetivo',
+      one: 'Baja tras cada día dentro del objetivo',
     );
     return '$_temp0';
   }

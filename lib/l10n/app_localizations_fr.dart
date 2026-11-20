@@ -588,11 +588,56 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get resolvedCraving => 'Avez-vous pu la surmonter ?';
+  String get resistedCraving => 'Avez-vous résisté ?';
 
   @override
-  String get resolvedCravingDescription =>
+  String get resistedCravingDescription =>
       'Activez cette option si l’envie est passée sans fumer.';
+
+  @override
+  String get cravingPause => 'Faire une pause envie';
+
+  @override
+  String get cravingPauseDescription =>
+      'Deux minutes de respiration lente pour laisser passer l’envie.';
+
+  @override
+  String get cravingPauseTitle => 'Pause envie';
+
+  @override
+  String get breatheIn => 'Inspirez';
+
+  @override
+  String get breatheOut => 'Expirez';
+
+  @override
+  String get cravingPauseTip =>
+      'Une envie monte et redescend comme une vague : elle passe souvent en quelques minutes. Buvez une gorgée d’eau et continuez à respirer lentement.';
+
+  @override
+  String get endPause => 'Terminer la pause';
+
+  @override
+  String get cravingResistedQuestion => 'Avez-vous résisté à l’envie ?';
+
+  @override
+  String get cravingResistedYes => 'Oui, j’ai résisté';
+
+  @override
+  String get cravingResistedNo => 'Non, j’ai fumé';
+
+  @override
+  String get cravingNotResistedTitle => 'Enregistrer la cigarette ?';
+
+  @override
+  String get cravingNotResistedDescription =>
+      'Un suivi honnête garde votre plan juste. Nous utiliserons l’heure et le déclencheur de l’envie.';
+
+  @override
+  String get recordCigaretteNow => 'Enregistrer la cigarette';
+
+  @override
+  String get notNow => 'Pas maintenant';
 
   @override
   String get saveCraving => 'Enregistrer l’envie';
@@ -1175,6 +1220,33 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: '$count à vérifier',
       one: '1 à vérifier',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get taperPace => 'Rythme de réduction';
+
+  @override
+  String get taperPaceDescription =>
+      'Combien de jours d’affilée dans l’objectif avant que votre objectif quotidien baisse. Un jour au-dessus relance le compte ; les jours non vérifiés le mettent en pause.';
+
+  @override
+  String get taperPaceGentle => 'Doux';
+
+  @override
+  String get taperPaceNormal => 'Normal';
+
+  @override
+  String get taperPaceFast => 'Rapide';
+
+  @override
+  String taperPaceStepsAfter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Baisse après $count jours d’affilée dans l’objectif',
+      one: 'Baisse après chaque jour dans l’objectif',
     );
     return '$_temp0';
   }

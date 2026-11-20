@@ -109,7 +109,7 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
       await PlanNotificationService.instance.initializeAndRequestPermissions(
         database,
         tracker: ref.read(smokingTrackerProvider),
-        onLogCraving: _openCraving,
+        onLogCraving: () => _openCraving(),
       );
       await _startDay();
       await ref.read(planSyncsProvider).sync(database);
@@ -122,8 +122,10 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
     }
   }
 
-  void _openCraving() => router.go(
-    '${Routes.register}/${Routes.registerCraving}?returnTo=${Routes.plan}',
+  /// From the home-screen widget, [withPause] starts the Craving pause.
+  void _openCraving({bool withPause = false}) => router.go(
+    '${Routes.register}/${Routes.registerCraving}?returnTo=${Routes.plan}'
+    '${withPause ? '&pause=1' : ''}',
   );
 
   Future<void> _onWidgetLaunch(Uri? uri) async {
@@ -131,7 +133,7 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
       await handleHomeWidgetLaunch(
         uri,
         tracker: ref.read(smokingTrackerProvider),
-        openCraving: _openCraving,
+        openCraving: () => _openCraving(withPause: true),
       );
     } on Exception catch (error, stackTrace) {
       debugPrint('Error handling a home-screen widget tap: $error');

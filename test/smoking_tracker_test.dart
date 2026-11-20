@@ -609,6 +609,14 @@ void main() {
     expect(craving.timestamp, now);
   });
 
+  test('recordCraving stores whether the Craving was Resisted', () async {
+    await tracker.recordCraving(at: now, intensity: 4, resisted: true);
+    await tracker.recordCraving(at: now, intensity: 6);
+
+    final cravings = await db.cravingEventsDao.getAllCravingEvents();
+    expect(cravings.map((c) => c.resisted), [true, false]);
+  });
+
   group('smokeNow', () {
     test(
       'records an Unplanned smoke when the Next cigarette is hours away',

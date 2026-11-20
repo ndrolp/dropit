@@ -199,7 +199,7 @@ class LocalDataBackup {
         ],
         numbers: ['pricePerPack'],
         dates: ['createdAt', 'targetDate'],
-        optionalStrings: ['currencyCode'],
+        optionalStrings: ['currencyCode', 'taperPace'],
       );
     }
     for (final row in value['dailyPlans'] as List) {
@@ -383,6 +383,7 @@ class LocalDataTransfer {
               'cigarettesPerPack': v.cigarettesPerPack,
               'firstCigaretteMinute': v.firstCigaretteMinute,
               'lastCigaretteMinute': v.lastCigaretteMinute,
+              'taperPace': v.taperPace,
               'targetDate': v.targetDate?.toIso8601String(),
               'createdAt': v.createdAt.toIso8601String(),
             },
@@ -429,7 +430,8 @@ class LocalDataTransfer {
               'timestamp': v.timestamp.toIso8601String(),
               'intensity': v.intensity,
               'trigger': v.trigger,
-              'resolved': v.resolved,
+              // Backup key keeps the legacy name, like the SQL column.
+              'resolved': v.resisted,
             },
           )
           .toList(),
@@ -489,6 +491,7 @@ class LocalDataTransfer {
                 v['firstCigaretteMinute'] as int,
               ),
               lastCigaretteMinute: drift.Value(v['lastCigaretteMinute'] as int),
+              taperPace: drift.Value(v['taperPace'] as String? ?? 'normal'),
               targetDate: drift.Value(_date(v['targetDate'])),
               createdAt: drift.Value(_date(v['createdAt'])!),
             ),
@@ -547,7 +550,7 @@ class LocalDataTransfer {
               timestamp: drift.Value(_date(v['timestamp'])!),
               intensity: drift.Value(v['intensity'] as int),
               trigger: drift.Value(v['trigger'] as String),
-              resolved: drift.Value(v['resolved'] as bool),
+              resisted: drift.Value(v['resolved'] as bool),
             ),
           );
     }

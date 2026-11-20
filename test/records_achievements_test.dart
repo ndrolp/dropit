@@ -33,7 +33,7 @@ void main() {
         timestamp: start.add(Duration(days: index, hours: 9)),
         intensity: 6,
         trigger: '',
-        resolved: true,
+        resisted: true,
       ),
     );
 

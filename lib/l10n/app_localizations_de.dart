@@ -588,11 +588,56 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get resolvedCraving => 'Konntest du es überwinden?';
+  String get resistedCraving => 'Hast du widerstanden?';
 
   @override
-  String get resolvedCravingDescription =>
+  String get resistedCravingDescription =>
       'Aktiviere dies, wenn das Verlangen ohne Rauchen vorbeiging.';
+
+  @override
+  String get cravingPause => 'Verlangenspause einlegen';
+
+  @override
+  String get cravingPauseDescription =>
+      'Zwei Minuten langsames Atmen, damit das Verlangen vorbeizieht.';
+
+  @override
+  String get cravingPauseTitle => 'Verlangenspause';
+
+  @override
+  String get breatheIn => 'Einatmen';
+
+  @override
+  String get breatheOut => 'Ausatmen';
+
+  @override
+  String get cravingPauseTip =>
+      'Verlangen steigt und fällt wie eine Welle: Meist lässt es nach wenigen Minuten nach. Trink einen Schluck Wasser und atme weiter langsam.';
+
+  @override
+  String get endPause => 'Pause beenden';
+
+  @override
+  String get cravingResistedQuestion => 'Hast du dem Verlangen widerstanden?';
+
+  @override
+  String get cravingResistedYes => 'Ja, widerstanden';
+
+  @override
+  String get cravingResistedNo => 'Nein, ich habe geraucht';
+
+  @override
+  String get cravingNotResistedTitle => 'Zigarette erfassen?';
+
+  @override
+  String get cravingNotResistedDescription =>
+      'Ehrliche Einträge halten deinen Plan richtig. Wir übernehmen Zeit und Auslöser des Verlangens.';
+
+  @override
+  String get recordCigaretteNow => 'Zigarette erfassen';
+
+  @override
+  String get notNow => 'Nicht jetzt';
 
   @override
   String get saveCraving => 'Verlangen speichern';
@@ -1181,6 +1226,33 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other: '$count zu prüfen',
       one: '1 zu prüfen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get taperPace => 'Reduktionstempo';
+
+  @override
+  String get taperPaceDescription =>
+      'Wie viele Tage in Folge im Ziel nötig sind, bevor dein Tagesziel sinkt. Ein Tag über dem Ziel startet die Zählung neu; nicht überprüfte Tage pausieren sie.';
+
+  @override
+  String get taperPaceGentle => 'Sanft';
+
+  @override
+  String get taperPaceNormal => 'Normal';
+
+  @override
+  String get taperPaceFast => 'Schnell';
+
+  @override
+  String taperPaceStepsAfter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sinkt nach $count Tagen in Folge im Ziel',
+      one: 'Sinkt nach jedem Tag im Ziel',
     );
     return '$_temp0';
   }
