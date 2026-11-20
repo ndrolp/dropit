@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' as drift;
 import 'package:dropit/core/models/adaptive_plan_scheduler.dart';
 import 'package:dropit/core/models/daily_plan_taper.dart';
+import 'package:dropit/core/models/plan_restart.dart';
 import 'package:dropit/database/tables/daily_plan.dart';
 import 'package:dropit/core/models/recovery_allowance.dart';
 import 'package:dropit/core/models/smoking_window.dart';
@@ -359,6 +360,47 @@ class SmokingTracker {
     return created;
   }
 
+  /// The target a Plan restart started now would give tomorrow's Daily
+  /// plan (see [planRestartTarget] in plan_restart.dart).
+  Future<int> planRestartPreview() async {
+    final now = _clock();
+    final profile = await _db.userProfileDao.getLastUserProfile();
+    return planRestartTarget(
+      smokedPerDay: [
+        for (var back = 1; back <= planRestartDays; back++)
+          await _db.smokingEventDao.countOnDay(
+            DateTime(now.year, now.month, now.day - back),
+          ),
+      ],
+      baseline: _baseline(profile),
+      goal: Goal.fromCigarettes(profile?.goalCigarettes),
+    );
+  }
+
+  /// Starts a Plan restart (docs/adr/0004): stores tomorrow's Daily plan
+  /// now, at [planRestartPreview]'s target, so the taper carries on from
+  /// it as the latest stored target and its On-target run starts there.
+  /// Today's Daily plan and all history stay as they are. Restarting again
+  /// before tomorrow replaces the stored plan. Returns the new target.
+  Future<int> restartPlan() async {
+    final now = _clock();
+    final tomorrow = DateTime(now.year, now.month, now.day + 1);
+    final target = await planRestartPreview();
+    final schedule = await _schedule(tomorrow, targetCigarettes: target);
+    await _db.transaction(() async {
+      final stored = await _db.dailyPlanDao.getPlanForDay(tomorrow);
+      if (stored != null) {
+        for (final c in await _db.plannedCigaretteDao.getForPlanId(stored.id)) {
+          await _db.plannedCigaretteDao.deletePlannedCigarette(c.id);
+        }
+        await _db.dailyPlanDao.deleteDailyPlan(stored.id);
+      }
+      await _insertPlan(tomorrow, schedule);
+    });
+    await _notifications.sync(_db);
+    return target;
+  }
+
   /// Returns whether this call created the plan; a concurrent caller that
   /// got there first wins and this one does nothing.
   Future<bool> _createTodayPlan(DateTime now) async {
@@ -368,16 +410,20 @@ class SmokingTracker {
     );
     return _db.transaction(() async {
       if (await _db.dailyPlanDao.getPlanForDay(now) != null) return false;
-      final planId = await _db.dailyPlanDao.insertDailyPlan(
-        DailyPlanCompanion(
-          date: drift.Value(now),
-          status: const drift.Value(Status.inProgress),
-          targetCigarettes: drift.Value(schedule.targetCigarettes),
-        ),
-      );
-      await _insertSlots(planId, schedule.slots);
+      await _insertPlan(now, schedule);
       return true;
     });
+  }
+
+  Future<void> _insertPlan(DateTime day, AdaptivePlanSchedule schedule) async {
+    final planId = await _db.dailyPlanDao.insertDailyPlan(
+      DailyPlanCompanion(
+        date: drift.Value(day),
+        status: const drift.Value(Status.inProgress),
+        targetCigarettes: drift.Value(schedule.targetCigarettes),
+      ),
+    );
+    await _insertSlots(planId, schedule.slots);
   }
 
   /// Today's Daily plan target, tapered from earlier Daily plans at the

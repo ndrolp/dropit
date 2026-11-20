@@ -1344,4 +1344,39 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get daysAtGoalDescription =>
       'Jours vérifiés où tu n’as pas fumé plus que ton objectif.';
+
+  @override
+  String get planRestart => 'Relancer le plan';
+
+  @override
+  String get planRestartSuggestionTitle =>
+      'Vous refumez presque tous les jours ?';
+
+  @override
+  String get planRestartSuggestion =>
+      'Vous avez fumé plusieurs des 7 derniers jours. Une nouvelle réduction basée sur ce que vous fumez vraiment peut être plus facile à suivre.';
+
+  @override
+  String planRestartScheduled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cigarettes',
+      one: '1 cigarette',
+      zero: 'zéro cigarette',
+    );
+    return 'Votre plan redémarre demain à $_temp0 par jour.';
+  }
+
+  @override
+  String planRestartDialogDescription(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cigarettes',
+      one: '1 cigarette',
+      zero: 'zéro cigarette',
+    );
+    return 'À partir de demain, votre objectif sera de $_temp0 par jour, votre moyenne des 7 derniers jours. Le plan d\'aujourd\'hui, votre historique et votre objectif ne changent pas.';
+  }
 }

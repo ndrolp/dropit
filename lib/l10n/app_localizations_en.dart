@@ -1330,4 +1330,38 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get daysAtGoalDescription =>
       'Fully reviewed days on which you smoked no more than your goal.';
+
+  @override
+  String get planRestart => 'Restart plan';
+
+  @override
+  String get planRestartSuggestionTitle => 'Smoking again most days?';
+
+  @override
+  String get planRestartSuggestion =>
+      'You smoked on several of the last 7 days. A fresh taper built from what you really smoke may be easier to follow.';
+
+  @override
+  String planRestartScheduled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cigarettes',
+      one: '1 cigarette',
+      zero: 'zero cigarettes',
+    );
+    return 'Your plan restarts tomorrow at $_temp0 a day.';
+  }
+
+  @override
+  String planRestartDialogDescription(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cigarettes',
+      one: '1 cigarette',
+      zero: 'zero cigarettes',
+    );
+    return 'From tomorrow your target will be $_temp0 a day, your average over the last 7 days. Today\'s plan, your history and your goal stay as they are.';
+  }
 }

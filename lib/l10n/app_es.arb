@@ -590,5 +590,10 @@
   "goalMore": "Más",
   "daysAtGoal": "Días en tu meta",
   "daysAtGoalCount": "{count, plural, =1{1 día con {goal} o menos al día} other{{count} días con {goal} o menos al día}}",
-  "daysAtGoalDescription": "Días revisados en los que no fumaste más que tu meta."
+  "daysAtGoalDescription": "Días revisados en los que no fumaste más que tu meta.",
+  "planRestart": "Reiniciar plan",
+  "planRestartSuggestionTitle": "¿Vuelves a fumar casi cada día?",
+  "planRestartSuggestion": "Has fumado varios de los últimos 7 días. Una reducción nueva basada en lo que fumas de verdad puede ser más fácil de seguir.",
+  "planRestartScheduled": "Tu plan se reinicia mañana con {count, plural, =0{cero cigarrillos} =1{1 cigarrillo} other{{count} cigarrillos}} al día.",
+  "planRestartDialogDescription": "Desde mañana tu objetivo será de {count, plural, =0{cero cigarrillos} =1{1 cigarrillo} other{{count} cigarrillos}} al día, tu media de los últimos 7 días. El plan de hoy, tu historial y tu meta no cambian."
 }

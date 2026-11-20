@@ -2359,6 +2359,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fully reviewed days on which you smoked no more than your goal.'**
   String get daysAtGoalDescription;
+
+  /// No description provided for @planRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart plan'**
+  String get planRestart;
+
+  /// No description provided for @planRestartSuggestionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Smoking again most days?'**
+  String get planRestartSuggestionTitle;
+
+  /// No description provided for @planRestartSuggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'You smoked on several of the last 7 days. A fresh taper built from what you really smoke may be easier to follow.'**
+  String get planRestartSuggestion;
+
+  /// No description provided for @planRestartScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan restarts tomorrow at {count, plural, =0{zero cigarettes} =1{1 cigarette} other{{count} cigarettes}} a day.'**
+  String planRestartScheduled(int count);
+
+  /// No description provided for @planRestartDialogDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'From tomorrow your target will be {count, plural, =0{zero cigarettes} =1{1 cigarette} other{{count} cigarettes}} a day, your average over the last 7 days. Today\'s plan, your history and your goal stay as they are.'**
+  String planRestartDialogDescription(int count);
 }
 
 class _AppLocalizationsDelegate
