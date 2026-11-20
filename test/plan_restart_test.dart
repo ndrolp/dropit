@@ -4,24 +4,68 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('Plan restart target', () {
+    /// The 7 days before today, each on a Daily plan, with [smoked]
+    /// Smoking events.
+    List<RecentDay> planned(List<int> smoked) => [
+      for (final s in smoked) RecentDay(target: 0, smoked: s),
+    ];
+
     test('is the 7-day average of Smoking events, rounded up', () {
       // 22 Smoking events over 7 days: 3.14 a day.
       expect(
-        planRestartTarget(smokedPerDay: [4, 3, 3, 3, 3, 3, 3], baseline: 20),
+        planRestartTarget(
+          lastDays: planned([4, 3, 3, 3, 3, 3, 3]),
+          baseline: 20,
+        ),
         4,
       );
     });
 
-    test('counts days without Smoking events in the average', () {
+    test('counts days on a Daily plan without Smoking events in the '
+        'average', () {
       expect(
-        planRestartTarget(smokedPerDay: [0, 0, 0, 0, 0, 0, 7], baseline: 20),
+        planRestartTarget(
+          lastDays: planned([0, 0, 0, 0, 0, 0, 7]),
+          baseline: 20,
+        ),
         1,
       );
     });
 
+    test('averages only over days with a Daily plan', () {
+      // 6 Smoking events over the 3 days with a Daily plan: 2 a day.
+      expect(
+        planRestartTarget(
+          lastDays: [
+            const RecentDay(target: 3, smoked: 3),
+            const RecentDay(target: null, smoked: 9),
+            const RecentDay(target: 3, smoked: 2),
+            const RecentDay(target: null, smoked: 0),
+            const RecentDay(target: 4, smoked: 1),
+          ],
+          baseline: 20,
+        ),
+        2,
+      );
+    });
+
+    test('is Baseline when no recent day had a Daily plan', () {
+      expect(
+        planRestartTarget(
+          lastDays: [
+            const RecentDay(target: null, smoked: 2),
+            const RecentDay(target: null, smoked: 1),
+          ],
+          baseline: 12,
+        ),
+        12,
+      );
+      expect(planRestartTarget(lastDays: const [], baseline: 12), 12);
+    });
+
     test('is capped at Baseline', () {
       expect(
-        planRestartTarget(smokedPerDay: List.filled(7, 30), baseline: 20),
+        planRestartTarget(lastDays: planned(List.filled(7, 30)), baseline: 20),
         20,
       );
     });
@@ -29,7 +73,7 @@ void main() {
     test('is never below the Goal', () {
       expect(
         planRestartTarget(
-          smokedPerDay: [1, 0, 0, 0, 0, 0, 0],
+          lastDays: planned([1, 0, 0, 0, 0, 0, 0]),
           baseline: 20,
           goal: const Goal.reduceTo(5),
         ),

@@ -58,18 +58,21 @@ void main() {
 
   DateTime tomorrow() => DateTime(now.year, now.month, now.day + 1, 9);
 
-  test('sets tomorrow\'s Daily plan target to the 7-day average, rounded '
-      'up, and leaves today as it is', () async {
-    // 10 Smoking events over the 7 days before today: 1.4 a day.
+  test('sets tomorrow\'s Daily plan target to the average over the last 7 '
+      'days with a Daily plan, rounded up, and leaves today as it '
+      'is', () async {
+    // 10 Smoking events over the 3 days with a Daily plan: 3.3 a day. The
+    // smoke on a day without one is left out.
     await day(7, smoked: 3);
     await day(5, smoked: 2);
     await day(3, smoked: 5);
+    await tracker.recordSmoke(at: daysAgo(4));
     await tracker.startDay();
     final todayBefore = await db.dailyPlanDao.getPlanForDay(now);
 
     await tracker.restartPlan();
 
-    expect(await targetOn(tomorrow()), 2);
+    expect(await targetOn(tomorrow()), 4);
     expect(await db.dailyPlanDao.getPlanForDay(now), todayBefore);
   });
 
@@ -137,9 +140,10 @@ void main() {
   });
 
   test('restarting again before tomorrow replaces the stored plan', () async {
+    await day(2);
     await day(1, smoked: 7);
     await tracker.startDay();
-    await tracker.restartPlan();
+    expect(await tracker.restartPlan(), 4);
     await tracker.recordSmoke(at: daysAgo(2));
     await tracker.recordSmoke(at: daysAgo(2));
     await tracker.recordSmoke(at: daysAgo(2));
@@ -148,13 +152,13 @@ void main() {
     await tracker.recordSmoke(at: daysAgo(2));
     await tracker.recordSmoke(at: daysAgo(2));
 
-    expect(await tracker.restartPlan(), 2);
+    expect(await tracker.restartPlan(), 7);
 
     final tomorrowPlan = (await db.dailyPlanDao.getPlanForDay(tomorrow()))!;
-    expect(tomorrowPlan.targetCigarettes, 2);
+    expect(tomorrowPlan.targetCigarettes, 7);
     expect(
       (await db.plannedCigaretteDao.getForPlanId(tomorrowPlan.id)).length,
-      2,
+      7,
     );
     expect(
       (await db.plannedCigaretteDao.getAllPlannedCigarettes()).where(

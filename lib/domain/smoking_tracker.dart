@@ -7,6 +7,7 @@ import 'package:dropit/core/models/recovery_allowance.dart';
 import 'package:dropit/core/models/smoking_window.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/planned_cigarette.dart';
+import 'package:dropit/domain/recent_days.dart';
 import 'package:dropit/domain/today_snapshot.dart';
 import 'package:dropit/domain/trigger.dart';
 
@@ -366,12 +367,10 @@ class SmokingTracker {
     final now = _clock();
     final profile = await _db.userProfileDao.getLastUserProfile();
     return planRestartTarget(
-      smokedPerDay: [
-        for (var back = 1; back <= planRestartDays; back++)
-          await _db.smokingEventDao.countOnDay(
-            DateTime(now.year, now.month, now.day - back),
-          ),
-      ],
+      lastDays: await loadRecentDays(
+        _db,
+        DateTime(now.year, now.month, now.day - 1),
+      ),
       baseline: _baseline(profile),
       goal: Goal.fromCigarettes(profile?.goalCigarettes),
     );

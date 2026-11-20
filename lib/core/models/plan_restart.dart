@@ -5,28 +5,35 @@ const planRestartDays = 7;
 
 /// The target a Plan restart starts the fresh taper from (see **Plan
 /// restart** in GLOSSARY.md and docs/adr/0004): the average Smoking events
-/// per day over [smokedPerDay], one count per day of the last
-/// [planRestartDays] days, rounded up, capped at [baseline] and never
-/// below the [goal].
+/// per day over the days in [lastDays] (the last [planRestartDays] days,
+/// not counting today) that had a Daily plan, rounded up, capped at
+/// [baseline] and never below the [goal]. Without any such day it is
+/// [baseline].
 int planRestartTarget({
-  required List<int> smokedPerDay,
+  required List<RecentDay> lastDays,
   required int baseline,
   Goal goal = const Goal.quit(),
 }) {
-  final total = smokedPerDay.fold(0, (sum, smoked) => sum + smoked);
-  final average = (total / planRestartDays).ceil();
+  final planned = [
+    for (final day in lastDays.take(planRestartDays))
+      if (day.hasDailyPlan) day.smoked,
+  ];
+  final total = planned.fold(0, (sum, smoked) => sum + smoked);
+  final average = planned.isEmpty ? baseline : (total / planned.length).ceil();
   final capped = average > baseline ? baseline : average;
   return capped < goal.cigarettesPerDay ? goal.cigarettesPerDay : capped;
 }
 
-/// One of the last [planRestartDays] days as the Plan restart suggestion
-/// sees it: its Daily plan's [target] (null without one) and how many
-/// Smoking events fell on it.
+/// One of the last [planRestartDays] days as a Plan restart sees it: its
+/// Daily plan's [target] (null without one) and how many Smoking events
+/// fell on it.
 class RecentDay {
   const RecentDay({required this.target, required this.smoked});
 
   final int? target;
   final int smoked;
+
+  bool get hasDailyPlan => target != null;
 
   /// Smoking on a zero-target Daily plan.
   bool get isLapse => target == 0 && smoked > 0;

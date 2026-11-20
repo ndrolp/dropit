@@ -2,6 +2,7 @@ import 'package:dropit/core/models/plan_restart.dart';
 import 'package:dropit/core/models/recovery_allowance.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/planned_cigarette.dart';
+import 'package:dropit/domain/recent_days.dart';
 
 /// Everything the Today and Plan screens show about the current day, read
 /// at one instant. Immutable and read-only: run [SmokingTracker.startDay]
@@ -102,22 +103,9 @@ Future<TodaySnapshot> loadTodaySnapshot(AppDatabase db, DateTime now) async {
     profile: await db.userProfileDao.getLastUserProfile(),
     restartTarget: restart?.targetCigarettes,
     suggestsPlanRestart:
-        restart == null && suggestsPlanRestart(await _recentDays(db, now)),
+        restart == null && suggestsPlanRestart(await loadRecentDays(db, now)),
   );
 }
-
-/// The last [planRestartDays] days, today first.
-Future<List<RecentDay>> _recentDays(AppDatabase db, DateTime now) async => [
-  for (var back = 0; back < planRestartDays; back++)
-    RecentDay(
-      target: (await db.dailyPlanDao.getPlanForDay(
-        DateTime(now.year, now.month, now.day - back),
-      ))?.targetCigarettes,
-      smoked: await db.smokingEventDao.countOnDay(
-        DateTime(now.year, now.month, now.day - back),
-      ),
-    ),
-];
 
 /// The Scheduled Planned cigarette nearest to [at], or null if none is left.
 /// At [at] = now this is the Next cigarette (see GLOSSARY.md).
