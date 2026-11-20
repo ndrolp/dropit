@@ -17,8 +17,12 @@ How many On-target days in a row the user needs before the Daily plan target ste
 _Avoid_: Speed, difficulty
 
 **On-target day**:
-A fully resolved day whose Smoking events are at or under that day's target; a day over target breaks the run, an unresolved day pauses it.
+A fully resolved day whose Smoking events are at or under that day's target; a day over target breaks the run; an unresolved day, or a day with no Daily plan, pauses it.
 _Avoid_: Good day, success day
+
+**Lapse day**:
+A day on a zero-target Daily plan with at least one Smoking event.
+_Avoid_: Relapse (reserved for losing Smoke-free since), slip
 
 **Plan restart**:
 A user-chosen fresh taper starting from the next Daily plan, with its target taken from their recent actual smoking; the only way a target ever rises.
