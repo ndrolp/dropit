@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart' as drift;
 import 'package:dropit/core/models/smoking_window.dart';
 import 'package:dropit/database/database.dart';
+import 'package:dropit/core/models/daily_plan_taper.dart';
 import 'package:dropit/database/tables/daily_plan.dart';
 import 'package:dropit/database/tables/planned_cigarette.dart';
 import 'package:dropit/domain/legacy_smoke_links.dart';
@@ -501,7 +502,9 @@ class LocalDataTransfer {
                 v['firstCigaretteMinute'] as int,
               ),
               lastCigaretteMinute: drift.Value(v['lastCigaretteMinute'] as int),
-              taperPace: drift.Value(v['taperPace'] as String? ?? 'normal'),
+              taperPace: drift.Value(
+                v['taperPace'] as String? ?? TaperPace.byDefault.name,
+              ),
               goalCigarettes: drift.Value(v['goalCigarettes'] as int? ?? 0),
               targetDate: drift.Value(_date(v['targetDate'])),
               createdAt: drift.Value(_date(v['createdAt'])!),

@@ -9,9 +9,13 @@ enum TaperPace {
 
   final int onTargetDaysPerStep;
 
-  /// The stored [name], or [normal] when missing or unknown.
+  /// The pace until the user picks one, and for a missing or unknown
+  /// stored name.
+  static const byDefault = normal;
+
+  /// The stored [name], or [byDefault] when missing or unknown.
   static TaperPace fromName(String? name) =>
-      values.firstWhere((pace) => pace.name == name, orElse: () => normal);
+      values.firstWhere((pace) => pace.name == name, orElse: () => byDefault);
 }
 
 /// Where the taper is heading (see **Goal** in GLOSSARY.md): Quit, a zero

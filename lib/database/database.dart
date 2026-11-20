@@ -3,6 +3,7 @@ import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../core/models/daily_plan_taper.dart';
 import '../core/models/smoking_window.dart';
 import '../domain/legacy_smoke_links.dart';
 import '../domain/trigger.dart';

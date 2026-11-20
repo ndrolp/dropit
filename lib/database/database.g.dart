@@ -2769,7 +2769,7 @@ class $UserProfileTable extends UserProfile
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: const Constant('normal'),
+    defaultValue: Constant(TaperPace.byDefault.name),
   );
   static const VerificationMeta _goalCigarettesMeta = const VerificationMeta(
     'goalCigarettes',
@@ -2989,7 +2989,8 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
   final int firstCigaretteMinute;
   final int lastCigaretteMinute;
 
-  /// The Taper pace's name (see TaperPace); unknown names read as normal.
+  /// The Taper pace's name (see TaperPace); unknown names read as
+  /// TaperPace.byDefault.
   final String taperPace;
 
   /// The Goal's N: cigarettes per day to Reduce to, or 0 for Quit (see

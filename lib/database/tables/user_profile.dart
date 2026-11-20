@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import '../../core/models/daily_plan_taper.dart';
 import '../../core/models/smoking_window.dart';
 
 class UserProfile extends Table {
@@ -15,8 +16,10 @@ class UserProfile extends Table {
   IntColumn get lastCigaretteMinute =>
       integer().withDefault(const Constant(SmokingWindow.defaultLastMinute))();
 
-  /// The Taper pace's name (see TaperPace); unknown names read as normal.
-  TextColumn get taperPace => text().withDefault(const Constant('normal'))();
+  /// The Taper pace's name (see TaperPace); unknown names read as
+  /// TaperPace.byDefault.
+  TextColumn get taperPace =>
+      text().withDefault(Constant(TaperPace.byDefault.name))();
 
   /// The Goal's N: cigarettes per day to Reduce to, or 0 for Quit (see
   /// Goal).
