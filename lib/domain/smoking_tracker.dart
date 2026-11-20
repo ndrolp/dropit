@@ -282,25 +282,23 @@ class SmokingTracker {
 
   /// Saves the user's Taper pace on their existing profile; does nothing
   /// without one. It applies from the next Daily plan on.
-  Future<void> changeTaperPace(TaperPace pace) async {
-    final profile = await _db.userProfileDao.getLastUserProfile();
-    if (profile == null) return;
-    await _db.userProfileDao.writeUserProfile(
-      profile.id,
-      UserProfileCompanion(taperPace: drift.Value(pace.name)),
-    );
-  }
+  Future<void> changeTaperPace(TaperPace pace) => _writeExistingProfile(
+    UserProfileCompanion(taperPace: drift.Value(pace.name)),
+  );
 
   /// Saves the user's Goal on their existing profile; does nothing without
   /// one. Stored targets stay as they are: the Goal applies from the next
   /// Daily plan on, and never raises a target (docs/adr/0004).
-  Future<void> changeGoal(Goal goal) async {
+  Future<void> changeGoal(Goal goal) => _writeExistingProfile(
+    UserProfileCompanion(goalCigarettes: drift.Value(goal.cigarettesPerDay)),
+  );
+
+  /// Writes [details] onto the user's existing profile; does nothing
+  /// without one.
+  Future<void> _writeExistingProfile(UserProfileCompanion details) async {
     final profile = await _db.userProfileDao.getLastUserProfile();
     if (profile == null) return;
-    await _db.userProfileDao.writeUserProfile(
-      profile.id,
-      UserProfileCompanion(goalCigarettes: drift.Value(goal.cigarettesPerDay)),
-    );
+    await _db.userProfileDao.writeUserProfile(profile.id, details);
   }
 
   /// The one write path for the Smoking window.
