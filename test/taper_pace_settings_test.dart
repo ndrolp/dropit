@@ -71,6 +71,8 @@ void main() {
   ) async {
     await pumpGoalsPage(tester);
 
+    await tester.ensureVisible(find.text('Fast'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Fast'));
     await tester.runAsync(() => Future<void>.delayed(Duration.zero));
     await tester.pumpAndSettle();

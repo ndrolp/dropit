@@ -1256,4 +1256,59 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get goal => 'Dein Ziel';
+
+  @override
+  String get goalDescription =>
+      'Wohin dein Tagesziel führt. Es sinkt nie unter dein Ziel, und eine Änderung erhöht nie ein Tagesziel.';
+
+  @override
+  String get goalQuit => 'Aufhören';
+
+  @override
+  String get goalQuitDescription => 'Bis auf null Zigaretten am Tag reduzieren';
+
+  @override
+  String get goalReduce => 'Reduzieren';
+
+  @override
+  String get goalReduceDescription =>
+      'Bis auf eine selbst gewählte Zahl reduzieren und dort bleiben';
+
+  @override
+  String goalReduceTo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Auf $count am Tag reduzieren',
+      one: 'Auf 1 am Tag reduzieren',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalFewer => 'Weniger';
+
+  @override
+  String get goalMore => 'Mehr';
+
+  @override
+  String get daysAtGoal => 'Tage im Ziel';
+
+  @override
+  String daysAtGoalCount(int count, int goal) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tage mit höchstens $goal am Tag',
+      one: '1 Tag mit höchstens $goal am Tag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get daysAtGoalDescription =>
+      'Geprüfte Tage, an denen du nicht mehr als dein Ziel geraucht hast.';
 }

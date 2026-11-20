@@ -7,6 +7,7 @@ import 'package:dropit/database/database.dart';
 import 'package:dropit/app/theme.dart';
 import 'package:dropit/core/services/plan_notification_service.dart';
 import 'package:dropit/domain/smoking_tracker.dart';
+import 'package:dropit/features/more/components/goal_section.dart';
 import 'package:dropit/features/more/components/taper_pace_section.dart';
 import 'package:dropit/domain/smoking_tracker_provider.dart';
 import 'package:dropit/l10n/app_localizations.dart';
@@ -240,6 +241,8 @@ class _GoalsSettingsPageState extends ConsumerState<GoalsSettingsPage> {
             subtitle: Text(l10n.tapToChange),
             onTap: _pickDate,
           ),
+          const SizedBox(height: 24),
+          const GoalSection(),
           const SizedBox(height: 24),
           const TaperPaceSection(),
           const SizedBox(height: 24),

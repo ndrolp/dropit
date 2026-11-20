@@ -1236,4 +1236,59 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get goal => 'Your goal';
+
+  @override
+  String get goalDescription =>
+      'Where your daily target is heading. It never steps down below your goal, and changing it never raises a target.';
+
+  @override
+  String get goalQuit => 'Quit';
+
+  @override
+  String get goalQuitDescription => 'Taper down to zero cigarettes a day';
+
+  @override
+  String get goalReduce => 'Reduce';
+
+  @override
+  String get goalReduceDescription =>
+      'Taper down to a number you choose, then hold there';
+
+  @override
+  String goalReduceTo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Reduce to $count a day',
+      one: 'Reduce to 1 a day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalFewer => 'Fewer';
+
+  @override
+  String get goalMore => 'More';
+
+  @override
+  String get daysAtGoal => 'Days at goal';
+
+  @override
+  String daysAtGoalCount(int count, int goal) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days at or under $goal a day',
+      one: '1 day at or under $goal a day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get daysAtGoalDescription =>
+      'Fully reviewed days on which you smoked no more than your goal.';
 }

@@ -273,6 +273,18 @@ class SmokingTracker {
     );
   }
 
+  /// Saves the user's Goal on their existing profile; does nothing without
+  /// one. Stored targets stay as they are: the Goal applies from the next
+  /// Daily plan on, and never raises a target (docs/adr/0004).
+  Future<void> changeGoal(Goal goal) async {
+    final profile = await _db.userProfileDao.getLastUserProfile();
+    if (profile == null) return;
+    await _db.userProfileDao.writeUserProfile(
+      profile.id,
+      UserProfileCompanion(goalCigarettes: drift.Value(goal.cigarettesPerDay)),
+    );
+  }
+
   /// The one write path for the Smoking window.
   Future<void> _saveProfile(
     UserProfileCompanion details,
@@ -354,7 +366,7 @@ class SmokingTracker {
   }
 
   /// Today's Daily plan target, tapered from earlier Daily plans at the
-  /// user's Taper pace.
+  /// user's Taper pace toward their Goal.
   Future<int> _taperedTarget(DateTime now) async {
     final profile = await _db.userProfileDao.getLastUserProfile();
     final fagerstrom = await _db.fagerstromResultDao.getLastFagerstromResult();
@@ -363,6 +375,7 @@ class SmokingTracker {
       baseline: _baseline(profile),
       fagerstromScore: fagerstrom?.score,
       pace: TaperPace.fromName(profile?.taperPace),
+      goal: Goal.fromCigarettes(profile?.goalCigarettes),
       previousPlans: [
         // Only plans at the latest target can be part of the run.
         for (final plan in earlier.takeWhile(

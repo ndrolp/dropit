@@ -1246,4 +1246,59 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get goal => 'Sua meta';
+
+  @override
+  String get goalDescription =>
+      'Para onde vai seu objetivo diário. Ele nunca desce abaixo da sua meta, e mudá-la nunca aumenta um objetivo.';
+
+  @override
+  String get goalQuit => 'Parar';
+
+  @override
+  String get goalQuitDescription => 'Diminuir até zero cigarros por dia';
+
+  @override
+  String get goalReduce => 'Reduzir';
+
+  @override
+  String get goalReduceDescription =>
+      'Diminuir até o número que você escolher e se manter nele';
+
+  @override
+  String goalReduceTo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Reduzir para $count por dia',
+      one: 'Reduzir para 1 por dia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalFewer => 'Menos';
+
+  @override
+  String get goalMore => 'Mais';
+
+  @override
+  String get daysAtGoal => 'Dias na meta';
+
+  @override
+  String daysAtGoalCount(int count, int goal) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dias com $goal ou menos por dia',
+      one: '1 dia com $goal ou menos por dia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get daysAtGoalDescription =>
+      'Dias revisados em que você não fumou mais do que sua meta.';
 }

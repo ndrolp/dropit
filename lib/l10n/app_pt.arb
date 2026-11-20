@@ -561,5 +561,17 @@
   "taperPaceGentle": "Suave",
   "taperPaceNormal": "Normal",
   "taperPaceFast": "Rápido",
-  "taperPaceStepsAfter": "{count, plural, =1{Diminui após cada dia dentro da meta} other{Diminui após {count} dias seguidos dentro da meta}}"
+  "taperPaceStepsAfter": "{count, plural, =1{Diminui após cada dia dentro da meta} other{Diminui após {count} dias seguidos dentro da meta}}",
+  "goal": "Sua meta",
+  "goalDescription": "Para onde vai seu objetivo diário. Ele nunca desce abaixo da sua meta, e mudá-la nunca aumenta um objetivo.",
+  "goalQuit": "Parar",
+  "goalQuitDescription": "Diminuir até zero cigarros por dia",
+  "goalReduce": "Reduzir",
+  "goalReduceDescription": "Diminuir até o número que você escolher e se manter nele",
+  "goalReduceTo": "{count, plural, =1{Reduzir para 1 por dia} other{Reduzir para {count} por dia}}",
+  "goalFewer": "Menos",
+  "goalMore": "Mais",
+  "daysAtGoal": "Dias na meta",
+  "daysAtGoalCount": "{count, plural, =1{1 dia com {goal} ou menos por dia} other{{count} dias com {goal} ou menos por dia}}",
+  "daysAtGoalDescription": "Dias revisados em que você não fumou mais do que sua meta."
 }

@@ -9,6 +9,7 @@ import 'package:dropit/domain/watch_database.dart';
 import 'package:dropit/features/dashboard/components/dashboard_savings_card.dart';
 import 'package:dropit/features/dashboard/components/dashboard_insights_card.dart';
 import 'package:dropit/features/dashboard/components/daily_plan_progress_card.dart';
+import 'package:dropit/features/dashboard/components/days_at_goal_card.dart';
 import 'package:dropit/features/dashboard/components/pending_confirmations_card.dart';
 import 'package:dropit/features/dashboard/components/health_progress_card.dart';
 import 'package:dropit/features/dashboard/health_progress.dart';
@@ -105,7 +106,12 @@ class DashboardPage extends ConsumerWidget {
             currencyCode: today.currencyCode,
           ),
           const SizedBox(height: 12),
-          HealthProgressCard(progress: healthProgress),
+          // Health milestones need a zero target, so a Reduce Goal shows
+          // its Days at Goal instead.
+          if (ledger.goal.isQuit)
+            HealthProgressCard(progress: healthProgress)
+          else
+            DaysAtGoalCard(goal: ledger.goal, days: ledger.daysAtGoal),
           const SizedBox(height: 12),
           HealthInspirationCard(
             daysSmokeFree: healthProgress.daysSmokeFree,

@@ -1250,4 +1250,59 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get goal => 'Ton objectif';
+
+  @override
+  String get goalDescription =>
+      'Là où va ton objectif quotidien. Il ne descend jamais sous ton objectif, et le changer n’augmente jamais un objectif.';
+
+  @override
+  String get goalQuit => 'Arrêter';
+
+  @override
+  String get goalQuitDescription => 'Descendre jusqu’à zéro cigarette par jour';
+
+  @override
+  String get goalReduce => 'Réduire';
+
+  @override
+  String get goalReduceDescription =>
+      'Descendre jusqu’au nombre de ton choix, puis s’y tenir';
+
+  @override
+  String goalReduceTo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Réduire à $count par jour',
+      one: 'Réduire à 1 par jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalFewer => 'Moins';
+
+  @override
+  String get goalMore => 'Plus';
+
+  @override
+  String get daysAtGoal => 'Jours dans l’objectif';
+
+  @override
+  String daysAtGoalCount(int count, int goal) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jours à $goal par jour ou moins',
+      one: '1 jour à $goal par jour ou moins',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get daysAtGoalDescription =>
+      'Jours vérifiés où tu n’as pas fumé plus que ton objectif.';
 }

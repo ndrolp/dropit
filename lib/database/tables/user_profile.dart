@@ -17,6 +17,10 @@ class UserProfile extends Table {
 
   /// The Taper pace's name (see TaperPace); unknown names read as normal.
   TextColumn get taperPace => text().withDefault(const Constant('normal'))();
+
+  /// The Goal's N: cigarettes per day to Reduce to, or 0 for Quit (see
+  /// Goal).
+  IntColumn get goalCigarettes => integer().withDefault(const Constant(0))();
   DateTimeColumn get targetDate => dateTime().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }

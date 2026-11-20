@@ -74,6 +74,7 @@ class History {
     DateTime? now,
     int baseline = 10,
     double pricePerPack = 6,
+    int goal = 0,
   }) => buildProgressLedger(
     now: now ?? today.add(const Duration(hours: 12)),
     plans: plans,
@@ -88,6 +89,7 @@ class History {
       firstCigaretteMinute: 8 * 60,
       lastCigaretteMinute: 22 * 60 + 30,
       taperPace: 'normal',
+      goalCigarettes: goal,
       createdAt: today,
     ),
   );
@@ -184,6 +186,15 @@ void main() {
       expect(h.ledger().smokeFreeSince, h.ago(2, 0));
     });
 
+    test('never starts with a Reduce Goal', () {
+      h
+        ..day(3, smoked: 1)
+        ..day(2, target: 0)
+        ..day(0, target: 0);
+
+      expect(h.ledger(goal: 5).smokeFreeSince, isNull);
+    });
+
     test('drives health milestones in full 24-hour periods', () {
       final since = DateTime(2026, 10, 1, 20);
 
@@ -207,6 +218,29 @@ void main() {
         buildHealthProgress(now: since, smokeFreeSince: null).daysSmokeFree,
         isNull,
       );
+    });
+  });
+
+  group('Days at Goal', () {
+    test('count finished, fully resolved days at or under the Goal\'s '
+        'N', () {
+      h
+        ..day(5, target: 6, smoked: 5)
+        ..day(4, target: 6, smoked: 4, unplanned: 2)
+        ..day(3, target: 6, smoked: 5, unplanned: 1)
+        ..day(2, target: 6, smoked: 2, pending: 1)
+        ..day(1, target: 6, smoked: 0, skipped: 6)
+        ..day(0, target: 6, smoked: 1, scheduled: 5);
+
+      expect(h.ledger(goal: 5).daysAtGoal, 2);
+    });
+
+    test('ignore days without a Daily plan', () {
+      h
+        ..day(3, target: 6, smoked: 5)
+        ..day(1, target: 6, smoked: 5);
+
+      expect(h.ledger(goal: 5).daysAtGoal, 2);
     });
   });
 

@@ -561,5 +561,17 @@
   "taperPaceGentle": "Sanft",
   "taperPaceNormal": "Normal",
   "taperPaceFast": "Schnell",
-  "taperPaceStepsAfter": "{count, plural, =1{Sinkt nach jedem Tag im Ziel} other{Sinkt nach {count} Tagen in Folge im Ziel}}"
+  "taperPaceStepsAfter": "{count, plural, =1{Sinkt nach jedem Tag im Ziel} other{Sinkt nach {count} Tagen in Folge im Ziel}}",
+  "goal": "Dein Ziel",
+  "goalDescription": "Wohin dein Tagesziel führt. Es sinkt nie unter dein Ziel, und eine Änderung erhöht nie ein Tagesziel.",
+  "goalQuit": "Aufhören",
+  "goalQuitDescription": "Bis auf null Zigaretten am Tag reduzieren",
+  "goalReduce": "Reduzieren",
+  "goalReduceDescription": "Bis auf eine selbst gewählte Zahl reduzieren und dort bleiben",
+  "goalReduceTo": "{count, plural, =1{Auf 1 am Tag reduzieren} other{Auf {count} am Tag reduzieren}}",
+  "goalFewer": "Weniger",
+  "goalMore": "Mehr",
+  "daysAtGoal": "Tage im Ziel",
+  "daysAtGoalCount": "{count, plural, =1{1 Tag mit höchstens {goal} am Tag} other{{count} Tage mit höchstens {goal} am Tag}}",
+  "daysAtGoalDescription": "Geprüfte Tage, an denen du nicht mehr als dein Ziel geraucht hast."
 }

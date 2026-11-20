@@ -592,5 +592,34 @@
         "type": "int"
       }
     }
-  }
+  },
+  "goal": "Your goal",
+  "goalDescription": "Where your daily target is heading. It never steps down below your goal, and changing it never raises a target.",
+  "goalQuit": "Quit",
+  "goalQuitDescription": "Taper down to zero cigarettes a day",
+  "goalReduce": "Reduce",
+  "goalReduceDescription": "Taper down to a number you choose, then hold there",
+  "goalReduceTo": "{count, plural, =1{Reduce to 1 a day} other{Reduce to {count} a day}}",
+  "@goalReduceTo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalFewer": "Fewer",
+  "goalMore": "More",
+  "daysAtGoal": "Days at goal",
+  "daysAtGoalCount": "{count, plural, =1{1 day at or under {goal} a day} other{{count} days at or under {goal} a day}}",
+  "@daysAtGoalCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "daysAtGoalDescription": "Fully reviewed days on which you smoked no more than your goal."
 }

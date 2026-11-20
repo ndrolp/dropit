@@ -1,3 +1,4 @@
+import 'package:dropit/core/models/daily_plan_taper.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/planned_cigarette.dart';
 
@@ -51,12 +52,13 @@ class DailySmokingRecord {
       : (plannedSmoked / confirmedPlanned * 100).round();
 }
 
-/// The single source of Savings, Smoke-free since and Smoke-free days,
-/// built from the whole history at one instant.
+/// The single source of Savings, Smoke-free since, Smoke-free days and
+/// Days at Goal, built from the whole history at one instant.
 class ProgressLedger {
   ProgressLedger._({
     required this.today,
     required this.pricePerCigarette,
+    required this.goal,
     required this.smokeFreeSince,
     required this._days,
   });
@@ -65,8 +67,12 @@ class ProgressLedger {
   final DateTime today;
   final double pricePerCigarette;
 
-  /// When the user last smoked, but only while on a zero-target Daily plan;
-  /// null otherwise. Health milestones are measured from it.
+  /// The user's Goal.
+  final Goal goal;
+
+  /// When the user last smoked, but only while on a zero-target Daily plan
+  /// with the Quit Goal; null otherwise. Health milestones are measured
+  /// from it.
   final DateTime? smokeFreeSince;
 
   /// Every day from the first Daily plan to [today], in order.
@@ -89,6 +95,18 @@ class ProgressLedger {
       .fold(0, (total, d) => total + d.avoided);
 
   double savings({DateTime? from}) => avoided(from: from) * pricePerCigarette;
+
+  /// Finished, fully resolved days whose Smoking events are at or under
+  /// the [goal]'s N (see **Day at Goal** in GLOSSARY.md). Today is left
+  /// out until it is over, as it can still go over.
+  int get daysAtGoal => _days.values
+      .where(
+        (d) =>
+            d.date.isBefore(today) &&
+            d.fullyResolved &&
+            d.actualSmoked <= goal.cigarettesPerDay,
+      )
+      .length;
 
   /// Consecutive Smoke-free days ending at the most recent one. Today, while
   /// in progress and without a smoke, neither extends nor breaks it.
@@ -131,6 +149,7 @@ ProgressLedger buildProgressLedger({
 }) {
   final today = _dayOf(now);
   final baseline = profile?.cigarettesPerDay ?? 0;
+  final goal = Goal.fromCigarettes(profile?.goalCigarettes);
   final tracked = [
     for (final plan in plans)
       if (!_dayOf(plan.date).isAfter(today)) plan,
@@ -177,7 +196,11 @@ ProgressLedger buildProgressLedger({
     pricePerCigarette: profile == null || profile.cigarettesPerPack == 0
         ? 0
         : profile.pricePerPack / profile.cigarettesPerPack,
-    smokeFreeSince: _smokeFreeSince(tracked, smokingEvents),
+    goal: goal,
+    // A Reduce Goal has no zero-target plan to measure health from.
+    smokeFreeSince: goal.isQuit
+        ? _smokeFreeSince(tracked, smokingEvents)
+        : null,
     days: days,
   );
 }

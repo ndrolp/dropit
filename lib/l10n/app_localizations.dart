@@ -2227,6 +2227,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{Steps down after every on-target day} other{Steps down after {count} on-target days in a row}}'**
   String taperPaceStepsAfter(int count);
+
+  /// No description provided for @goal.
+  ///
+  /// In en, this message translates to:
+  /// **'Your goal'**
+  String get goal;
+
+  /// No description provided for @goalDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Where your daily target is heading. It never steps down below your goal, and changing it never raises a target.'**
+  String get goalDescription;
+
+  /// No description provided for @goalQuit.
+  ///
+  /// In en, this message translates to:
+  /// **'Quit'**
+  String get goalQuit;
+
+  /// No description provided for @goalQuitDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Taper down to zero cigarettes a day'**
+  String get goalQuitDescription;
+
+  /// No description provided for @goalReduce.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduce'**
+  String get goalReduce;
+
+  /// No description provided for @goalReduceDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Taper down to a number you choose, then hold there'**
+  String get goalReduceDescription;
+
+  /// No description provided for @goalReduceTo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Reduce to 1 a day} other{Reduce to {count} a day}}'**
+  String goalReduceTo(int count);
+
+  /// No description provided for @goalFewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer'**
+  String get goalFewer;
+
+  /// No description provided for @goalMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get goalMore;
+
+  /// No description provided for @daysAtGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Days at goal'**
+  String get daysAtGoal;
+
+  /// No description provided for @daysAtGoalCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day at or under {goal} a day} other{{count} days at or under {goal} a day}}'**
+  String daysAtGoalCount(int count, int goal);
+
+  /// No description provided for @daysAtGoalDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Fully reviewed days on which you smoked no more than your goal.'**
+  String get daysAtGoalDescription;
 }
 
 class _AppLocalizationsDelegate

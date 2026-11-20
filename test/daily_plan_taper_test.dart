@@ -175,4 +175,83 @@ void main() {
     expect(TaperPace.fromName(null), TaperPace.normal);
     expect(TaperPace.fromName('sprint'), TaperPace.normal);
   });
+
+  group('Goal', () {
+    test('a Reduce Goal stops the taper at its N', () {
+      expect(
+        taperedTarget(
+          baseline: 20,
+          fagerstromScore: 1,
+          pace: TaperPace.fast,
+          goal: const Goal.reduceTo(5),
+          previousPlans: [day(7)],
+        ),
+        5,
+      );
+      expect(
+        taperedTarget(
+          baseline: 20,
+          fagerstromScore: 1,
+          pace: TaperPace.fast,
+          goal: const Goal.reduceTo(5),
+          previousPlans: [day(5)],
+        ),
+        5,
+      );
+    });
+
+    test('a Reduce Goal floors the first Daily plan too', () {
+      expect(
+        taperedTarget(
+          baseline: 6,
+          fagerstromScore: 1,
+          goal: const Goal.reduceTo(5),
+        ),
+        5,
+      );
+    });
+
+    test('a Reduce Goal above the current target holds it there', () {
+      expect(
+        taperedTarget(
+          baseline: 20,
+          fagerstromScore: 7,
+          pace: TaperPace.fast,
+          goal: const Goal.reduceTo(8),
+          previousPlans: [day(3)],
+        ),
+        3,
+      );
+      expect(
+        taperedTarget(
+          baseline: 4,
+          fagerstromScore: 7,
+          goal: const Goal.reduceTo(8),
+        ),
+        4,
+      );
+    });
+
+    test('Quit tapers to zero', () {
+      expect(
+        taperedTarget(
+          baseline: 20,
+          fagerstromScore: 7,
+          pace: TaperPace.fast,
+          goal: const Goal.quit(),
+          previousPlans: [day(1)],
+        ),
+        0,
+      );
+    });
+
+    test('is stored as its N, zero for Quit', () {
+      expect(Goal.fromCigarettes(0), const Goal.quit());
+      expect(Goal.fromCigarettes(null), const Goal.quit());
+      expect(Goal.fromCigarettes(6), const Goal.reduceTo(6));
+      expect(const Goal.reduceTo(6).cigarettesPerDay, 6);
+      expect(const Goal.quit().isQuit, isTrue);
+      expect(const Goal.reduceTo(6).isQuit, isFalse);
+    });
+  });
 }

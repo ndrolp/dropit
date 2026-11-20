@@ -303,6 +303,55 @@ void main() {
 
         expect(await todayTarget(), 0);
       });
+
+      group('toward the Goal', () {
+        setUp(() => tracker.changeTaperPace(TaperPace.fast));
+
+        test('a Reduce Goal stops the taper at its N', () async {
+          await tracker.changeGoal(const Goal.reduceTo(10));
+          await resolvedDay(1, target: 10);
+
+          expect(await todayTarget(), 10);
+        });
+
+        test('switching from Quit to a higher Reduce Goal holds the current '
+            'target and keeps today\'s', () async {
+          await resolvedDay(1, target: 3);
+          expect(await todayTarget(), 2);
+
+          await tracker.changeGoal(const Goal.reduceTo(8));
+          expect(
+            (await db.dailyPlanDao.getPlanForDay(now))!.targetCigarettes,
+            2,
+          );
+          await tracker.resolveAll([
+            for (final c in await db.plannedCigaretteDao.getForPlanId(
+              (await db.dailyPlanDao.getPlanForDay(now))!.id,
+            ))
+              c.id,
+          ], const Skipped());
+          now = now.add(const Duration(days: 1));
+
+          expect(await todayTarget(), 2);
+        });
+
+        test('switching from Reduce to Quit resumes tapering from the '
+            'current target', () async {
+          await tracker.changeGoal(const Goal.reduceTo(5));
+          await resolvedDay(1, target: 5);
+          expect(await todayTarget(), 5);
+
+          await tracker.changeGoal(const Goal.quit());
+          for (final c in await db.plannedCigaretteDao.getForPlanId(
+            (await db.dailyPlanDao.getPlanForDay(now))!.id,
+          )) {
+            await tracker.resolve(c.id, const Smoked());
+          }
+          now = now.add(const Duration(days: 1));
+
+          expect(await todayTarget(), 4);
+        });
+      });
     });
   });
 
