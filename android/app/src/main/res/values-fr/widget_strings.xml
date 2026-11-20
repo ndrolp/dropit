@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fallbacks and widget-picker texts; the live texts come from the app's .arb files. -->
+<resources>
+    <string name="widget_name">Prochaine cigarette</string>
+    <string name="widget_next_cigarette">Prochaine cigarette</string>
+    <string name="widget_smoked">Fumée</string>
+    <string name="widget_craving">Envie</string>
+    <string name="widget_description">Votre prochaine cigarette, avec Fumée et Envie en un geste</string>
+</resources>

@@ -64,11 +64,13 @@ final router = GoRouter(
               routes: [
                 GoRoute(
                   path: Routes.registerCigarette,
-                  builder: (context, state) => const RegisterCigarettePage(),
+                  builder: (context, state) =>
+                      RegisterCigarettePage.fromUri(state.uri),
                 ),
                 GoRoute(
                   path: Routes.registerCraving,
-                  builder: (context, state) => const RegisterCravingPage(),
+                  builder: (context, state) =>
+                      RegisterCravingPage.fromUri(state.uri),
                 ),
               ],
             ),

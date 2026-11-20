@@ -71,17 +71,6 @@ class DashboardInsightsCard extends StatelessWidget {
                 tone: status.unplanned,
               ),
             ],
-            if (insights.daysUntilTarget != null) ...[
-              const SizedBox(height: 16),
-              _InsightRow(
-                icon: Icons.flag_outlined,
-                title: insights.daysUntilTarget == 0
-                    ? l10n.targetToday
-                    : l10n.daysUntilTarget(insights.daysUntilTarget!),
-                subtitle: l10n.keepProgress,
-                tone: pastels.mint,
-              ),
-            ],
           ],
         ),
       ),

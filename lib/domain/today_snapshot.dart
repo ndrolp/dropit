@@ -1,6 +1,8 @@
+import 'package:dropit/core/models/plan_restart.dart';
 import 'package:dropit/core/models/recovery_allowance.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/planned_cigarette.dart';
+import 'package:dropit/domain/recent_days.dart';
 
 /// Everything the Today and Plan screens show about the current day, read
 /// at one instant. Immutable and read-only: run [SmokingTracker.startDay]
@@ -13,6 +15,8 @@ class TodaySnapshot {
     required this.unplannedSmokes,
     required this.pendingConfirmations,
     required this.profile,
+    this.suggestsPlanRestart = false,
+    this.restartTarget,
   });
 
   final DateTime now;
@@ -29,6 +33,14 @@ class TodaySnapshot {
   /// Pending confirmations from earlier days.
   final int pendingConfirmations;
   final UserProfileData? profile;
+
+  /// Whether to suggest a Plan restart: today is on a zero-target Daily
+  /// plan after enough lapse days, and no restart is stored yet.
+  final bool suggestsPlanRestart;
+
+  /// Tomorrow's target when the user has started a Plan restart today;
+  /// null otherwise.
+  final int? restartTarget;
 
   /// The Daily plan's target; only the taper and the "Smoking window too
   /// short" warning use it. Progress is measured against [planned].
@@ -76,6 +88,9 @@ class TodaySnapshot {
 
 Future<TodaySnapshot> loadTodaySnapshot(AppDatabase db, DateTime now) async {
   final plan = await db.dailyPlanDao.getPlanForDay(now);
+  final restart = await db.dailyPlanDao.getPlanForDay(
+    DateTime(now.year, now.month, now.day + 1),
+  );
   return TodaySnapshot(
     now: now,
     plan: plan,
@@ -86,6 +101,9 @@ Future<TodaySnapshot> loadTodaySnapshot(AppDatabase db, DateTime now) async {
     pendingConfirmations:
         (await db.plannedCigaretteDao.getPendingConfirmations()).length,
     profile: await db.userProfileDao.getLastUserProfile(),
+    restartTarget: restart?.targetCigarettes,
+    suggestsPlanRestart:
+        restart == null && suggestsPlanRestart(await loadRecentDays(db, now)),
   );
 }
 

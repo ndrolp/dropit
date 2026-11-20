@@ -15,6 +15,7 @@ void main() {
         date: start.add(Duration(days: index)),
         status: Status.completed,
         targetCigarettes: 1,
+        restarted: false,
       ),
     );
     final plannedCigarettes = List.generate(
@@ -33,7 +34,7 @@ void main() {
         timestamp: start.add(Duration(days: index, hours: 9)),
         intensity: 6,
         trigger: '',
-        resolved: true,
+        resisted: true,
       ),
     );
 

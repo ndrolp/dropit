@@ -380,17 +380,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recordedTotal => 'Registrados en total';
 
   @override
-  String get targetToday => 'Tu fecha objetivo es hoy';
-
-  @override
-  String daysUntilTarget(int days) {
-    return 'Faltan $days días para tu objetivo';
-  }
-
-  @override
-  String get keepProgress => 'Sigue construyendo tu progreso.';
-
-  @override
   String get reviewPastDays => 'Revisa días anteriores';
 
   @override
@@ -587,11 +576,56 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get resolvedCraving => '¿Pudiste resolverlo?';
+  String get resistedCraving => '¿Lo resististe?';
 
   @override
-  String get resolvedCravingDescription =>
+  String get resistedCravingDescription =>
       'Actívalo si el antojo pasó sin fumar.';
+
+  @override
+  String get cravingPause => 'Hacer una pausa para el antojo';
+
+  @override
+  String get cravingPauseDescription =>
+      'Dos minutos de respiración lenta para dejar pasar las ganas.';
+
+  @override
+  String get cravingPauseTitle => 'Pausa para el antojo';
+
+  @override
+  String get breatheIn => 'Inhala';
+
+  @override
+  String get breatheOut => 'Exhala';
+
+  @override
+  String get cravingPauseTip =>
+      'Un antojo sube y baja como una ola: las ganas suelen pasar en pocos minutos. Bebe un sorbo de agua y sigue respirando despacio.';
+
+  @override
+  String get endPause => 'Terminar pausa';
+
+  @override
+  String get cravingResistedQuestion => '¿Resististe el antojo?';
+
+  @override
+  String get cravingResistedYes => 'Sí, lo resistí';
+
+  @override
+  String get cravingResistedNo => 'No, fumé';
+
+  @override
+  String get cravingNotResistedTitle => '¿Registrar el cigarrillo?';
+
+  @override
+  String get cravingNotResistedDescription =>
+      'Un registro honesto mantiene tu plan al día. Usaremos la hora y el desencadenante del antojo.';
+
+  @override
+  String get recordCigaretteNow => 'Registrar cigarrillo';
+
+  @override
+  String get notNow => 'Ahora no';
 
   @override
   String get saveCraving => 'Guardar antojo';
@@ -620,7 +654,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get goals => 'Objetivos';
 
   @override
-  String get goalsDescription => 'Tu fecha objetivo';
+  String get goalsDescription => 'Dejar o reducir, y a qué ritmo';
 
   @override
   String get preferences => 'Preferencias';
@@ -664,13 +698,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get goalsSettingsDescription =>
-      'Define la fecha objetivo que quieres alcanzar.';
-
-  @override
-  String get noTargetDate => 'Sin fecha objetivo';
-
-  @override
-  String get saveGoal => 'Guardar objetivo';
+      'Elige hacia dónde va tu plan y a qué ritmo.';
 
   @override
   String get remindersSettingsDescription =>
@@ -1179,5 +1207,160 @@ class AppLocalizationsEs extends AppLocalizations {
       one: '1 por revisar',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get taperPace => 'Ritmo de reducción';
+
+  @override
+  String get taperPaceDescription =>
+      'Cuántos días seguidos dentro del objetivo necesitas antes de que baje tu objetivo diario. Un día por encima reinicia la cuenta; los días sin resolver la pausan.';
+
+  @override
+  String get taperPaceGentle => 'Suave';
+
+  @override
+  String get taperPaceNormal => 'Normal';
+
+  @override
+  String get taperPaceFast => 'Rápido';
+
+  @override
+  String taperPaceStepsAfter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Baja tras $count días seguidos dentro del objetivo',
+      one: 'Baja tras cada día dentro del objetivo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get widgetNextCigarette => 'Próximo cigarrillo';
+
+  @override
+  String widgetLeftToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Quedan $count hoy',
+      one: 'Queda 1 hoy',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get widgetDayDone => 'Día completado';
+
+  @override
+  String get widgetDayDoneCaption => 'No quedan cigarrillos planificados hoy';
+
+  @override
+  String get widgetZeroTarget => 'Hoy no hay cigarrillos planificados';
+
+  @override
+  String get widgetZeroTargetCaption => 'El objetivo de hoy es cero';
+
+  @override
+  String get widgetNoPlan => 'Abre Dropit';
+
+  @override
+  String get widgetNoPlanCaption =>
+      'Configura tu plan para ver aquí tu próximo cigarrillo';
+
+  @override
+  String get widgetSmoked => 'Lo fumé';
+
+  @override
+  String get widgetCraving => 'Antojo';
+
+  @override
+  String get goal => 'Tu meta';
+
+  @override
+  String get goalDescription =>
+      'Hacia dónde va tu objetivo diario. Nunca baja de tu meta, y cambiarla nunca sube un objetivo.';
+
+  @override
+  String get goalQuit => 'Dejarlo';
+
+  @override
+  String get goalQuitDescription => 'Bajar hasta cero cigarrillos al día';
+
+  @override
+  String get goalReduce => 'Reducir';
+
+  @override
+  String get goalReduceDescription =>
+      'Bajar hasta el número que elijas y mantenerte ahí';
+
+  @override
+  String goalReduceTo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Reducir a $count al día',
+      one: 'Reducir a 1 al día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalFewer => 'Menos';
+
+  @override
+  String get goalMore => 'Más';
+
+  @override
+  String get daysAtGoal => 'Días en tu meta';
+
+  @override
+  String daysAtGoalCount(int count, int goal) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count días con $goal o menos al día',
+      one: '1 día con $goal o menos al día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get daysAtGoalDescription =>
+      'Días totalmente resueltos en los que no fumaste más que tu meta.';
+
+  @override
+  String get planRestart => 'Reiniciar plan';
+
+  @override
+  String get planRestartSuggestionTitle => '¿Vuelves a fumar casi cada día?';
+
+  @override
+  String get planRestartSuggestion =>
+      'Has fumado varios de los últimos 7 días. Una reducción nueva basada en lo que fumas de verdad puede ser más fácil de seguir.';
+
+  @override
+  String planRestartTomorrow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cigarrillos',
+      one: '1 cigarrillo',
+      zero: 'cero cigarrillos',
+    );
+    return 'Tu plan se reinicia mañana con $_temp0 al día.';
+  }
+
+  @override
+  String planRestartDialogDescription(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cigarrillos',
+      one: '1 cigarrillo',
+      zero: 'cero cigarrillos',
+    );
+    return 'Desde mañana tu objetivo será de $_temp0 al día, tu media de los últimos 7 días. El plan de hoy, tu historial y tu meta no cambian.';
   }
 }

@@ -95,6 +95,14 @@ void main() {
     },
   );
 
+  test('upgrading from before v9 gives profiles the Quit Goal and the '
+      'normal Taper pace', () async {
+    final profile = (await db.userProfileDao.getLastUserProfile())!;
+
+    expect(profile.goalCigarettes, 0);
+    expect(profile.taperPace, 'normal');
+  });
+
   test('drops the minutes-until-first-cigarette column', () async {
     final columns = await db
         .customSelect('PRAGMA table_info(user_profile)')

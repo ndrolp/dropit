@@ -1,5 +1,6 @@
 import 'package:dropit/database/database.dart';
 import 'package:dropit/features/plan/components/cigarette_plan_list.dart';
+import 'package:dropit/features/plan/components/plan_restart_note.dart';
 import 'package:dropit/features/plan/components/plan_summary_card.dart';
 import 'package:dropit/features/plan/plan_edit_action.dart';
 import 'package:dropit/domain/smoking_tracker.dart';
@@ -20,6 +21,7 @@ class _PlanPageState extends ConsumerState<PlanPage> {
   final ScrollController _scrollController = ScrollController();
 
   bool _regenerating = false;
+  bool _restarting = false;
 
   @override
   void dispose() {
@@ -89,6 +91,43 @@ class _PlanPageState extends ConsumerState<PlanPage> {
     }
   }
 
+  /// Starts a Plan restart after the user confirms tomorrow's new target.
+  Future<void> _restartPlan() async {
+    if (_restarting) return;
+    final tracker = ref.read(smokingTrackerProvider);
+    final target = await tracker.planRestartPreview();
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.planRestart),
+        content: Text(l10n.planRestartDialogDescription(target)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.planRestart),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _restarting = true);
+    try {
+      await tracker.restartPlan();
+    } catch (error, stackTrace) {
+      debugPrint('Error restarting plan: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    } finally {
+      if (mounted) setState(() => _restarting = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -115,6 +154,11 @@ class _PlanPageState extends ConsumerState<PlanPage> {
                 ),
               ),
               IconButton(
+                onPressed: _restarting ? null : _restartPlan,
+                tooltip: l10n.planRestart,
+                icon: const Icon(Icons.restart_alt_rounded),
+              ),
+              IconButton(
                 onPressed: _regenerating ? null : _regeneratePlan,
                 tooltip: l10n.regeneratePlan,
                 icon: _regenerating
@@ -135,6 +179,11 @@ class _PlanPageState extends ConsumerState<PlanPage> {
           ),
           const SizedBox(height: 20),
           PlanSummaryCard(today: today),
+          if (today != null &&
+              (today.suggestsPlanRestart || today.restartTarget != null)) ...[
+            const SizedBox(height: 12),
+            PlanRestartNote(today: today, onRestart: _restartPlan),
+          ],
           const SizedBox(height: 12),
           Expanded(
             child: ShaderMask(

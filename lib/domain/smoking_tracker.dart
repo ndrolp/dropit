@@ -1,17 +1,36 @@
 import 'package:drift/drift.dart' as drift;
 import 'package:dropit/core/models/adaptive_plan_scheduler.dart';
 import 'package:dropit/core/models/daily_plan_taper.dart';
+import 'package:dropit/core/models/plan_restart.dart';
 import 'package:dropit/database/tables/daily_plan.dart';
 import 'package:dropit/core/models/recovery_allowance.dart';
 import 'package:dropit/core/models/smoking_window.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/planned_cigarette.dart';
+import 'package:dropit/domain/recent_days.dart';
+import 'package:dropit/domain/today_snapshot.dart';
 import 'package:dropit/domain/trigger.dart';
 
-/// Port for keeping scheduled-cigarette notifications in step with the plan.
-/// Adapters: the flutter_local_notifications one in the app, a fake in tests.
-abstract interface class PlanNotifications {
+/// Port for whatever follows the plan and must be brought in step after a
+/// write. Adapters: scheduled-cigarette notifications and the home-screen
+/// widget in the app (together as [PlanSyncs]), a fake in tests.
+abstract interface class PlanFollower {
   Future<void> sync(AppDatabase database);
+}
+
+/// Several [PlanFollower]s kept in step together, one after another
+/// (notifications and the home-screen widget in the app).
+class PlanSyncs implements PlanFollower {
+  const PlanSyncs(this._all);
+
+  final List<PlanFollower> _all;
+
+  @override
+  Future<void> sync(AppDatabase database) async {
+    for (final sync in _all) {
+      await sync.sync(database);
+    }
+  }
 }
 
 /// A Resolution of one Planned cigarette (see GLOSSARY.md).
@@ -87,19 +106,37 @@ final class SmokeRecorded {
   final bool offerRecovery;
 }
 
+/// How far ahead of a smoke its Next cigarette may be and still be used up.
+const quickSmokeLeeway = Duration(minutes: 30);
+
+/// The Planned cigarette a smoke at [at] uses up: the Next cigarette (the
+/// Scheduled one nearest to [at]) when its planned time has passed or is at
+/// most [quickSmokeLeeway] away. Null means the smoke is an Unplanned smoke,
+/// so smoking at 09:00 never uses up a 13:00 cigarette.
+PlannedCigaretteData? plannedCigaretteForSmoke(
+  List<PlannedCigaretteData> cigarettes,
+  DateTime at,
+) {
+  final next = nearestScheduled(cigarettes, at);
+  if (next == null || next.plannedTime.isAfter(at.add(quickSmokeLeeway))) {
+    return null;
+  }
+  return next;
+}
+
 /// Every write to the smoking record goes through here: starting the day,
 /// Resolutions of Planned cigarettes, Smoking events, Cravings and plan
-/// changes. Each write runs in one transaction and resyncs notifications
-/// afterwards when anything scheduled changed.
+/// changes. Each write runs in one transaction and resyncs its
+/// [PlanFollower] afterwards when anything scheduled changed.
 class SmokingTracker {
   SmokingTracker(
     this._db, {
-    required this._notifications,
+    required this._follower,
     this._clock = DateTime.now,
   });
 
   final AppDatabase _db;
-  final PlanNotifications _notifications;
+  final PlanFollower _follower;
   final DateTime Function() _clock;
 
   /// Throws [ResolutionRejected] when the Resolution is not allowed.
@@ -117,7 +154,7 @@ class SmokingTracker {
         await _resolveOne(id, resolution, now);
       }
     });
-    await _notifications.sync(_db);
+    await _follower.sync(_db);
   }
 
   Future<SmokeRecorded> recordSmoke({
@@ -137,21 +174,40 @@ class SmokingTracker {
         notes: drift.Value(notes),
       ),
     );
-    await _notifications.sync(_db);
+    await _follower.sync(_db);
     return SmokeRecorded(offerRecovery: offerRecovery);
+  }
+
+  /// A quick "Smoked now" from any entry point without a form (widget,
+  /// shortcut). Uses up the Planned cigarette [plannedCigaretteForSmoke]
+  /// picks, or records an Unplanned smoke when none is near.
+  Future<SmokeRecorded> smokeNow({Trigger? trigger, String notes = ''}) async {
+    final now = _clock();
+    final plan = await _db.dailyPlanDao.getPlanForDay(now);
+    final planned = plan == null
+        ? null
+        : plannedCigaretteForSmoke(
+            await _db.plannedCigaretteDao.getForPlanId(plan.id),
+            now,
+          );
+    if (planned == null) {
+      return recordSmoke(at: now, trigger: trigger, notes: notes);
+    }
+    await resolve(planned.id, Smoked(at: now, trigger: trigger, notes: notes));
+    return const SmokeRecorded(offerRecovery: false);
   }
 
   Future<void> recordCraving({
     required DateTime at,
     required int intensity,
     Trigger? trigger,
-    bool resolved = false,
+    bool resisted = false,
   }) => _db.cravingEventsDao.insertCravingEvent(
     CravingEventCompanion(
       timestamp: drift.Value(at),
       intensity: drift.Value(intensity),
       trigger: drift.Value(trigger?.key ?? ''),
-      resolved: drift.Value(resolved),
+      resisted: drift.Value(resisted),
     ),
   );
 
@@ -166,7 +222,7 @@ class SmokingTracker {
     final created =
         await _db.dailyPlanDao.getPlanForDay(now) == null &&
         await _createTodayPlan(now);
-    if (marked > 0 || created) await _notifications.sync(_db);
+    if (marked > 0 || created) await _follower.sync(_db);
   }
 
   /// Reschedules today's remaining Scheduled cigarettes from now on, keeping
@@ -175,7 +231,7 @@ class SmokingTracker {
     final now = _clock();
     final plan = await _db.dailyPlanDao.getPlanForDay(now);
     if (plan == null) {
-      if (await _createTodayPlan(now)) await _notifications.sync(_db);
+      if (await _createTodayPlan(now)) await _follower.sync(_db);
       return;
     }
     final cigarettes = await _db.plannedCigaretteDao.getForPlanId(plan.id);
@@ -203,7 +259,7 @@ class SmokingTracker {
       }
       await _insertSlots(plan.id, schedule.slots);
     });
-    await _notifications.sync(_db);
+    await _follower.sync(_db);
   }
 
   /// Saves the user's profile [details] with their Smoking window in one
@@ -223,6 +279,27 @@ class SmokingTracker {
     window,
     createIfMissing: false,
   );
+
+  /// Saves the user's Taper pace on their existing profile; does nothing
+  /// without one. It applies from the next Daily plan on.
+  Future<void> changeTaperPace(TaperPace pace) => _writeExistingProfile(
+    UserProfileCompanion(taperPace: drift.Value(pace.name)),
+  );
+
+  /// Saves the user's Goal on their existing profile; does nothing without
+  /// one. Stored targets stay as they are: the Goal applies from the next
+  /// Daily plan on, and never raises a target (docs/adr/0004).
+  Future<void> changeGoal(Goal goal) => _writeExistingProfile(
+    UserProfileCompanion(goalCigarettes: drift.Value(goal.cigarettesPerDay)),
+  );
+
+  /// Writes [details] onto the user's existing profile; does nothing
+  /// without one.
+  Future<void> _writeExistingProfile(UserProfileCompanion details) async {
+    final profile = await _db.userProfileDao.getLastUserProfile();
+    if (profile == null) return;
+    await _db.userProfileDao.writeUserProfile(profile.id, details);
+  }
 
   /// The one write path for the Smoking window.
   Future<void> _saveProfile(
@@ -279,8 +356,48 @@ class SmokingTracker {
       }
       return times.length;
     });
-    if (created > 0) await _notifications.sync(_db);
+    if (created > 0) await _follower.sync(_db);
     return created;
+  }
+
+  /// The target a Plan restart started now would give tomorrow's Daily
+  /// plan (see [planRestartTarget] in plan_restart.dart).
+  Future<int> planRestartPreview() async {
+    final now = _clock();
+    final profile = await _db.userProfileDao.getLastUserProfile();
+    return planRestartTarget(
+      lastDays: await loadRecentDays(
+        _db,
+        DateTime(now.year, now.month, now.day - 1),
+      ),
+      baseline: _baseline(profile),
+      goal: Goal.fromCigarettes(profile?.goalCigarettes),
+    );
+  }
+
+  /// Starts a Plan restart (docs/adr/0004): stores tomorrow's Daily plan
+  /// now, at [planRestartPreview]'s target and marked as restarted, so the
+  /// taper carries on from it as the latest stored target and its On-target
+  /// run starts there, even at the previous target.
+  /// Today's Daily plan and all history stay as they are. Restarting again
+  /// before tomorrow replaces the stored plan. Returns the new target.
+  Future<int> restartPlan() async {
+    final now = _clock();
+    final tomorrow = DateTime(now.year, now.month, now.day + 1);
+    final target = await planRestartPreview();
+    final schedule = await _schedule(tomorrow, targetCigarettes: target);
+    await _db.transaction(() async {
+      final stored = await _db.dailyPlanDao.getPlanForDay(tomorrow);
+      if (stored != null) {
+        for (final c in await _db.plannedCigaretteDao.getForPlanId(stored.id)) {
+          await _db.plannedCigaretteDao.deletePlannedCigarette(c.id);
+        }
+        await _db.dailyPlanDao.deleteDailyPlan(stored.id);
+      }
+      await _insertPlan(tomorrow, schedule, restarted: true);
+    });
+    await _follower.sync(_db);
+    return target;
   }
 
   /// Returns whether this call created the plan; a concurrent caller that
@@ -292,32 +409,53 @@ class SmokingTracker {
     );
     return _db.transaction(() async {
       if (await _db.dailyPlanDao.getPlanForDay(now) != null) return false;
-      final planId = await _db.dailyPlanDao.insertDailyPlan(
-        DailyPlanCompanion(
-          date: drift.Value(now),
-          status: const drift.Value(Status.inProgress),
-          targetCigarettes: drift.Value(schedule.targetCigarettes),
-        ),
-      );
-      await _insertSlots(planId, schedule.slots);
+      await _insertPlan(now, schedule);
       return true;
     });
   }
 
-  /// Today's Daily plan target, tapered from the previous Daily plan.
+  Future<void> _insertPlan(
+    DateTime day,
+    AdaptivePlanSchedule schedule, {
+    bool restarted = false,
+  }) async {
+    final planId = await _db.dailyPlanDao.insertDailyPlan(
+      DailyPlanCompanion(
+        date: drift.Value(day),
+        status: const drift.Value(Status.inProgress),
+        targetCigarettes: drift.Value(schedule.targetCigarettes),
+        restarted: drift.Value(restarted),
+      ),
+    );
+    await _insertSlots(planId, schedule.slots);
+  }
+
+  /// Today's Daily plan target, tapered from earlier Daily plans at the
+  /// user's Taper pace toward their Goal.
   Future<int> _taperedTarget(DateTime now) async {
     final profile = await _db.userProfileDao.getLastUserProfile();
     final fagerstrom = await _db.fagerstromResultDao.getLastFagerstromResult();
-    final previous = await _db.dailyPlanDao.getLatestPlanBefore(now);
+    final earlier = await _db.dailyPlanDao.getPlansBefore(now);
     return taperedTarget(
       baseline: _baseline(profile),
       fagerstromScore: fagerstrom?.score,
-      previousPlan: previous == null
-          ? null
-          : PreviousDailyPlan(
-              target: previous.targetCigarettes,
-              smoked: await _db.smokingEventDao.countOnDay(previous.date),
-            ),
+      pace: TaperPace.fromName(profile?.taperPace),
+      goal: Goal.fromCigarettes(profile?.goalCigarettes),
+      previousPlans: [
+        // Only these plans can be part of the run; skip reading the rest.
+        for (final plan in plansInCurrentRun(
+          earlier,
+          targetOf: (p) => p.targetCigarettes,
+          restartedOf: (p) => p.restarted,
+        ))
+          PreviousDailyPlan(
+            target: plan.targetCigarettes,
+            smoked: await _db.smokingEventDao.countOnDay(plan.date),
+            resolved: !(await _db.plannedCigaretteDao.getForPlanId(plan.id))
+                .any((c) => c.status == CigaretteStatus.pendingConfirmation),
+            restarted: plan.restarted,
+          ),
+      ],
     );
   }
 

@@ -1,6 +1,7 @@
 import 'package:drift/native.dart';
 import 'package:dropit/app/locale.dart';
 import 'package:dropit/app/theme.dart';
+import 'package:dropit/core/models/daily_plan_taper.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/domain/smoking_tracker.dart';
 import 'package:dropit/features/user_data/components/user_data_recollection_section.dart';
@@ -10,7 +11,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class _NoNotifications implements PlanNotifications {
+class _NoFollower implements PlanFollower {
   @override
   Future<void> sync(AppDatabase database) async {}
 }
@@ -82,7 +83,12 @@ void main() {
   }
 
   Future<void> tapContinue(WidgetTester tester) async {
-    await tester.ensureVisible(find.text('Continue'));
+    await tester.scrollUntilVisible(
+      find.text('Continue'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Continue'));
     await tester.runAsync(() => Future<void>.delayed(Duration.zero));
     await tester.pumpAndSettle();
@@ -133,7 +139,7 @@ void main() {
     final cigarettes = await tester.runAsync(() async {
       await SmokingTracker(
         database,
-        notifications: _NoNotifications(),
+        follower: _NoFollower(),
         clock: () => tomorrow,
       ).startDay();
       final plan = (await database.dailyPlanDao.getPlanForDay(tomorrow))!;
@@ -152,5 +158,49 @@ void main() {
         ),
       ),
     );
+  });
+
+  Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
+    await tester.scrollUntilVisible(
+      finder,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
+  }
+
+  Future<Goal> savedGoal(WidgetTester tester) async => Goal.fromCigarettes(
+    (await tester.runAsync(database.userProfileDao.getLastUserProfile))!
+        .goalCigarettes,
+  );
+
+  testWidgets('asks for the Goal, saving Quit by default', (tester) async {
+    await pumpSection(tester);
+    await fillProfile(tester);
+
+    await tester.scrollUntilVisible(
+      find.text('Your goal'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Your goal'), findsOneWidget);
+    await tapContinue(tester);
+
+    expect(nextPressed, 1);
+    expect(await savedGoal(tester), const Goal.quit());
+  });
+
+  testWidgets('saves a chosen Reduce Goal with the profile', (tester) async {
+    await pumpSection(tester);
+    await fillProfile(tester);
+
+    await tapAndSettle(tester, find.text('Reduce'));
+    await tapAndSettle(tester, find.byTooltip('More'));
+    await tapContinue(tester);
+
+    expect(nextPressed, 1);
+    expect(await savedGoal(tester), const Goal.reduceTo(6));
   });
 }

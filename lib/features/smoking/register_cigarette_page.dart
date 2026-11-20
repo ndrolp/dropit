@@ -14,7 +14,35 @@ import 'package:go_router/go_router.dart';
 import 'package:dropit/l10n/app_localizations.dart';
 
 class RegisterCigarettePage extends ConsumerStatefulWidget {
-  const RegisterCigarettePage({super.key});
+  const RegisterCigarettePage({super.key, this.at, this.trigger});
+
+  /// Reads a prefill written by [location] (e.g. from a Craving that was
+  /// not Resisted); unknown or malformed values are ignored.
+  factory RegisterCigarettePage.fromUri(Uri uri) {
+    final params = uri.queryParameters;
+    return RegisterCigarettePage(
+      at: DateTime.tryParse(params['at'] ?? ''),
+      trigger: Trigger.fromKey(params['trigger'] ?? ''),
+    );
+  }
+
+  /// Where to record a Smoking event prefilled with [at] and [trigger].
+  static String location({
+    required DateTime at,
+    Trigger? trigger,
+    String? returnTo,
+  }) => Uri(
+    path: Routes.nestedRegisterCigarette,
+    queryParameters: {
+      'at': at.toIso8601String(),
+      'trigger': ?trigger?.key,
+      'returnTo': ?returnTo,
+    },
+  ).toString();
+
+  /// When the cigarette was smoked; now when null.
+  final DateTime? at;
+  final Trigger? trigger;
 
   @override
   ConsumerState<RegisterCigarettePage> createState() =>
@@ -22,11 +50,11 @@ class RegisterCigarettePage extends ConsumerStatefulWidget {
 }
 
 class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
-  DateTime _selectedDateTime = DateTime.now();
+  late DateTime _selectedDateTime = widget.at ?? DateTime.now();
   bool _planned = true;
   bool _saving = false;
   bool _loadingPlannedCigarettes = true;
-  Trigger? _selectedTrigger;
+  late Trigger? _selectedTrigger = widget.trigger;
   List<PlannedCigaretteData> _pendingCigarettes = [];
   PlannedCigaretteData? _selectedPlannedCigarette;
 
@@ -123,10 +151,12 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
       return;
     }
 
+    final selected = plannedCigaretteForSmoke(pending, selectionTime);
     setState(() {
       _loadingPlannedCigarettes = false;
       _pendingCigarettes = pending;
-      _selectedPlannedCigarette = nearestScheduled(pending, selectionTime);
+      _selectedPlannedCigarette = selected;
+      _planned = selected != null;
     });
   }
 

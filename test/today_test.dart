@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart' as drift;
 import 'package:drift/native.dart';
+import 'package:dropit/core/models/daily_plan_taper.dart';
 import 'package:dropit/core/models/planner_advice.dart';
 import 'package:dropit/core/models/smoking_window.dart';
 import 'package:dropit/database/database.dart';
@@ -9,7 +10,7 @@ import 'package:dropit/domain/smoking_tracker.dart';
 import 'package:dropit/domain/today_snapshot.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class RecordingNotifications implements PlanNotifications {
+class RecordingFollower implements PlanFollower {
   int syncs = 0;
 
   @override
@@ -18,19 +19,15 @@ class RecordingNotifications implements PlanNotifications {
 
 void main() {
   late AppDatabase db;
-  late RecordingNotifications notifications;
+  late RecordingFollower notifications;
   late DateTime now;
   late SmokingTracker tracker;
 
   setUp(() {
     db = AppDatabase(NativeDatabase.memory());
-    notifications = RecordingNotifications();
+    notifications = RecordingFollower();
     now = DateTime(2026, 10, 1, 9);
-    tracker = SmokingTracker(
-      db,
-      notifications: notifications,
-      clock: () => now,
-    );
+    tracker = SmokingTracker(db, follower: notifications, clock: () => now);
   });
   tearDown(() => db.close());
 
@@ -150,8 +147,94 @@ void main() {
         expect(await todayTarget(), 19);
       });
 
+      /// A fully resolved Daily plan [daysAgo] days back on which
+      /// [smoked] Smoking events fell.
+      Future<int> resolvedDay(
+        int daysAgo, {
+        int target = 10,
+        int? smoked,
+      }) async {
+        final day = now.subtract(Duration(days: daysAgo)).copyWith(hour: 8);
+        final id = await plan(day, target: target);
+        for (var i = 0; i < (smoked ?? target); i++) {
+          await tracker.recordSmoke(at: day.add(Duration(minutes: i)));
+        }
+        return id;
+      }
+
+      test('by default steps down only after 3 On-target days in a '
+          'row', () async {
+        await resolvedDay(3);
+        await resolvedDay(2, smoked: 4);
+        expect(await todayTarget(), 10);
+      });
+
+      test('by default steps down after 3 On-target days in a row', () async {
+        await resolvedDay(3);
+        await resolvedDay(2, smoked: 4);
+        await resolvedDay(1);
+        expect(await todayTarget(), 9);
+      });
+
+      Future<void> unresolvedDay(int daysAgo) async {
+        final id = await resolvedDay(daysAgo, smoked: 12);
+        await cigarette(
+          id,
+          CigaretteStatus.pendingConfirmation,
+          now.subtract(Duration(days: daysAgo)),
+        );
+      }
+
+      test('a day with open Pending confirmations does not count', () async {
+        await resolvedDay(3);
+        await resolvedDay(2);
+        await unresolvedDay(1);
+        expect(await todayTarget(), 10);
+      });
+
+      test('a day with open Pending confirmations does not reset the '
+          'run', () async {
+        await resolvedDay(4);
+        await resolvedDay(3);
+        await unresolvedDay(2);
+        await resolvedDay(1);
+        expect(await todayTarget(), 9);
+      });
+
+      /// A day [daysAgo] back with no Daily plan, on which the user smoked
+      /// well over any target.
+      Future<void> dayWithoutPlan(int daysAgo) async {
+        final day = now.subtract(Duration(days: daysAgo)).copyWith(hour: 8);
+        for (var i = 0; i < 25; i++) {
+          await tracker.recordSmoke(at: day.add(Duration(minutes: i)));
+        }
+      }
+
+      test('a day with no Daily plan does not count', () async {
+        await resolvedDay(3);
+        await resolvedDay(2);
+        await dayWithoutPlan(1);
+        expect(await todayTarget(), 10);
+      });
+
+      test('a day with no Daily plan does not reset the run', () async {
+        await resolvedDay(4);
+        await resolvedDay(3);
+        await dayWithoutPlan(2);
+        await resolvedDay(1);
+        expect(await todayTarget(), 9);
+      });
+
+      test('a chosen fast Taper pace steps down after each On-target '
+          'day', () async {
+        await tracker.changeTaperPace(TaperPace.fast);
+        await resolvedDay(1);
+        expect(await todayTarget(), 9);
+      });
+
       test('a gap of days without plans takes one step from the last '
           'plan', () async {
+        await tracker.changeTaperPace(TaperPace.fast);
         final lastPlanDay = now.subtract(const Duration(days: 4));
         await plan(lastPlanDay, target: 10);
         for (var i = 0; i < 10; i++) {
@@ -179,6 +262,7 @@ void main() {
 
       test('keeps the tapered target when the Smoking window fits fewer, '
           'and tapers the next day from it', () async {
+        await tracker.changeTaperPace(TaperPace.fast);
         await tracker.changeSmokingWindow(
           const SmokingWindow(firstMinute: 18 * 60, lastMinute: 21 * 60),
         );
@@ -196,6 +280,9 @@ void main() {
           DateTime(2026, 10, 1, 20, 30),
           DateTime(2026, 10, 1, 21),
         ]);
+        for (final c in placed) {
+          await tracker.resolve(c.id, const Skipped());
+        }
 
         now = now.add(const Duration(days: 1));
         expect(await todayTarget(), 18);
@@ -203,6 +290,7 @@ void main() {
 
       test('a Fagerström change applies from the next step on, not to past '
           'steps', () async {
+        await tracker.changeTaperPace(TaperPace.fast);
         await plan(now.subtract(const Duration(days: 2)), target: 19);
         await plan(now.subtract(const Duration(days: 1)), target: 18);
         await db.fagerstromResultDao.insertFagerstromResult(
@@ -220,7 +308,7 @@ void main() {
         final planId = await plan(yesterday, target: 0);
         await SmokingTracker(
           db,
-          notifications: notifications,
+          follower: notifications,
           clock: () => yesterday,
         ).addRecoveryAllowance();
         for (final c in await db.plannedCigaretteDao.getForPlanId(planId)) {
@@ -234,6 +322,55 @@ void main() {
         await plan(now.subtract(const Duration(days: 1)), target: 0);
 
         expect(await todayTarget(), 0);
+      });
+
+      group('toward the Goal', () {
+        setUp(() => tracker.changeTaperPace(TaperPace.fast));
+
+        test('a Reduce Goal stops the taper at its N', () async {
+          await tracker.changeGoal(const Goal.reduceTo(10));
+          await resolvedDay(1, target: 10);
+
+          expect(await todayTarget(), 10);
+        });
+
+        test('switching from Quit to a higher Reduce Goal holds the current '
+            'target and keeps today\'s', () async {
+          await resolvedDay(1, target: 3);
+          expect(await todayTarget(), 2);
+
+          await tracker.changeGoal(const Goal.reduceTo(8));
+          expect(
+            (await db.dailyPlanDao.getPlanForDay(now))!.targetCigarettes,
+            2,
+          );
+          await tracker.resolveAll([
+            for (final c in await db.plannedCigaretteDao.getForPlanId(
+              (await db.dailyPlanDao.getPlanForDay(now))!.id,
+            ))
+              c.id,
+          ], const Skipped());
+          now = now.add(const Duration(days: 1));
+
+          expect(await todayTarget(), 2);
+        });
+
+        test('switching from Reduce to Quit resumes tapering from the '
+            'current target', () async {
+          await tracker.changeGoal(const Goal.reduceTo(5));
+          await resolvedDay(1, target: 5);
+          expect(await todayTarget(), 5);
+
+          await tracker.changeGoal(const Goal.quit());
+          for (final c in await db.plannedCigaretteDao.getForPlanId(
+            (await db.dailyPlanDao.getPlanForDay(now))!.id,
+          )) {
+            await tracker.resolve(c.id, const Smoked());
+          }
+          now = now.add(const Duration(days: 1));
+
+          expect(await todayTarget(), 4);
+        });
       });
     });
   });

@@ -10,7 +10,7 @@ import 'package:dropit/domain/smoking_tracker.dart';
 import 'package:dropit/domain/trigger.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class RecordingNotifications implements PlanNotifications {
+class RecordingFollower implements PlanFollower {
   int syncs = 0;
 
   @override
@@ -23,7 +23,7 @@ void main() {
   final now = DateTime(today.year, today.month, today.day, 12);
 
   late AppDatabase db;
-  late RecordingNotifications notifications;
+  late RecordingFollower notifications;
   late SmokingTracker tracker;
   late int planId;
 
@@ -41,12 +41,8 @@ void main() {
 
   setUp(() async {
     db = AppDatabase(NativeDatabase.memory());
-    notifications = RecordingNotifications();
-    tracker = SmokingTracker(
-      db,
-      notifications: notifications,
-      clock: () => now,
-    );
+    notifications = RecordingFollower();
+    tracker = SmokingTracker(db, follower: notifications, clock: () => now);
     planId = await db.dailyPlanDao.insertDailyPlan(
       DailyPlanCompanion.insert(
         date: drift.Value(now),
@@ -326,7 +322,7 @@ void main() {
       await db.dailyPlanDao.updateDailyPlan(plan.copyWith(targetCigarettes: 0));
       tracker = SmokingTracker(
         db,
-        notifications: notifications,
+        follower: notifications,
         clock: () => now.copyWith(hour: 10),
       );
       await tracker.recordSmoke(at: now.copyWith(hour: 9));
@@ -353,7 +349,7 @@ void main() {
       );
       tracker = SmokingTracker(
         db,
-        notifications: notifications,
+        follower: notifications,
         clock: () => now.copyWith(hour: 10),
       );
 
@@ -377,7 +373,7 @@ void main() {
       );
       tracker = SmokingTracker(
         db,
-        notifications: notifications,
+        follower: notifications,
         clock: () => now.copyWith(hour: 10),
       );
 
@@ -396,7 +392,7 @@ void main() {
       final lapse = now.copyWith(hour: 9, minute: 40);
       tracker = SmokingTracker(
         db,
-        notifications: notifications,
+        follower: notifications,
         clock: () => now.copyWith(hour: 10),
       );
       await tracker.recordSmoke(at: lapse);
@@ -419,7 +415,7 @@ void main() {
         );
         SmokingTracker at(int hour) => SmokingTracker(
           db,
-          notifications: notifications,
+          follower: notifications,
           clock: () => now.copyWith(hour: hour, minute: 0),
         );
         expect(await at(10).addRecoveryAllowance(), 3);
@@ -457,7 +453,7 @@ void main() {
         );
 
     SmokingTracker at(DateTime time) =>
-        SmokingTracker(db, notifications: notifications, clock: () => time);
+        SmokingTracker(db, follower: notifications, clock: () => time);
 
     Future<List<PlannedCigaretteData>> scheduledToday() async => [
       for (final c in await db.plannedCigaretteDao.getForPlanId(planId))
@@ -607,5 +603,101 @@ void main() {
     expect(craving.intensity, 7);
     expect(craving.trigger, 'stress');
     expect(craving.timestamp, now);
+  });
+
+  test('recordCraving stores whether the Craving was Resisted', () async {
+    await tracker.recordCraving(at: now, intensity: 4, resisted: true);
+    await tracker.recordCraving(at: now, intensity: 6);
+
+    final cravings = await db.cravingEventsDao.getAllCravingEvents();
+    expect(cravings.map((c) => c.resisted), [true, false]);
+  });
+
+  group('smokeNow', () {
+    test(
+      'records an Unplanned smoke when the Next cigarette is hours away',
+      () async {
+        final next = await cigarette(
+          CigaretteStatus.scheduled,
+          now.add(const Duration(hours: 4)),
+        );
+
+        await tracker.smokeNow(trigger: Trigger.stress, notes: 'n');
+
+        expect((await reload(next)).status, CigaretteStatus.scheduled);
+        final event = (await db.smokingEventDao.getAllSmokingEvents()).single;
+        expect(event.planned, isFalse);
+        expect(event.timestamp, now);
+        expect(event.trigger, 'stress');
+        expect(event.notes, 'n');
+      },
+    );
+
+    test(
+      'resolves the Next cigarette as Smoked when it is 30 minutes away',
+      () async {
+        final next = await cigarette(
+          CigaretteStatus.scheduled,
+          now.add(const Duration(minutes: 30)),
+        );
+
+        await tracker.smokeNow();
+
+        final smoked = await reload(next);
+        expect(smoked.status, CigaretteStatus.smoked);
+        expect(smoked.actualTime, now);
+        final event = (await db.smokingEventDao.getAllSmokingEvents()).single;
+        expect(event.plannedCigaretteId, next);
+      },
+    );
+
+    test('records an Unplanned smoke when the Next cigarette is 31 minutes '
+        'away', () async {
+      final next = await cigarette(
+        CigaretteStatus.scheduled,
+        now.add(const Duration(minutes: 31)),
+      );
+
+      await tracker.smokeNow();
+
+      expect((await reload(next)).status, CigaretteStatus.scheduled);
+      expect(
+        (await db.smokingEventDao.getAllSmokingEvents()).single.planned,
+        isFalse,
+      );
+    });
+
+    test('resolves a Next cigarette whose planned time has passed', () async {
+      final passed = await cigarette(
+        CigaretteStatus.scheduled,
+        now.subtract(const Duration(hours: 2)),
+      );
+      final later = await cigarette(
+        CigaretteStatus.scheduled,
+        now.add(const Duration(hours: 3)),
+      );
+
+      await tracker.smokeNow();
+
+      final smoked = await reload(passed);
+      expect(smoked.status, CigaretteStatus.smoked);
+      expect(smoked.actualTime, now);
+      expect((await reload(later)).status, CigaretteStatus.scheduled);
+    });
+
+    test(
+      'ignores resolved cigarettes when finding the Next cigarette',
+      () async {
+        final skipped = await cigarette(CigaretteStatus.skipped, now);
+
+        await tracker.smokeNow();
+
+        expect((await reload(skipped)).status, CigaretteStatus.skipped);
+        expect(
+          (await db.smokingEventDao.getAllSmokingEvents()).single.planned,
+          isFalse,
+        );
+      },
+    );
   });
 }

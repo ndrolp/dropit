@@ -2,6 +2,8 @@ import 'package:dropit/app/theme.dart';
 import 'package:dropit/core/components/tone_badge.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:dropit/core/components/custom_text_field.dart';
+import 'package:dropit/core/components/goal_picker.dart';
+import 'package:dropit/core/models/daily_plan_taper.dart';
 import 'package:dropit/core/components/smoking_window_editor.dart';
 import 'package:dropit/core/models/currency.dart';
 import 'package:dropit/core/models/smoking_window.dart';
@@ -29,6 +31,7 @@ class _UserDataRecollectionSectionState
   final cigarettesPerPackController = TextEditingController();
   String _currencyCode = 'EUR';
   SmokingWindow _window = SmokingWindow.defaultWindow;
+  Goal _goal = const Goal.quit();
 
   @override
   void dispose() {
@@ -93,6 +96,11 @@ class _UserDataRecollectionSectionState
           onChanged: (window) => setState(() => _window = window),
         ),
         const SizedBox(height: 28),
+        GoalPicker(
+          goal: _goal,
+          onChanged: (goal) => setState(() => _goal = goal),
+        ),
+        const SizedBox(height: 28),
         FilledButton(
           onPressed: () async {
             final messenger = ScaffoldMessenger.of(context);
@@ -128,6 +136,7 @@ class _UserDataRecollectionSectionState
                       pricePerPack: drift.Value(pricePerPack),
                       currencyCode: drift.Value(_currencyCode),
                       cigarettesPerPack: drift.Value(cigarettesPerPack),
+                      goalCigarettes: drift.Value(_goal.cigarettesPerDay),
                     ),
                     window: _window,
                   );

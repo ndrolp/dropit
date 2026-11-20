@@ -21,6 +21,7 @@ void main() {
             date: today,
             status: Status.inProgress,
             targetCigarettes: 3,
+            restarted: false,
           ),
         ],
         plannedCigarettes: [
@@ -73,6 +74,7 @@ void main() {
           date: today,
           status: Status.inProgress,
           targetCigarettes: 3,
+          restarted: false,
         ),
       ],
       plannedCigarettes: [
@@ -113,6 +115,7 @@ void main() {
           date: today.subtract(const Duration(days: 7)),
           status: Status.completed,
           targetCigarettes: 10,
+          restarted: false,
         ),
       ],
       plannedCigarettes: const [],
@@ -134,6 +137,7 @@ void main() {
           date: today,
           status: Status.inProgress,
           targetCigarettes: 2,
+          restarted: false,
         ),
       ],
       plannedCigarettes: [

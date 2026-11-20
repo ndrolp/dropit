@@ -20,6 +20,7 @@ void main() {
       date: now,
       status: Status.inProgress,
       targetCigarettes: 12,
+      restarted: false,
     ),
     cigarettes: [
       for (var i = 0; i < 12; i++)
@@ -113,7 +114,6 @@ void main() {
                   pendingAdvice: 'Intenta omitirlo y espera 10 minutos.',
                   topUnplannedTrigger: Trigger.social,
                   totalUnplanned: 12,
-                  daysUntilTarget: 15,
                 ),
               ),
             ),

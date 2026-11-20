@@ -35,13 +35,11 @@ void main() {
           notes: '',
         ),
       ],
-      targetDate: DateTime(2026, 10, 6),
     );
 
     expect(insights.pendingTime, DateTime(2026, 10, 1, 9));
     expect(insights.pendingAdvice, 'Espera 10 minutos.');
     expect(insights.totalUnplanned, 2);
     expect(insights.topUnplannedTrigger, Trigger.stress);
-    expect(insights.daysUntilTarget, 5);
   });
 }

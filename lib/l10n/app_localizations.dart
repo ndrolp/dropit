@@ -746,24 +746,6 @@ abstract class AppLocalizations {
   /// **'Recorded in total'**
   String get recordedTotal;
 
-  /// No description provided for @targetToday.
-  ///
-  /// In en, this message translates to:
-  /// **'Your target date is today'**
-  String get targetToday;
-
-  /// No description provided for @daysUntilTarget.
-  ///
-  /// In en, this message translates to:
-  /// **'{days} days until your target'**
-  String daysUntilTarget(int days);
-
-  /// No description provided for @keepProgress.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep building your progress.'**
-  String get keepProgress;
-
   /// No description provided for @reviewPastDays.
   ///
   /// In en, this message translates to:
@@ -1094,17 +1076,101 @@ abstract class AppLocalizations {
   /// **'Intensity: {value}/10'**
   String intensity(int value);
 
-  /// No description provided for @resolvedCraving.
+  /// No description provided for @resistedCraving.
   ///
   /// In en, this message translates to:
-  /// **'Could you resolve it?'**
-  String get resolvedCraving;
+  /// **'Did you resist it?'**
+  String get resistedCraving;
 
-  /// No description provided for @resolvedCravingDescription.
+  /// No description provided for @resistedCravingDescription.
   ///
   /// In en, this message translates to:
   /// **'Turn this on if the craving passed without smoking.'**
-  String get resolvedCravingDescription;
+  String get resistedCravingDescription;
+
+  /// No description provided for @cravingPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a craving pause'**
+  String get cravingPause;
+
+  /// No description provided for @cravingPauseDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Two minutes of slow breathing to let the urge pass.'**
+  String get cravingPauseDescription;
+
+  /// No description provided for @cravingPauseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Craving pause'**
+  String get cravingPauseTitle;
+
+  /// No description provided for @breatheIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Breathe in'**
+  String get breatheIn;
+
+  /// No description provided for @breatheOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Breathe out'**
+  String get breatheOut;
+
+  /// No description provided for @cravingPauseTip.
+  ///
+  /// In en, this message translates to:
+  /// **'A craving rises and falls like a wave: the urge usually fades within a few minutes. Sip some water and keep breathing slowly.'**
+  String get cravingPauseTip;
+
+  /// No description provided for @endPause.
+  ///
+  /// In en, this message translates to:
+  /// **'End pause'**
+  String get endPause;
+
+  /// No description provided for @cravingResistedQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Did you resist the craving?'**
+  String get cravingResistedQuestion;
+
+  /// No description provided for @cravingResistedYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, I resisted'**
+  String get cravingResistedYes;
+
+  /// No description provided for @cravingResistedNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No, I smoked'**
+  String get cravingResistedNo;
+
+  /// No description provided for @cravingNotResistedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record the cigarette?'**
+  String get cravingNotResistedTitle;
+
+  /// No description provided for @cravingNotResistedDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'An honest record keeps your plan right. We will use the craving’s time and trigger.'**
+  String get cravingNotResistedDescription;
+
+  /// No description provided for @recordCigaretteNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Record cigarette'**
+  String get recordCigaretteNow;
+
+  /// No description provided for @notNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get notNow;
 
   /// No description provided for @saveCraving.
   ///
@@ -1157,7 +1223,7 @@ abstract class AppLocalizations {
   /// No description provided for @goalsDescription.
   ///
   /// In en, this message translates to:
-  /// **'Your target date'**
+  /// **'Quit or reduce, and how fast'**
   String get goalsDescription;
 
   /// No description provided for @preferences.
@@ -1241,20 +1307,8 @@ abstract class AppLocalizations {
   /// No description provided for @goalsSettingsDescription.
   ///
   /// In en, this message translates to:
-  /// **'Set the date you want to work toward.'**
+  /// **'Choose where your plan is heading and how fast it gets there.'**
   String get goalsSettingsDescription;
-
-  /// No description provided for @noTargetDate.
-  ///
-  /// In en, this message translates to:
-  /// **'No target date'**
-  String get noTargetDate;
-
-  /// No description provided for @saveGoal.
-  ///
-  /// In en, this message translates to:
-  /// **'Save goal'**
-  String get saveGoal;
 
   /// No description provided for @remindersSettingsDescription.
   ///
@@ -2107,6 +2161,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 to review} other{{count} to review}}'**
   String reviewDayCount(int count);
+
+  /// No description provided for @taperPace.
+  ///
+  /// In en, this message translates to:
+  /// **'Taper pace'**
+  String get taperPace;
+
+  /// No description provided for @taperPaceDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'How many on-target days in a row before your daily target steps down. A day over target starts the count again; unresolved days pause it.'**
+  String get taperPaceDescription;
+
+  /// No description provided for @taperPaceGentle.
+  ///
+  /// In en, this message translates to:
+  /// **'Gentle'**
+  String get taperPaceGentle;
+
+  /// No description provided for @taperPaceNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get taperPaceNormal;
+
+  /// No description provided for @taperPaceFast.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast'**
+  String get taperPaceFast;
+
+  /// No description provided for @taperPaceStepsAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Steps down after every on-target day} other{Steps down after {count} on-target days in a row}}'**
+  String taperPaceStepsAfter(int count);
+
+  /// No description provided for @widgetNextCigarette.
+  ///
+  /// In en, this message translates to:
+  /// **'Next cigarette'**
+  String get widgetNextCigarette;
+
+  /// No description provided for @widgetLeftToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 left today} other{{count} left today}}'**
+  String widgetLeftToday(int count);
+
+  /// No description provided for @widgetDayDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Day done'**
+  String get widgetDayDone;
+
+  /// No description provided for @widgetDayDoneCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'No more cigarettes planned today'**
+  String get widgetDayDoneCaption;
+
+  /// No description provided for @widgetZeroTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'No cigarettes planned today'**
+  String get widgetZeroTarget;
+
+  /// No description provided for @widgetZeroTargetCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s target is zero'**
+  String get widgetZeroTargetCaption;
+
+  /// No description provided for @widgetNoPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Dropit'**
+  String get widgetNoPlan;
+
+  /// No description provided for @widgetNoPlanCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up your plan to see your Next cigarette here'**
+  String get widgetNoPlanCaption;
+
+  /// No description provided for @widgetSmoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Smoked'**
+  String get widgetSmoked;
+
+  /// No description provided for @widgetCraving.
+  ///
+  /// In en, this message translates to:
+  /// **'Craving'**
+  String get widgetCraving;
+
+  /// No description provided for @goal.
+  ///
+  /// In en, this message translates to:
+  /// **'Your goal'**
+  String get goal;
+
+  /// No description provided for @goalDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Where your daily target is heading. It never steps down below your goal, and changing it never raises a target.'**
+  String get goalDescription;
+
+  /// No description provided for @goalQuit.
+  ///
+  /// In en, this message translates to:
+  /// **'Quit'**
+  String get goalQuit;
+
+  /// No description provided for @goalQuitDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Taper down to zero cigarettes a day'**
+  String get goalQuitDescription;
+
+  /// No description provided for @goalReduce.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduce'**
+  String get goalReduce;
+
+  /// No description provided for @goalReduceDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Taper down to a number you choose, then hold there'**
+  String get goalReduceDescription;
+
+  /// No description provided for @goalReduceTo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Reduce to 1 a day} other{Reduce to {count} a day}}'**
+  String goalReduceTo(int count);
+
+  /// No description provided for @goalFewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer'**
+  String get goalFewer;
+
+  /// No description provided for @goalMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get goalMore;
+
+  /// No description provided for @daysAtGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Days at goal'**
+  String get daysAtGoal;
+
+  /// No description provided for @daysAtGoalCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day at or under {goal} a day} other{{count} days at or under {goal} a day}}'**
+  String daysAtGoalCount(int count, int goal);
+
+  /// No description provided for @daysAtGoalDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Fully resolved days on which you smoked no more than your goal.'**
+  String get daysAtGoalDescription;
+
+  /// No description provided for @planRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart plan'**
+  String get planRestart;
+
+  /// No description provided for @planRestartSuggestionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Smoking again most days?'**
+  String get planRestartSuggestionTitle;
+
+  /// No description provided for @planRestartSuggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'You smoked on several of the last 7 days. A fresh taper built from what you really smoke may be easier to follow.'**
+  String get planRestartSuggestion;
+
+  /// No description provided for @planRestartTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan restarts tomorrow at {count, plural, =0{zero cigarettes} =1{1 cigarette} other{{count} cigarettes}} a day.'**
+  String planRestartTomorrow(int count);
+
+  /// No description provided for @planRestartDialogDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'From tomorrow your target will be {count, plural, =0{zero cigarettes} =1{1 cigarette} other{{count} cigarettes}} a day, your average over the last 7 days. Today\'s plan, your history and your goal stay as they are.'**
+  String planRestartDialogDescription(int count);
 }
 
 class _AppLocalizationsDelegate

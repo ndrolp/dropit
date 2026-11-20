@@ -3,6 +3,7 @@ import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../core/models/daily_plan_taper.dart';
 import '../core/models/smoking_window.dart';
 import '../domain/legacy_smoke_links.dart';
 import '../domain/trigger.dart';
@@ -68,7 +69,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 14;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -115,22 +116,74 @@ class AppDatabase extends _$AppDatabase {
         // value was never a time of day, so profiles get the defaults.
         await migrator.addColumn(userProfile, userProfile.firstCigaretteMinute);
         await migrator.addColumn(userProfile, userProfile.lastCigaretteMinute);
+        // The rebuild below copies every current column, so v11's Taper
+        // pace and v12's Goal have to exist by then too.
+        await migrator.addColumn(userProfile, userProfile.taperPace);
+        await migrator.addColumn(userProfile, userProfile.goalCigarettes);
         await migrator.alterTable(TableMigration(userProfile));
         await _resetRecoveryAllowanceTargets();
       }
       if (from < 10) {
         // Existing users see the guided tour once too. Upgrades from v1
         // created app_settings above with this column already.
-        final columns = await customSelect(
-          "SELECT name FROM pragma_table_info('app_settings')",
-        ).get();
-        final names = {for (final c in columns) c.read<String>('name')};
-        if (names.isNotEmpty && !names.contains('guided_tour_seen')) {
-          await migrator.addColumn(appSettings, appSettings.guidedTourSeen);
+        await _addColumnIfMissing(
+          migrator,
+          appSettings,
+          appSettings.guidedTourSeen,
+        );
+      }
+      if (from < 11) {
+        // Taper pace (docs/adr/0004), defaulting to normal. Upgrades from
+        // before v9 added it with the user_profile rebuild above.
+        await _addColumnIfMissing(migrator, userProfile, userProfile.taperPace);
+      }
+      if (from < 12) {
+        // The Goal, defaulting to Quit. Upgrades from before v9 added it
+        // with the user_profile rebuild above.
+        await _addColumnIfMissing(
+          migrator,
+          userProfile,
+          userProfile.goalCigarettes,
+        );
+      }
+      if (from < 13) {
+        // Where a Plan restart began; earlier Daily plans began none.
+        await _addColumnIfMissing(migrator, dailyPlan, dailyPlan.restarted);
+      }
+      if (from < 14) {
+        // The old target date gave way to the Goal. Upgrades from before v9
+        // already lost it in the user_profile rebuild above.
+        if (await _hasColumn(userProfile, 'target_date')) {
+          await migrator.alterTable(TableMigration(userProfile));
         }
       }
     },
   );
+
+  /// Adds [column] to [table] unless an earlier step (a rebuild or table
+  /// creation from the current definition) already did. Does nothing when
+  /// the table does not exist.
+  Future<void> _addColumnIfMissing(
+    Migrator migrator,
+    TableInfo table,
+    GeneratedColumn column,
+  ) async {
+    final names = await _columnNames(table);
+    if (names.isNotEmpty && !names.contains(column.name)) {
+      await migrator.addColumn(table, column);
+    }
+  }
+
+  Future<bool> _hasColumn(TableInfo table, String column) async =>
+      (await _columnNames(table)).contains(column);
+
+  Future<Set<String>> _columnNames(TableInfo table) async {
+    final columns = await customSelect(
+      'SELECT name FROM pragma_table_info(?)',
+      variables: [Variable.withString(table.actualTableName)],
+    ).get();
+    return {for (final c in columns) c.read<String>('name')};
+  }
 
   /// Schema v9: the old recovery plan raised a zero-target Daily plan's
   /// target to its 1-3 recovery cigarettes; a Recovery allowance now leaves

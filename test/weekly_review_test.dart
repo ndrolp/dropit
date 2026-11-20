@@ -17,6 +17,7 @@ void main() {
           date: today.subtract(Duration(days: back)),
           status: Status.inProgress,
           targetCigarettes: 0,
+          restarted: false,
         ),
     ];
     SmokingEventData smoke(

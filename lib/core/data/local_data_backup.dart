@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart' as drift;
 import 'package:dropit/core/models/smoking_window.dart';
 import 'package:dropit/database/database.dart';
+import 'package:dropit/core/models/daily_plan_taper.dart';
 import 'package:dropit/database/tables/daily_plan.dart';
 import 'package:dropit/database/tables/planned_cigarette.dart';
 import 'package:dropit/domain/legacy_smoke_links.dart';
@@ -185,7 +186,6 @@ class LocalDataBackup {
         'cigarettesPerPack',
         'firstCigaretteMinute',
         'lastCigaretteMinute',
-        'targetDate',
         'createdAt',
       ]);
       _typed(
@@ -197,9 +197,11 @@ class LocalDataBackup {
           'firstCigaretteMinute',
           'lastCigaretteMinute',
         ],
+        // Older backups have no Goal; it reads as Quit.
+        nullableIntegers: ['goalCigarettes'],
         numbers: ['pricePerPack'],
-        dates: ['createdAt', 'targetDate'],
-        optionalStrings: ['currencyCode'],
+        dates: ['createdAt'],
+        optionalStrings: ['currencyCode', 'taperPace'],
       );
     }
     for (final row in value['dailyPlans'] as List) {
@@ -209,6 +211,8 @@ class LocalDataBackup {
         integers: ['id', 'targetCigarettes'],
         strings: ['status'],
         dates: ['date'],
+        // Older backups predate Plan restarts; none began on their plans.
+        optionalBools: ['restarted'],
       );
       if (!Status.values.any((value) => value.name == v['status'])) {
         throw const FormatException('Invalid daily plan status.');
@@ -330,6 +334,7 @@ class LocalDataBackup {
     List<String> dates = const [],
     List<String> nullableStrings = const [],
     List<String> optionalStrings = const [],
+    List<String> optionalBools = const [],
   }) {
     if (integers.any((key) => value[key] is! int) ||
         nullableIntegers.any(
@@ -344,6 +349,9 @@ class LocalDataBackup {
           (key) => value.containsKey(key) && value[key] is! String,
         ) ||
         bools.any((key) => value[key] is! bool) ||
+        optionalBools.any(
+          (key) => value.containsKey(key) && value[key] is! bool,
+        ) ||
         dates.any(
           (key) =>
               value[key] != null &&
@@ -383,7 +391,8 @@ class LocalDataTransfer {
               'cigarettesPerPack': v.cigarettesPerPack,
               'firstCigaretteMinute': v.firstCigaretteMinute,
               'lastCigaretteMinute': v.lastCigaretteMinute,
-              'targetDate': v.targetDate?.toIso8601String(),
+              'taperPace': v.taperPace,
+              'goalCigarettes': v.goalCigarettes,
               'createdAt': v.createdAt.toIso8601String(),
             },
           )
@@ -395,6 +404,7 @@ class LocalDataTransfer {
               'date': v.date.toIso8601String(),
               'targetCigarettes': v.targetCigarettes,
               'status': v.status.name,
+              'restarted': v.restarted,
             },
           )
           .toList(),
@@ -429,7 +439,8 @@ class LocalDataTransfer {
               'timestamp': v.timestamp.toIso8601String(),
               'intensity': v.intensity,
               'trigger': v.trigger,
-              'resolved': v.resolved,
+              // Backup key keeps the legacy name, like the SQL column.
+              'resolved': v.resisted,
             },
           )
           .toList(),
@@ -489,7 +500,10 @@ class LocalDataTransfer {
                 v['firstCigaretteMinute'] as int,
               ),
               lastCigaretteMinute: drift.Value(v['lastCigaretteMinute'] as int),
-              targetDate: drift.Value(_date(v['targetDate'])),
+              taperPace: drift.Value(
+                v['taperPace'] as String? ?? TaperPace.byDefault.name,
+              ),
+              goalCigarettes: drift.Value(v['goalCigarettes'] as int? ?? 0),
               createdAt: drift.Value(_date(v['createdAt'])!),
             ),
           );
@@ -504,6 +518,7 @@ class LocalDataTransfer {
               date: drift.Value(_date(v['date'])!),
               targetCigarettes: drift.Value(v['targetCigarettes'] as int),
               status: Status.values.byName(v['status'] as String),
+              restarted: drift.Value(v['restarted'] as bool? ?? false),
             ),
           );
     }
@@ -547,7 +562,7 @@ class LocalDataTransfer {
               timestamp: drift.Value(_date(v['timestamp'])!),
               intensity: drift.Value(v['intensity'] as int),
               trigger: drift.Value(v['trigger'] as String),
-              resolved: drift.Value(v['resolved'] as bool),
+              resisted: drift.Value(v['resolved'] as bool),
             ),
           );
     }

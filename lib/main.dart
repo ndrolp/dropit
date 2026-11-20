@@ -1,13 +1,17 @@
 import 'dart:async';
 
+import 'package:dropit/app/app_startup.dart';
 import 'package:dropit/app/router.dart';
 import 'package:dropit/app/router_destinations.dart';
 import 'package:dropit/app/locale.dart';
 import 'package:dropit/app/theme.dart';
+import 'package:dropit/core/services/home_widget_plugin_store.dart';
+import 'package:dropit/core/services/home_widget_sync.dart';
 import 'package:dropit/core/services/plan_notification_service.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/domain/clock.dart';
 import 'package:dropit/domain/live_providers.dart';
+import 'package:dropit/features/craving/register_craving_page.dart';
 import 'package:dropit/features/dashboard/dashboard_page.dart';
 import 'package:dropit/features/statistic/records_page.dart';
 import 'package:dropit/domain/smoking_tracker_provider.dart';
@@ -38,17 +42,27 @@ class MyApp extends ConsumerStatefulWidget {
 
 class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   Timer? _midnight;
+  StreamSubscription<Uri?>? _widgetLaunches;
+  final _started = Completer<void>();
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // Listen before anything else: a tap that reopens the app after Android
+    // reclaimed it arrives while start-up is still running and would be lost.
+    _widgetLaunches = HomeWidgetPluginStore.launches().listen(
+      _onWidgetLaunch,
+      onError: (Object error) =>
+          debugPrint('Error reading a home-screen widget tap: $error'),
+    );
     _initializeApp();
   }
 
   @override
   void dispose() {
     _midnight?.cancel();
+    _widgetLaunches?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -62,6 +76,8 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   /// (e.g. "pending since"), so reload them once the day is open.
   Future<void> _resume() async {
     await _startDay();
+    // Time has moved on, so the Next cigarette may have too.
+    await ref.read(homeWidgetSyncProvider).sync(ref.read(databaseProvider));
     ref
       ..invalidate(dashboardDataProvider)
       ..invalidate(todaySnapshotProvider)
@@ -87,30 +103,57 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   }
 
   Future<void> _initializeApp() async {
-    try {
-      final database = ref.read(databaseProvider);
-      final settings = await database.appSettingsDao.getSettings();
-      final localeCode = settings?.localeCode;
-      if (localeCode != null) {
-        ref.read(localeProvider.notifier).state = Locale(localeCode);
-      }
-      final themeMode = ThemeMode.values
-          .where((mode) => mode.name == settings?.themeMode)
-          .firstOrNull;
-      if (themeMode != null) {
-        ref.read(themeProvider.notifier).state = themeMode;
-      }
-      await PlanNotificationService.instance.initializeAndRequestPermissions(
-        database,
-        tracker: ref.read(smokingTrackerProvider),
-        onLogCraving: () => router.go(
-          '${Routes.register}/${Routes.registerCraving}?returnTo=${Routes.plan}',
+    final database = ref.read(databaseProvider);
+    // Each step runs even if an earlier one failed, so a widget tap that
+    // launched the app is still handled, after the day was opened if it
+    // could be.
+    await runStartupSteps([
+      StartupStep('settings', () async {
+        final settings = await database.appSettingsDao.getSettings();
+        final localeCode = settings?.localeCode;
+        if (localeCode != null) {
+          ref.read(localeProvider.notifier).state = Locale(localeCode);
+        }
+        final themeMode = ThemeMode.values
+            .where((mode) => mode.name == settings?.themeMode)
+            .firstOrNull;
+        if (themeMode != null) {
+          ref.read(themeProvider.notifier).state = themeMode;
+        }
+      }),
+      StartupStep(
+        'notifications',
+        () => PlanNotificationService.instance.initializeAndRequestPermissions(
+          database,
+          tracker: ref.read(smokingTrackerProvider),
+          onLogCraving: () => _openCraving(),
         ),
+      ),
+      StartupStep('start day', _startDay),
+      StartupStep(
+        'plan sync',
+        () => ref.read(planSyncsProvider).sync(database),
+      ),
+    ]);
+    _started.complete();
+  }
+
+  /// From the home-screen widget, [withPause] starts the Craving pause.
+  void _openCraving({bool withPause = false}) => router.go(
+    RegisterCravingPage.location(withPause: withPause, returnTo: Routes.plan),
+  );
+
+  /// Handled once start-up is done, so the day is open first.
+  Future<void> _onWidgetLaunch(Uri? uri) async {
+    await _started.future;
+    try {
+      await handleHomeWidgetLaunch(
+        uri,
+        tracker: ref.read(smokingTrackerProvider),
+        openCraving: () => _openCraving(withPause: true),
       );
-      await _startDay();
-      await PlanNotificationService.instance.sync(database);
     } on Exception catch (error, stackTrace) {
-      debugPrint('Error initializing planned-cigarette notifications: $error');
+      debugPrint('Error handling a home-screen widget tap: $error');
       debugPrintStack(stackTrace: stackTrace);
     }
   }
