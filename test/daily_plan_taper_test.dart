@@ -221,7 +221,7 @@ void main() {
       );
     });
 
-    test('a Reduce Goal floors the first Daily plan too', () {
+    test('a Reduce Goal holds the first Daily plan at its N too', () {
       expect(
         taperedTarget(
           baseline: 6,

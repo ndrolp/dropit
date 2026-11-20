@@ -30,7 +30,7 @@ void main() {
     return results;
   }
 
-  testWidgets('shows an Advice tip while breathing', (tester) async {
+  testWidgets('shows a tip while breathing', (tester) async {
     await openPause(tester);
 
     expect(find.text('Breathe in'), findsOneWidget);

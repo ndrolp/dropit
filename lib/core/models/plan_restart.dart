@@ -35,19 +35,19 @@ class RecentDay {
 
   bool get hasDailyPlan => target != null;
 
-  /// Smoking on a zero-target Daily plan.
-  bool get isLapse => target == 0 && smoked > 0;
+  /// A Lapse day: smoking on a zero-target Daily plan.
+  bool get isLapseDay => target == 0 && smoked > 0;
 }
 
-/// How many lapse days in the last [planRestartDays] make the app suggest a
+/// How many Lapse days in the last [planRestartDays] make the app suggest a
 /// Plan restart (docs/adr/0004).
 const planRestartLapseDays = 3;
 
 /// Whether to suggest a Plan restart. [lastDays] are the last
 /// [planRestartDays] days, today first: today's Daily plan is zero-target
-/// and at least [planRestartLapseDays] of them are lapse days.
+/// and at least [planRestartLapseDays] of them are Lapse days.
 bool suggestsPlanRestart(List<RecentDay> lastDays) =>
     lastDays.isNotEmpty &&
     lastDays.first.target == 0 &&
-    lastDays.take(planRestartDays).where((d) => d.isLapse).length >=
+    lastDays.take(planRestartDays).where((d) => d.isLapseDay).length >=
         planRestartLapseDays;

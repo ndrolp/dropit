@@ -5,7 +5,7 @@ import 'package:dropit/core/components/tone_badge.dart';
 import 'package:dropit/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
-/// A Craving pause: about two minutes of paced breathing with an Advice
+/// A Craving pause: about two minutes of paced breathing with a
 /// tip, ending with whether the Craving was Resisted. Pops `true` when
 /// Resisted, `false` when not, and `null` when the user backs out of the
 /// question.
@@ -136,7 +136,7 @@ class _CravingPausePageState extends State<CravingPausePage>
           ),
         ),
         const SizedBox(height: 16),
-        _AdviceTip(text: l10n.cravingPauseTip),
+        _PauseTip(text: l10n.cravingPauseTip),
         const SizedBox(height: 20),
         SizedBox(
           width: double.infinity,
@@ -197,8 +197,8 @@ class _CravingPausePageState extends State<CravingPausePage>
   }
 }
 
-class _AdviceTip extends StatelessWidget {
-  const _AdviceTip({required this.text});
+class _PauseTip extends StatelessWidget {
+  const _PauseTip({required this.text});
 
   final String text;
 

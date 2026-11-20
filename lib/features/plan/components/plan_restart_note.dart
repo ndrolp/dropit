@@ -4,7 +4,7 @@ import 'package:dropit/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 /// A Plan restart on the plan screen: tomorrow's target once the user has
-/// started one, or the suggestion to start one after repeated lapses
+/// started one, or the suggestion to start one after repeated Lapse days
 /// (docs/adr/0004). Empty otherwise.
 class PlanRestartNote extends StatelessWidget {
   const PlanRestartNote({
@@ -27,7 +27,7 @@ class PlanRestartNote extends StatelessWidget {
         tone: tone,
         icon: Icons.restart_alt_rounded,
         child: Text(
-          l10n.planRestartScheduled(target),
+          l10n.planRestartTomorrow(target),
           style: textTheme.bodySmall?.copyWith(color: tone.ink),
         ),
       );

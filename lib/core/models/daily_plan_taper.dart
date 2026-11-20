@@ -117,8 +117,8 @@ int taperedTarget({
 
 int _stepDown(int target, int? fagerstromScore, Goal goal) {
   final current = target < 0 ? 0 : target;
-  final floor = goal.cigarettesPerDay.clamp(0, current);
-  return (current - _step(fagerstromScore)).clamp(floor, current);
+  final lowest = goal.cigarettesPerDay.clamp(0, current);
+  return (current - _step(fagerstromScore)).clamp(lowest, current);
 }
 
 int _step(int? fagerstromScore) => switch (fagerstromScore) {

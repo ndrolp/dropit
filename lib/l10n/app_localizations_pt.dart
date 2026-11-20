@@ -1225,7 +1225,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get taperPaceDescription =>
-      'Quantos dias seguidos dentro da meta antes que sua meta diária diminua. Um dia acima da meta reinicia a contagem; dias não revisados a pausam.';
+      'Quantos dias seguidos dentro da meta antes que sua meta diária diminua. Um dia acima da meta reinicia a contagem; dias não resolvidos a pausam.';
 
   @override
   String get taperPaceGentle => 'Suave';
@@ -1268,10 +1268,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get widgetDayDoneCaption => 'Não há mais cigarros planeados hoje';
 
   @override
-  String get widgetZeroTarget => 'Dia sem fumar';
+  String get widgetZeroTarget => 'Nenhum cigarro planeado hoje';
 
   @override
-  String get widgetZeroTargetCaption => 'Nenhum cigarro planeado hoje';
+  String get widgetZeroTargetCaption => 'A meta de hoje é zero';
 
   @override
   String get widgetNoPlan => 'Abre o Dropit';
@@ -1339,7 +1339,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get daysAtGoalDescription =>
-      'Dias revisados em que você não fumou mais do que sua meta.';
+      'Dias totalmente resolvidos em que você não fumou mais do que sua meta.';
 
   @override
   String get planRestart => 'Reiniciar plano';
@@ -1353,7 +1353,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Fumou em vários dos últimos 7 dias. Uma nova redução baseada no que fuma de verdade pode ser mais fácil de seguir.';
 
   @override
-  String planRestartScheduled(int count) {
+  String planRestartTomorrow(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,

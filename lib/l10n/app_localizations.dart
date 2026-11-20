@@ -2201,7 +2201,7 @@ abstract class AppLocalizations {
   /// No description provided for @taperPaceDescription.
   ///
   /// In en, this message translates to:
-  /// **'How many on-target days in a row before your daily target steps down. A day over target starts the count again; unreviewed days pause it.'**
+  /// **'How many on-target days in a row before your daily target steps down. A day over target starts the count again; unresolved days pause it.'**
   String get taperPaceDescription;
 
   /// No description provided for @taperPaceGentle.
@@ -2255,13 +2255,13 @@ abstract class AppLocalizations {
   /// No description provided for @widgetZeroTarget.
   ///
   /// In en, this message translates to:
-  /// **'Smoke-free day'**
+  /// **'No cigarettes planned today'**
   String get widgetZeroTarget;
 
   /// No description provided for @widgetZeroTargetCaption.
   ///
   /// In en, this message translates to:
-  /// **'No cigarettes planned today'**
+  /// **'Today\'s target is zero'**
   String get widgetZeroTargetCaption;
 
   /// No description provided for @widgetNoPlan.
@@ -2357,7 +2357,7 @@ abstract class AppLocalizations {
   /// No description provided for @daysAtGoalDescription.
   ///
   /// In en, this message translates to:
-  /// **'Fully reviewed days on which you smoked no more than your goal.'**
+  /// **'Fully resolved days on which you smoked no more than your goal.'**
   String get daysAtGoalDescription;
 
   /// No description provided for @planRestart.
@@ -2378,11 +2378,11 @@ abstract class AppLocalizations {
   /// **'You smoked on several of the last 7 days. A fresh taper built from what you really smoke may be easier to follow.'**
   String get planRestartSuggestion;
 
-  /// No description provided for @planRestartScheduled.
+  /// No description provided for @planRestartTomorrow.
   ///
   /// In en, this message translates to:
   /// **'Your plan restarts tomorrow at {count, plural, =0{zero cigarettes} =1{1 cigarette} other{{count} cigarettes}} a day.'**
-  String planRestartScheduled(int count);
+  String planRestartTomorrow(int count);
 
   /// No description provided for @planRestartDialogDescription.
   ///

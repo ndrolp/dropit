@@ -581,7 +581,7 @@
     }
   },
   "taperPace": "Taper pace",
-  "taperPaceDescription": "How many on-target days in a row before your daily target steps down. A day over target starts the count again; unreviewed days pause it.",
+  "taperPaceDescription": "How many on-target days in a row before your daily target steps down. A day over target starts the count again; unresolved days pause it.",
   "taperPaceGentle": "Gentle",
   "taperPaceNormal": "Normal",
   "taperPaceFast": "Fast",
@@ -604,8 +604,8 @@
   },
   "widgetDayDone": "Day done",
   "widgetDayDoneCaption": "No more cigarettes planned today",
-  "widgetZeroTarget": "Smoke-free day",
-  "widgetZeroTargetCaption": "No cigarettes planned today",
+  "widgetZeroTarget": "No cigarettes planned today",
+  "widgetZeroTargetCaption": "Today's target is zero",
   "widgetNoPlan": "Open Dropit",
   "widgetNoPlanCaption": "Set up your plan to see your Next cigarette here",
   "widgetSmoked": "Smoked",
@@ -638,12 +638,12 @@
       }
     }
   },
-  "daysAtGoalDescription": "Fully reviewed days on which you smoked no more than your goal.",
+  "daysAtGoalDescription": "Fully resolved days on which you smoked no more than your goal.",
   "planRestart": "Restart plan",
   "planRestartSuggestionTitle": "Smoking again most days?",
   "planRestartSuggestion": "You smoked on several of the last 7 days. A fresh taper built from what you really smoke may be easier to follow.",
-  "planRestartScheduled": "Your plan restarts tomorrow at {count, plural, =0{zero cigarettes} =1{1 cigarette} other{{count} cigarettes}} a day.",
-  "@planRestartScheduled": {
+  "planRestartTomorrow": "Your plan restarts tomorrow at {count, plural, =0{zero cigarettes} =1{1 cigarette} other{{count} cigarettes}} a day.",
+  "@planRestartTomorrow": {
     "placeholders": {
       "count": {
         "type": "int"

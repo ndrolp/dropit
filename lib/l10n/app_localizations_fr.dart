@@ -1229,7 +1229,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get taperPaceDescription =>
-      'Combien de jours d’affilée dans l’objectif avant que votre objectif quotidien baisse. Un jour au-dessus relance le compte ; les jours non vérifiés le mettent en pause.';
+      'Combien de jours d’affilée dans l’objectif avant que votre objectif quotidien baisse. Un jour au-dessus relance le compte ; les jours non traités le mettent en pause.';
 
   @override
   String get taperPaceGentle => 'Doux';
@@ -1272,10 +1272,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get widgetDayDoneCaption => 'Plus de cigarettes prévues aujourd\'hui';
 
   @override
-  String get widgetZeroTarget => 'Journée sans tabac';
+  String get widgetZeroTarget => 'Aucune cigarette prévue aujourd\'hui';
 
   @override
-  String get widgetZeroTargetCaption => 'Aucune cigarette prévue aujourd\'hui';
+  String get widgetZeroTargetCaption => 'L\'objectif du jour est zéro';
 
   @override
   String get widgetNoPlan => 'Ouvrez Dropit';
@@ -1343,7 +1343,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get daysAtGoalDescription =>
-      'Jours vérifiés où tu n’as pas fumé plus que ton objectif.';
+      'Jours entièrement traités où tu n’as pas fumé plus que ton objectif.';
 
   @override
   String get planRestart => 'Relancer le plan';
@@ -1357,7 +1357,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vous avez fumé plusieurs des 7 derniers jours. Une nouvelle réduction basée sur ce que vous fumez vraiment peut être plus facile à suivre.';
 
   @override
-  String planRestartScheduled(int count) {
+  String planRestartTomorrow(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,

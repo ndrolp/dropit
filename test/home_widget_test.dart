@@ -79,14 +79,20 @@ void main() {
     );
   });
 
-  test('calls a zero-target day a Smoke-free day', () async {
-    await plan(target: 0);
+  test(
+    'says no cigarettes are planned on a zero-target day in progress',
+    () async {
+      await plan(target: 0);
 
-    await sync.sync(db);
+      await sync.sync(db);
 
-    expect(store.shown, containsPair('headline', 'Smoke-free day'));
-    expect(store.shown, containsPair('caption', 'No cigarettes planned today'));
-  });
+      expect(
+        store.shown,
+        containsPair('headline', 'No cigarettes planned today'),
+      );
+      expect(store.shown, containsPair('caption', "Today's target is zero"));
+    },
+  );
 
   test('still shows a Recovery allowance on a zero-target day', () async {
     final id = await plan(target: 0);
