@@ -430,7 +430,8 @@ class LocalDataTransfer {
               'timestamp': v.timestamp.toIso8601String(),
               'intensity': v.intensity,
               'trigger': v.trigger,
-              'resolved': v.resolved,
+              // Backup key keeps the legacy name, like the SQL column.
+              'resolved': v.resisted,
             },
           )
           .toList(),
@@ -549,7 +550,7 @@ class LocalDataTransfer {
               timestamp: drift.Value(_date(v['timestamp'])!),
               intensity: drift.Value(v['intensity'] as int),
               trigger: drift.Value(v['trigger'] as String),
-              resolved: drift.Value(v['resolved'] as bool),
+              resisted: drift.Value(v['resolved'] as bool),
             ),
           );
     }

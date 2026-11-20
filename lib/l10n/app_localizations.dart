@@ -1094,17 +1094,101 @@ abstract class AppLocalizations {
   /// **'Intensity: {value}/10'**
   String intensity(int value);
 
-  /// No description provided for @resolvedCraving.
+  /// No description provided for @resistedCraving.
   ///
   /// In en, this message translates to:
-  /// **'Could you resolve it?'**
-  String get resolvedCraving;
+  /// **'Did you resist it?'**
+  String get resistedCraving;
 
-  /// No description provided for @resolvedCravingDescription.
+  /// No description provided for @resistedCravingDescription.
   ///
   /// In en, this message translates to:
   /// **'Turn this on if the craving passed without smoking.'**
-  String get resolvedCravingDescription;
+  String get resistedCravingDescription;
+
+  /// No description provided for @cravingPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a craving pause'**
+  String get cravingPause;
+
+  /// No description provided for @cravingPauseDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Two minutes of slow breathing to let the urge pass.'**
+  String get cravingPauseDescription;
+
+  /// No description provided for @cravingPauseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Craving pause'**
+  String get cravingPauseTitle;
+
+  /// No description provided for @breatheIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Breathe in'**
+  String get breatheIn;
+
+  /// No description provided for @breatheOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Breathe out'**
+  String get breatheOut;
+
+  /// No description provided for @cravingPauseTip.
+  ///
+  /// In en, this message translates to:
+  /// **'A craving rises and falls like a wave: the urge usually fades within a few minutes. Sip some water and keep breathing slowly.'**
+  String get cravingPauseTip;
+
+  /// No description provided for @endPause.
+  ///
+  /// In en, this message translates to:
+  /// **'End pause'**
+  String get endPause;
+
+  /// No description provided for @cravingResistedQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Did you resist the craving?'**
+  String get cravingResistedQuestion;
+
+  /// No description provided for @cravingResistedYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, I resisted'**
+  String get cravingResistedYes;
+
+  /// No description provided for @cravingResistedNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No, I smoked'**
+  String get cravingResistedNo;
+
+  /// No description provided for @cravingNotResistedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record the cigarette?'**
+  String get cravingNotResistedTitle;
+
+  /// No description provided for @cravingNotResistedDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'An honest record keeps your plan right. We will use the craving’s time and trigger.'**
+  String get cravingNotResistedDescription;
+
+  /// No description provided for @recordCigaretteNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Record cigarette'**
+  String get recordCigaretteNow;
+
+  /// No description provided for @notNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get notNow;
 
   /// No description provided for @saveCraving.
   ///

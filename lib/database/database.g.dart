@@ -58,11 +58,11 @@ class $CravingEventTable extends CravingEvent
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
-  static const VerificationMeta _resolvedMeta = const VerificationMeta(
-    'resolved',
+  static const VerificationMeta _resistedMeta = const VerificationMeta(
+    'resisted',
   );
   @override
-  late final GeneratedColumn<bool> resolved = GeneratedColumn<bool>(
+  late final GeneratedColumn<bool> resisted = GeneratedColumn<bool>(
     'resolved',
     aliasedName,
     false,
@@ -79,7 +79,7 @@ class $CravingEventTable extends CravingEvent
     timestamp,
     intensity,
     trigger,
-    resolved,
+    resisted,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -116,8 +116,8 @@ class $CravingEventTable extends CravingEvent
     }
     if (data.containsKey('resolved')) {
       context.handle(
-        _resolvedMeta,
-        resolved.isAcceptableOrUnknown(data['resolved']!, _resolvedMeta),
+        _resistedMeta,
+        resisted.isAcceptableOrUnknown(data['resolved']!, _resistedMeta),
       );
     }
     return context;
@@ -145,7 +145,7 @@ class $CravingEventTable extends CravingEvent
         DriftSqlType.string,
         data['${effectivePrefix}trigger'],
       )!,
-      resolved: attachedDatabase.typeMapping.read(
+      resisted: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}resolved'],
       )!,
@@ -164,13 +164,16 @@ class CravingEventData extends DataClass
   final DateTime timestamp;
   final int intensity;
   final String trigger;
-  final bool resolved;
+
+  /// Whether the Craving was Resisted; legacy SQL name `resolved`
+  /// (docs/adr/0002).
+  final bool resisted;
   const CravingEventData({
     required this.id,
     required this.timestamp,
     required this.intensity,
     required this.trigger,
-    required this.resolved,
+    required this.resisted,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -179,7 +182,7 @@ class CravingEventData extends DataClass
     map['timestamp'] = Variable<DateTime>(timestamp);
     map['intensity'] = Variable<int>(intensity);
     map['trigger'] = Variable<String>(trigger);
-    map['resolved'] = Variable<bool>(resolved);
+    map['resolved'] = Variable<bool>(resisted);
     return map;
   }
 
@@ -189,7 +192,7 @@ class CravingEventData extends DataClass
       timestamp: Value(timestamp),
       intensity: Value(intensity),
       trigger: Value(trigger),
-      resolved: Value(resolved),
+      resisted: Value(resisted),
     );
   }
 
@@ -203,7 +206,7 @@ class CravingEventData extends DataClass
       timestamp: serializer.fromJson<DateTime>(json['timestamp']),
       intensity: serializer.fromJson<int>(json['intensity']),
       trigger: serializer.fromJson<String>(json['trigger']),
-      resolved: serializer.fromJson<bool>(json['resolved']),
+      resisted: serializer.fromJson<bool>(json['resisted']),
     );
   }
   @override
@@ -214,7 +217,7 @@ class CravingEventData extends DataClass
       'timestamp': serializer.toJson<DateTime>(timestamp),
       'intensity': serializer.toJson<int>(intensity),
       'trigger': serializer.toJson<String>(trigger),
-      'resolved': serializer.toJson<bool>(resolved),
+      'resisted': serializer.toJson<bool>(resisted),
     };
   }
 
@@ -223,13 +226,13 @@ class CravingEventData extends DataClass
     DateTime? timestamp,
     int? intensity,
     String? trigger,
-    bool? resolved,
+    bool? resisted,
   }) => CravingEventData(
     id: id ?? this.id,
     timestamp: timestamp ?? this.timestamp,
     intensity: intensity ?? this.intensity,
     trigger: trigger ?? this.trigger,
-    resolved: resolved ?? this.resolved,
+    resisted: resisted ?? this.resisted,
   );
   CravingEventData copyWithCompanion(CravingEventCompanion data) {
     return CravingEventData(
@@ -237,7 +240,7 @@ class CravingEventData extends DataClass
       timestamp: data.timestamp.present ? data.timestamp.value : this.timestamp,
       intensity: data.intensity.present ? data.intensity.value : this.intensity,
       trigger: data.trigger.present ? data.trigger.value : this.trigger,
-      resolved: data.resolved.present ? data.resolved.value : this.resolved,
+      resisted: data.resisted.present ? data.resisted.value : this.resisted,
     );
   }
 
@@ -248,13 +251,13 @@ class CravingEventData extends DataClass
           ..write('timestamp: $timestamp, ')
           ..write('intensity: $intensity, ')
           ..write('trigger: $trigger, ')
-          ..write('resolved: $resolved')
+          ..write('resisted: $resisted')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, timestamp, intensity, trigger, resolved);
+  int get hashCode => Object.hash(id, timestamp, intensity, trigger, resisted);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -263,7 +266,7 @@ class CravingEventData extends DataClass
           other.timestamp == this.timestamp &&
           other.intensity == this.intensity &&
           other.trigger == this.trigger &&
-          other.resolved == this.resolved);
+          other.resisted == this.resisted);
 }
 
 class CravingEventCompanion extends UpdateCompanion<CravingEventData> {
@@ -271,34 +274,34 @@ class CravingEventCompanion extends UpdateCompanion<CravingEventData> {
   final Value<DateTime> timestamp;
   final Value<int> intensity;
   final Value<String> trigger;
-  final Value<bool> resolved;
+  final Value<bool> resisted;
   const CravingEventCompanion({
     this.id = const Value.absent(),
     this.timestamp = const Value.absent(),
     this.intensity = const Value.absent(),
     this.trigger = const Value.absent(),
-    this.resolved = const Value.absent(),
+    this.resisted = const Value.absent(),
   });
   CravingEventCompanion.insert({
     this.id = const Value.absent(),
     this.timestamp = const Value.absent(),
     this.intensity = const Value.absent(),
     this.trigger = const Value.absent(),
-    this.resolved = const Value.absent(),
+    this.resisted = const Value.absent(),
   });
   static Insertable<CravingEventData> custom({
     Expression<int>? id,
     Expression<DateTime>? timestamp,
     Expression<int>? intensity,
     Expression<String>? trigger,
-    Expression<bool>? resolved,
+    Expression<bool>? resisted,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (timestamp != null) 'timestamp': timestamp,
       if (intensity != null) 'intensity': intensity,
       if (trigger != null) 'trigger': trigger,
-      if (resolved != null) 'resolved': resolved,
+      if (resisted != null) 'resolved': resisted,
     });
   }
 
@@ -307,14 +310,14 @@ class CravingEventCompanion extends UpdateCompanion<CravingEventData> {
     Value<DateTime>? timestamp,
     Value<int>? intensity,
     Value<String>? trigger,
-    Value<bool>? resolved,
+    Value<bool>? resisted,
   }) {
     return CravingEventCompanion(
       id: id ?? this.id,
       timestamp: timestamp ?? this.timestamp,
       intensity: intensity ?? this.intensity,
       trigger: trigger ?? this.trigger,
-      resolved: resolved ?? this.resolved,
+      resisted: resisted ?? this.resisted,
     );
   }
 
@@ -333,8 +336,8 @@ class CravingEventCompanion extends UpdateCompanion<CravingEventData> {
     if (trigger.present) {
       map['trigger'] = Variable<String>(trigger.value);
     }
-    if (resolved.present) {
-      map['resolved'] = Variable<bool>(resolved.value);
+    if (resisted.present) {
+      map['resolved'] = Variable<bool>(resisted.value);
     }
     return map;
   }
@@ -346,7 +349,7 @@ class CravingEventCompanion extends UpdateCompanion<CravingEventData> {
           ..write('timestamp: $timestamp, ')
           ..write('intensity: $intensity, ')
           ..write('trigger: $trigger, ')
-          ..write('resolved: $resolved')
+          ..write('resisted: $resisted')
           ..write(')'))
         .toString();
   }
@@ -3293,7 +3296,7 @@ typedef $$CravingEventTableCreateCompanionBuilder =
       Value<DateTime> timestamp,
       Value<int> intensity,
       Value<String> trigger,
-      Value<bool> resolved,
+      Value<bool> resisted,
     });
 typedef $$CravingEventTableUpdateCompanionBuilder =
     CravingEventCompanion Function({
@@ -3301,7 +3304,7 @@ typedef $$CravingEventTableUpdateCompanionBuilder =
       Value<DateTime> timestamp,
       Value<int> intensity,
       Value<String> trigger,
-      Value<bool> resolved,
+      Value<bool> resisted,
     });
 
 class $$CravingEventTableFilterComposer
@@ -3333,8 +3336,8 @@ class $$CravingEventTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<bool> get resolved => $composableBuilder(
-    column: $table.resolved,
+  ColumnFilters<bool> get resisted => $composableBuilder(
+    column: $table.resisted,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -3368,8 +3371,8 @@ class $$CravingEventTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<bool> get resolved => $composableBuilder(
-    column: $table.resolved,
+  ColumnOrderings<bool> get resisted => $composableBuilder(
+    column: $table.resisted,
     builder: (column) => ColumnOrderings(column),
   );
 }
@@ -3395,8 +3398,8 @@ class $$CravingEventTableAnnotationComposer
   GeneratedColumn<String> get trigger =>
       $composableBuilder(column: $table.trigger, builder: (column) => column);
 
-  GeneratedColumn<bool> get resolved =>
-      $composableBuilder(column: $table.resolved, builder: (column) => column);
+  GeneratedColumn<bool> get resisted =>
+      $composableBuilder(column: $table.resisted, builder: (column) => column);
 }
 
 class $$CravingEventTableTableManager
@@ -3434,13 +3437,13 @@ class $$CravingEventTableTableManager
                 Value<DateTime> timestamp = const Value.absent(),
                 Value<int> intensity = const Value.absent(),
                 Value<String> trigger = const Value.absent(),
-                Value<bool> resolved = const Value.absent(),
+                Value<bool> resisted = const Value.absent(),
               }) => CravingEventCompanion(
                 id: id,
                 timestamp: timestamp,
                 intensity: intensity,
                 trigger: trigger,
-                resolved: resolved,
+                resisted: resisted,
               ),
           createCompanionCallback:
               ({
@@ -3448,13 +3451,13 @@ class $$CravingEventTableTableManager
                 Value<DateTime> timestamp = const Value.absent(),
                 Value<int> intensity = const Value.absent(),
                 Value<String> trigger = const Value.absent(),
-                Value<bool> resolved = const Value.absent(),
+                Value<bool> resisted = const Value.absent(),
               }) => CravingEventCompanion.insert(
                 id: id,
                 timestamp: timestamp,
                 intensity: intensity,
                 trigger: trigger,
-                resolved: resolved,
+                resisted: resisted,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
