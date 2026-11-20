@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dropit/app/app_startup.dart';
 import 'package:dropit/app/router.dart';
 import 'package:dropit/app/router_destinations.dart';
 import 'package:dropit/app/locale.dart';
@@ -93,33 +94,45 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   }
 
   Future<void> _initializeApp() async {
-    try {
-      final database = ref.read(databaseProvider);
-      final settings = await database.appSettingsDao.getSettings();
-      final localeCode = settings?.localeCode;
-      if (localeCode != null) {
-        ref.read(localeProvider.notifier).state = Locale(localeCode);
-      }
-      final themeMode = ThemeMode.values
-          .where((mode) => mode.name == settings?.themeMode)
-          .firstOrNull;
-      if (themeMode != null) {
-        ref.read(themeProvider.notifier).state = themeMode;
-      }
-      await PlanNotificationService.instance.initializeAndRequestPermissions(
-        database,
-        tracker: ref.read(smokingTrackerProvider),
-        onLogCraving: () => _openCraving(),
-      );
-      await _startDay();
-      await ref.read(planSyncsProvider).sync(database);
-      _widgetLaunches = HomeWidgetPluginStore.launches().listen(
-        _onWidgetLaunch,
-      );
-    } on Exception catch (error, stackTrace) {
-      debugPrint('Error initializing planned-cigarette notifications: $error');
-      debugPrintStack(stackTrace: stackTrace);
-    }
+    final database = ref.read(databaseProvider);
+    // Each step runs even if an earlier one failed, so a widget tap that
+    // launched the app is still handled, after the day was opened if it
+    // could be.
+    await runStartupSteps([
+      StartupStep('settings', () async {
+        final settings = await database.appSettingsDao.getSettings();
+        final localeCode = settings?.localeCode;
+        if (localeCode != null) {
+          ref.read(localeProvider.notifier).state = Locale(localeCode);
+        }
+        final themeMode = ThemeMode.values
+            .where((mode) => mode.name == settings?.themeMode)
+            .firstOrNull;
+        if (themeMode != null) {
+          ref.read(themeProvider.notifier).state = themeMode;
+        }
+      }),
+      StartupStep(
+        'notifications',
+        () => PlanNotificationService.instance.initializeAndRequestPermissions(
+          database,
+          tracker: ref.read(smokingTrackerProvider),
+          onLogCraving: () => _openCraving(),
+        ),
+      ),
+      StartupStep('start day', _startDay),
+      StartupStep(
+        'plan sync',
+        () => ref.read(planSyncsProvider).sync(database),
+      ),
+      StartupStep('widget launches', () async {
+        _widgetLaunches = HomeWidgetPluginStore.launches().listen(
+          _onWidgetLaunch,
+          onError: (Object error) =>
+              debugPrint('Error reading a home-screen widget tap: $error'),
+        );
+      }),
+    ]);
   }
 
   /// From the home-screen widget, [withPause] starts the Craving pause.
