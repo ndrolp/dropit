@@ -584,11 +584,56 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get resolvedCraving => 'Você conseguiu superá-lo?';
+  String get resistedCraving => 'Você resistiu?';
 
   @override
-  String get resolvedCravingDescription =>
+  String get resistedCravingDescription =>
       'Ative se o desejo passou sem fumar.';
+
+  @override
+  String get cravingPause => 'Fazer uma pausa para o desejo';
+
+  @override
+  String get cravingPauseDescription =>
+      'Dois minutos de respiração lenta para deixar a vontade passar.';
+
+  @override
+  String get cravingPauseTitle => 'Pausa para o desejo';
+
+  @override
+  String get breatheIn => 'Inspire';
+
+  @override
+  String get breatheOut => 'Expire';
+
+  @override
+  String get cravingPauseTip =>
+      'O desejo sobe e desce como uma onda: a vontade costuma passar em poucos minutos. Tome um gole de água e continue respirando devagar.';
+
+  @override
+  String get endPause => 'Encerrar pausa';
+
+  @override
+  String get cravingResistedQuestion => 'Você resistiu ao desejo?';
+
+  @override
+  String get cravingResistedYes => 'Sim, resisti';
+
+  @override
+  String get cravingResistedNo => 'Não, fumei';
+
+  @override
+  String get cravingNotResistedTitle => 'Registrar o cigarro?';
+
+  @override
+  String get cravingNotResistedDescription =>
+      'Um registro honesto mantém seu plano certo. Usaremos o horário e o gatilho do desejo.';
+
+  @override
+  String get recordCigaretteNow => 'Registrar cigarro';
+
+  @override
+  String get notNow => 'Agora não';
 
   @override
   String get saveCraving => 'Salvar desejo';

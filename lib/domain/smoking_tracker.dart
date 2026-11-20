@@ -145,13 +145,13 @@ class SmokingTracker {
     required DateTime at,
     required int intensity,
     Trigger? trigger,
-    bool resolved = false,
+    bool resisted = false,
   }) => _db.cravingEventsDao.insertCravingEvent(
     CravingEventCompanion(
       timestamp: drift.Value(at),
       intensity: drift.Value(intensity),
       trigger: drift.Value(trigger?.key ?? ''),
-      resolved: drift.Value(resolved),
+      resisted: drift.Value(resisted),
     ),
   );
 

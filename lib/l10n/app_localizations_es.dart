@@ -587,11 +587,56 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get resolvedCraving => '¿Pudiste resolverlo?';
+  String get resistedCraving => '¿Lo resististe?';
 
   @override
-  String get resolvedCravingDescription =>
+  String get resistedCravingDescription =>
       'Actívalo si el antojo pasó sin fumar.';
+
+  @override
+  String get cravingPause => 'Hacer una pausa para el antojo';
+
+  @override
+  String get cravingPauseDescription =>
+      'Dos minutos de respiración lenta para dejar pasar las ganas.';
+
+  @override
+  String get cravingPauseTitle => 'Pausa para el antojo';
+
+  @override
+  String get breatheIn => 'Inhala';
+
+  @override
+  String get breatheOut => 'Exhala';
+
+  @override
+  String get cravingPauseTip =>
+      'Un antojo sube y baja como una ola: las ganas suelen pasar en pocos minutos. Bebe un sorbo de agua y sigue respirando despacio.';
+
+  @override
+  String get endPause => 'Terminar pausa';
+
+  @override
+  String get cravingResistedQuestion => '¿Resististe el antojo?';
+
+  @override
+  String get cravingResistedYes => 'Sí, lo resistí';
+
+  @override
+  String get cravingResistedNo => 'No, fumé';
+
+  @override
+  String get cravingNotResistedTitle => '¿Registrar el cigarrillo?';
+
+  @override
+  String get cravingNotResistedDescription =>
+      'Un registro honesto mantiene tu plan al día. Usaremos la hora y el desencadenante del antojo.';
+
+  @override
+  String get recordCigaretteNow => 'Registrar cigarrillo';
+
+  @override
+  String get notNow => 'Ahora no';
 
   @override
   String get saveCraving => 'Guardar antojo';
