@@ -1223,7 +1223,7 @@ abstract class AppLocalizations {
   /// No description provided for @goalsDescription.
   ///
   /// In en, this message translates to:
-  /// **'Your target date'**
+  /// **'Quit or reduce, and how fast'**
   String get goalsDescription;
 
   /// No description provided for @preferences.

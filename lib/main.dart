@@ -43,11 +43,19 @@ class MyApp extends ConsumerStatefulWidget {
 class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   Timer? _midnight;
   StreamSubscription<Uri?>? _widgetLaunches;
+  final _started = Completer<void>();
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // Listen before anything else: a tap that reopens the app after Android
+    // reclaimed it arrives while start-up is still running and would be lost.
+    _widgetLaunches = HomeWidgetPluginStore.launches().listen(
+      _onWidgetLaunch,
+      onError: (Object error) =>
+          debugPrint('Error reading a home-screen widget tap: $error'),
+    );
     _initializeApp();
   }
 
@@ -126,14 +134,8 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
         'plan sync',
         () => ref.read(planSyncsProvider).sync(database),
       ),
-      StartupStep('widget launches', () async {
-        _widgetLaunches = HomeWidgetPluginStore.launches().listen(
-          _onWidgetLaunch,
-          onError: (Object error) =>
-              debugPrint('Error reading a home-screen widget tap: $error'),
-        );
-      }),
     ]);
+    _started.complete();
   }
 
   /// From the home-screen widget, [withPause] starts the Craving pause.
@@ -141,7 +143,9 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
     RegisterCravingPage.location(withPause: withPause, returnTo: Routes.plan),
   );
 
+  /// Handled once start-up is done, so the day is open first.
   Future<void> _onWidgetLaunch(Uri? uri) async {
+    await _started.future;
     try {
       await handleHomeWidgetLaunch(
         uri,

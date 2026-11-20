@@ -15,4 +15,12 @@ class MainActivity : FlutterActivity() {
         }
         super.onCreate(savedInstanceState)
     }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        // A widget tap that reopens a restored activity arrives here before
+        // Dart listens for taps; keeping it as the current intent lets
+        // HomeWidget.initiallyLaunchedFromHomeWidget still find it.
+        setIntent(intent)
+    }
 }

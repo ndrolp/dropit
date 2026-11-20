@@ -651,7 +651,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get goals => 'Metas';
 
   @override
-  String get goalsDescription => 'Sua data-alvo';
+  String get goalsDescription => 'Parar ou reduzir, e em que ritmo';
 
   @override
   String get preferences => 'Preferências';

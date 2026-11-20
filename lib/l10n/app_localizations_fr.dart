@@ -654,7 +654,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get goals => 'Objectifs';
 
   @override
-  String get goalsDescription => 'Votre date cible';
+  String get goalsDescription => 'Arrêter ou réduire, et à quel rythme';
 
   @override
   String get preferences => 'Préférences';
