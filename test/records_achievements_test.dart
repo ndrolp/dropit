@@ -15,6 +15,7 @@ void main() {
         date: start.add(Duration(days: index)),
         status: Status.completed,
         targetCigarettes: 1,
+        restarted: false,
       ),
     );
     final plannedCigarettes = List.generate(

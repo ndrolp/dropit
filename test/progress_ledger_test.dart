@@ -34,6 +34,7 @@ class History {
         date: ago(daysAgo, 0),
         status: Status.inProgress,
         targetCigarettes: target,
+        restarted: false,
       ),
     );
     void add(CigaretteStatus status, int count) {

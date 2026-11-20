@@ -17,6 +17,7 @@ void main() {
           date: now,
           status: Status.inProgress,
           targetCigarettes: 0,
+          restarted: false,
         ),
         cigarettes: const [],
         unplannedSmokes: const [],

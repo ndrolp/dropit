@@ -20,6 +20,7 @@ void main() {
       date: now,
       status: Status.inProgress,
       targetCigarettes: 12,
+      restarted: false,
     ),
     cigarettes: [
       for (var i = 0; i < 12; i++)

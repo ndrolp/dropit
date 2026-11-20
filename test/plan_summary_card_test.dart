@@ -18,6 +18,7 @@ void main() {
         date: now,
         status: Status.inProgress,
         targetCigarettes: 18,
+        restarted: false,
       ),
       cigarettes: [
         for (var i = 0; i < 18; i++)
@@ -63,6 +64,7 @@ void main() {
           date: now,
           status: Status.inProgress,
           targetCigarettes: target,
+          restarted: false,
         ),
         cigarettes: [
           for (var i = 0; i < placed; i++)
