@@ -440,7 +440,10 @@ class LanguageSettingsPage extends ConsumerWidget {
     ref.read(localeProvider.notifier).state = localeCode == null
         ? null
         : Locale(localeCode);
-    await ref.read(databaseProvider).appSettingsDao.saveLocaleCode(localeCode);
+    final database = ref.read(databaseProvider);
+    await database.appSettingsDao.saveLocaleCode(localeCode);
+    // The home-screen widget's texts follow the app's language.
+    await ref.read(homeWidgetSyncProvider).sync(database);
   }
 
   String _languageLabel(AppLocalizations l10n, Locale locale) {

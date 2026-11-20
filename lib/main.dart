@@ -4,6 +4,8 @@ import 'package:dropit/app/router.dart';
 import 'package:dropit/app/router_destinations.dart';
 import 'package:dropit/app/locale.dart';
 import 'package:dropit/app/theme.dart';
+import 'package:dropit/core/services/home_widget_plugin_store.dart';
+import 'package:dropit/core/services/home_widget_sync.dart';
 import 'package:dropit/core/services/plan_notification_service.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/domain/clock.dart';
@@ -38,6 +40,7 @@ class MyApp extends ConsumerStatefulWidget {
 
 class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   Timer? _midnight;
+  StreamSubscription<Uri?>? _widgetLaunches;
 
   @override
   void initState() {
@@ -49,6 +52,7 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   @override
   void dispose() {
     _midnight?.cancel();
+    _widgetLaunches?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -62,6 +66,8 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   /// (e.g. "pending since"), so reload them once the day is open.
   Future<void> _resume() async {
     await _startDay();
+    // Time has moved on, so the Next cigarette may have too.
+    await ref.read(homeWidgetSyncProvider).sync(ref.read(databaseProvider));
     ref
       ..invalidate(dashboardDataProvider)
       ..invalidate(todaySnapshotProvider)
@@ -103,14 +109,34 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
       await PlanNotificationService.instance.initializeAndRequestPermissions(
         database,
         tracker: ref.read(smokingTrackerProvider),
-        onLogCraving: () => router.go(
-          '${Routes.register}/${Routes.registerCraving}?returnTo=${Routes.plan}',
-        ),
+        onLogCraving: () => _openCraving(),
       );
       await _startDay();
-      await PlanNotificationService.instance.sync(database);
+      await ref.read(planSyncsProvider).sync(database);
+      _widgetLaunches = HomeWidgetPluginStore.launches().listen(
+        _onWidgetLaunch,
+      );
     } on Exception catch (error, stackTrace) {
       debugPrint('Error initializing planned-cigarette notifications: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    }
+  }
+
+  /// From the home-screen widget, [withPause] starts the Craving pause.
+  void _openCraving({bool withPause = false}) => router.go(
+    '${Routes.register}/${Routes.registerCraving}?returnTo=${Routes.plan}'
+    '${withPause ? '&pause=1' : ''}',
+  );
+
+  Future<void> _onWidgetLaunch(Uri? uri) async {
+    try {
+      await handleHomeWidgetLaunch(
+        uri,
+        tracker: ref.read(smokingTrackerProvider),
+        openCraving: () => _openCraving(withPause: true),
+      );
+    } on Exception catch (error, stackTrace) {
+      debugPrint('Error handling a home-screen widget tap: $error');
       debugPrintStack(stackTrace: stackTrace);
     }
   }

@@ -11,7 +11,11 @@ import 'package:go_router/go_router.dart';
 import 'package:dropit/l10n/app_localizations.dart';
 
 class RegisterCravingPage extends ConsumerStatefulWidget {
-  const RegisterCravingPage({super.key});
+  const RegisterCravingPage({super.key, this.startWithPause = false});
+
+  /// Goes straight into the Craving pause (the home-screen widget's Craving
+  /// button).
+  final bool startWithPause;
 
   @override
   ConsumerState<RegisterCravingPage> createState() =>
@@ -24,6 +28,16 @@ class _RegisterCravingPageState extends ConsumerState<RegisterCravingPage> {
   Trigger? _selectedTrigger;
   bool _resisted = false;
   bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.startWithPause) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _startPause();
+      });
+    }
+  }
 
   String get _returnRoute {
     final route = GoRouterState.of(context).uri.queryParameters['returnTo'];

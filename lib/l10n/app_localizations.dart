@@ -2228,6 +2228,66 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Steps down after every on-target day} other{Steps down after {count} on-target days in a row}}'**
   String taperPaceStepsAfter(int count);
 
+  /// No description provided for @widgetNextCigarette.
+  ///
+  /// In en, this message translates to:
+  /// **'Next cigarette'**
+  String get widgetNextCigarette;
+
+  /// No description provided for @widgetLeftToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 left today} other{{count} left today}}'**
+  String widgetLeftToday(int count);
+
+  /// No description provided for @widgetDayDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Day done'**
+  String get widgetDayDone;
+
+  /// No description provided for @widgetDayDoneCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'No more cigarettes planned today'**
+  String get widgetDayDoneCaption;
+
+  /// No description provided for @widgetZeroTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Smoke-free day'**
+  String get widgetZeroTarget;
+
+  /// No description provided for @widgetZeroTargetCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'No cigarettes planned today'**
+  String get widgetZeroTargetCaption;
+
+  /// No description provided for @widgetNoPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Dropit'**
+  String get widgetNoPlan;
+
+  /// No description provided for @widgetNoPlanCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up your plan to see your Next cigarette here'**
+  String get widgetNoPlanCaption;
+
+  /// No description provided for @widgetSmoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Smoked'**
+  String get widgetSmoked;
+
+  /// No description provided for @widgetCraving.
+  ///
+  /// In en, this message translates to:
+  /// **'Craving'**
+  String get widgetCraving;
+
   /// No description provided for @goal.
   ///
   /// In en, this message translates to:

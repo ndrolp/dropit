@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:dropit/app/locale.dart';
 import 'package:dropit/core/models/planner_advice.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/database/tables/planned_cigarette.dart';
@@ -48,7 +49,7 @@ class PlanNotificationService implements PlanNotifications {
     tz.initializeTimeZones();
     final timezone = await FlutterTimezone.getLocalTimezone();
     tz.setLocalLocation(tz.getLocation(timezone.identifier));
-    final l10n = await _localizations(
+    final l10n = await loadAppLocalizations(
       (await database.appSettingsDao.getSettings())?.localeCode,
     );
     await _plugin.initialize(
@@ -144,7 +145,7 @@ class PlanNotificationService implements PlanNotifications {
     final settings = await database.appSettingsDao.getSettings();
     await _plugin.cancelAll();
     if (settings?.notificationsEnabled == false) return;
-    final l10n = await _localizations(settings?.localeCode);
+    final l10n = await loadAppLocalizations(settings?.localeCode);
     final now = DateTime.now();
     for (final cigarette
         in await database.plannedCigaretteDao.getAllPlannedCigarettes()) {
@@ -152,15 +153,6 @@ class PlanNotificationService implements PlanNotifications {
         await _schedule(cigarette, l10n);
       }
     }
-  }
-
-  Future<AppLocalizations> _localizations(String? configuredLocale) {
-    final code =
-        configuredLocale ?? Platform.localeName.split(RegExp('[-_]')).first;
-    final supported = {'es', 'en', 'pt', 'fr', 'de'};
-    return AppLocalizations.delegate.load(
-      Locale(supported.contains(code) ? code : 'en'),
-    );
   }
 
   Future<void> _schedule(

@@ -593,6 +593,23 @@
       }
     }
   },
+  "widgetNextCigarette": "Next cigarette",
+  "widgetLeftToday": "{count, plural, =1{1 left today} other{{count} left today}}",
+  "@widgetLeftToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "widgetDayDone": "Day done",
+  "widgetDayDoneCaption": "No more cigarettes planned today",
+  "widgetZeroTarget": "Smoke-free day",
+  "widgetZeroTargetCaption": "No cigarettes planned today",
+  "widgetNoPlan": "Open Dropit",
+  "widgetNoPlanCaption": "Set up your plan to see your Next cigarette here",
+  "widgetSmoked": "Smoked",
+  "widgetCraving": "Craving",
   "goal": "Your goal",
   "goalDescription": "Where your daily target is heading. It never steps down below your goal, and changing it never raises a target.",
   "goalQuit": "Quit",

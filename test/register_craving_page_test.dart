@@ -32,7 +32,10 @@ void main() {
     late AppDatabase database;
     late GoRouter router;
 
-    Future<void> pumpPage(WidgetTester tester) async {
+    Future<void> pumpPage(
+      WidgetTester tester, {
+      bool startWithPause = false,
+    }) async {
       database = AppDatabase(NativeDatabase.memory());
       addTearDown(database.close);
       router = GoRouter(
@@ -44,7 +47,8 @@ void main() {
           ),
           GoRoute(
             path: Routes.nestedRegisterCraving,
-            builder: (_, _) => const RegisterCravingPage(),
+            builder: (_, _) =>
+                RegisterCravingPage(startWithPause: startWithPause),
           ),
           GoRoute(
             path: Routes.nestedRegisterCigarette,
@@ -132,6 +136,19 @@ void main() {
 
       expect(find.text('dashboard'), findsOneWidget);
       expect(await database.smokingEventDao.getAllSmokingEvents(), isEmpty);
+    });
+
+    testWidgets('opened from the home-screen widget, starts the pause '
+        'straight away', (tester) async {
+      // Settling lets the whole pause run out, so it ends on its question.
+      await pumpPage(tester, startWithPause: true);
+
+      await tester.tap(find.text('Yes, I resisted'));
+      await tester.pumpAndSettle();
+      expect(
+        (await database.cravingEventsDao.getAllCravingEvents()).single.resisted,
+        isTrue,
+      );
     });
   });
 }

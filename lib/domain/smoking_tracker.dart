@@ -15,6 +15,21 @@ abstract interface class PlanNotifications {
   Future<void> sync(AppDatabase database);
 }
 
+/// Several [PlanNotifications] kept in step together, one after another
+/// (notifications and the home-screen widget in the app).
+class PlanSyncs implements PlanNotifications {
+  const PlanSyncs(this._all);
+
+  final List<PlanNotifications> _all;
+
+  @override
+  Future<void> sync(AppDatabase database) async {
+    for (final sync in _all) {
+      await sync.sync(database);
+    }
+  }
+}
+
 /// A Resolution of one Planned cigarette (see GLOSSARY.md).
 sealed class Resolution {
   const Resolution({this.reason});
