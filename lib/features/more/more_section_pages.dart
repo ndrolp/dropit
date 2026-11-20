@@ -158,72 +158,14 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
   }
 }
 
-class GoalsSettingsPage extends ConsumerStatefulWidget {
+/// Where the plan is heading (Goal) and how fast (Taper pace); each choice
+/// saves as soon as it is made.
+class GoalsSettingsPage extends StatelessWidget {
   const GoalsSettingsPage({super.key});
-  @override
-  ConsumerState<GoalsSettingsPage> createState() => _GoalsSettingsPageState();
-}
-
-class _GoalsSettingsPageState extends ConsumerState<GoalsSettingsPage> {
-  UserProfileData? _profile;
-  DateTime? _targetDate;
-  bool _loading = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    final profile = await ref
-        .read(databaseProvider)
-        .userProfileDao
-        .getLastUserProfile();
-    if (mounted) {
-      setState(() {
-        _profile = profile;
-        _targetDate = profile?.targetDate;
-        _loading = false;
-      });
-    }
-  }
-
-  Future<void> _pickDate() async {
-    final date = await showDatePicker(
-      context: context,
-      initialDate: _targetDate ?? DateTime.now(),
-      firstDate: DateTime.now(),
-      lastDate: DateTime(DateTime.now().year + 10),
-    );
-    if (date != null && mounted) {
-      setState(() => _targetDate = date);
-    }
-  }
-
-  Future<void> _save() async {
-    final profile = _profile;
-    if (profile == null) {
-      return;
-    }
-    await ref
-        .read(databaseProvider)
-        .userProfileDao
-        .writeUserProfile(
-          profile.id,
-          UserProfileCompanion(targetDate: drift.Value(_targetDate)),
-        );
-    if (mounted) {
-      Navigator.pop(context, true);
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    if (_loading) {
-      return const Scaffold(body: PageLoadingPlaceholder());
-    }
     return Scaffold(
       appBar: AppBar(title: Text(l10n.goals)),
       body: ListView(
@@ -231,25 +173,9 @@ class _GoalsSettingsPageState extends ConsumerState<GoalsSettingsPage> {
         children: [
           Text(l10n.goalsSettingsDescription),
           const SizedBox(height: 20),
-          ListTile(
-            leading: const Icon(Icons.flag_outlined),
-            title: Text(
-              _targetDate == null
-                  ? l10n.noTargetDate
-                  : '${_targetDate!.day}/${_targetDate!.month}/${_targetDate!.year}',
-            ),
-            subtitle: Text(l10n.tapToChange),
-            onTap: _pickDate,
-          ),
-          const SizedBox(height: 24),
           const GoalSection(),
           const SizedBox(height: 24),
           const TaperPaceSection(),
-          const SizedBox(height: 24),
-          FilledButton(
-            onPressed: _profile == null ? null : _save,
-            child: Text(l10n.saveGoal),
-          ),
         ],
       ),
     );

@@ -24,6 +24,5 @@ class UserProfile extends Table {
   /// The Goal's N: cigarettes per day to Reduce to, or 0 for Quit (see
   /// Goal).
   IntColumn get goalCigarettes => integer().withDefault(const Constant(0))();
-  DateTimeColumn get targetDate => dateTime().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }

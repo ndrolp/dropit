@@ -114,7 +114,6 @@ void main() {
                   pendingAdvice: 'Intenta omitirlo y espera 10 minutos.',
                   topUnplannedTrigger: Trigger.social,
                   totalUnplanned: 12,
-                  daysUntilTarget: 15,
                 ),
               ),
             ),

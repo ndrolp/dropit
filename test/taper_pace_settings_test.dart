@@ -66,7 +66,7 @@ void main() {
     );
   });
 
-  testWidgets('choosing a Taper pace keeps it, also after saving the Goal', (
+  testWidgets('choosing a Taper pace saves it straight away', (
     tester,
   ) async {
     await pumpGoalsPage(tester);
@@ -78,14 +78,5 @@ void main() {
     await tester.pumpAndSettle();
     expect(await storedPace(tester), 'fast');
 
-    await tester.scrollUntilVisible(
-      find.text('Save goal'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(find.text('Save goal'));
-    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-    await tester.pumpAndSettle();
-    expect(await storedPace(tester), 'fast');
   });
 }

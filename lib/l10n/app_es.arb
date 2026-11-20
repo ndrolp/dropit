@@ -176,16 +176,6 @@
     }
   },
   "recordedTotal": "Registrados en total",
-  "targetToday": "Tu fecha objetivo es hoy",
-  "daysUntilTarget": "Faltan {days} días para tu objetivo",
-  "@daysUntilTarget": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "keepProgress": "Sigue construyendo tu progreso.",
   "reviewPastDays": "Revisa días anteriores",
   "reviewDescription": "Estos cigarrillos no se registraron. Confírmalos para mantener tus datos precisos.",
   "reviewCigarettes": "Revisar {count, plural, =1{1 cigarrillo} other{{count} cigarrillos}}",
@@ -338,9 +328,7 @@
   "aboutDescription": "Información sobre DropIt",
   "profileSettingsDescription": "Actualiza la información que usa tu plan y el cálculo de ahorro.",
   "saveChanges": "Guardar cambios",
-  "goalsSettingsDescription": "Define la fecha objetivo que quieres alcanzar.",
-  "noTargetDate": "Sin fecha objetivo",
-  "saveGoal": "Guardar objetivo",
+  "goalsSettingsDescription": "Elige hacia dónde va tu plan y a qué ritmo.",
   "remindersSettingsDescription": "Guarda tus preferencias. Las notificaciones del sistema se configurarán más adelante.",
   "remindersEnabled": "Recordatorios activados",
   "notificationsEnabled": "Notificaciones activadas",

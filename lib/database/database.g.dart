@@ -2783,17 +2783,6 @@ class $UserProfileTable extends UserProfile
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _targetDateMeta = const VerificationMeta(
-    'targetDate',
-  );
-  @override
-  late final GeneratedColumn<DateTime> targetDate = GeneratedColumn<DateTime>(
-    'target_date',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -2817,7 +2806,6 @@ class $UserProfileTable extends UserProfile
     lastCigaretteMinute,
     taperPace,
     goalCigarettes,
-    targetDate,
     createdAt,
   ];
   @override
@@ -2904,12 +2892,6 @@ class $UserProfileTable extends UserProfile
         ),
       );
     }
-    if (data.containsKey('target_date')) {
-      context.handle(
-        _targetDateMeta,
-        targetDate.isAcceptableOrUnknown(data['target_date']!, _targetDateMeta),
-      );
-    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -2961,10 +2943,6 @@ class $UserProfileTable extends UserProfile
         DriftSqlType.int,
         data['${effectivePrefix}goal_cigarettes'],
       )!,
-      targetDate: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}target_date'],
-      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -2996,7 +2974,6 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
   /// The Goal's N: cigarettes per day to Reduce to, or 0 for Quit (see
   /// Goal).
   final int goalCigarettes;
-  final DateTime? targetDate;
   final DateTime createdAt;
   const UserProfileData({
     required this.id,
@@ -3008,7 +2985,6 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
     required this.lastCigaretteMinute,
     required this.taperPace,
     required this.goalCigarettes,
-    this.targetDate,
     required this.createdAt,
   });
   @override
@@ -3023,9 +2999,6 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
     map['last_cigarette_minute'] = Variable<int>(lastCigaretteMinute);
     map['taper_pace'] = Variable<String>(taperPace);
     map['goal_cigarettes'] = Variable<int>(goalCigarettes);
-    if (!nullToAbsent || targetDate != null) {
-      map['target_date'] = Variable<DateTime>(targetDate);
-    }
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -3041,9 +3014,6 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
       lastCigaretteMinute: Value(lastCigaretteMinute),
       taperPace: Value(taperPace),
       goalCigarettes: Value(goalCigarettes),
-      targetDate: targetDate == null && nullToAbsent
-          ? const Value.absent()
-          : Value(targetDate),
       createdAt: Value(createdAt),
     );
   }
@@ -3067,7 +3037,6 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
       ),
       taperPace: serializer.fromJson<String>(json['taperPace']),
       goalCigarettes: serializer.fromJson<int>(json['goalCigarettes']),
-      targetDate: serializer.fromJson<DateTime?>(json['targetDate']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -3084,7 +3053,6 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
       'lastCigaretteMinute': serializer.toJson<int>(lastCigaretteMinute),
       'taperPace': serializer.toJson<String>(taperPace),
       'goalCigarettes': serializer.toJson<int>(goalCigarettes),
-      'targetDate': serializer.toJson<DateTime?>(targetDate),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -3099,7 +3067,6 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
     int? lastCigaretteMinute,
     String? taperPace,
     int? goalCigarettes,
-    Value<DateTime?> targetDate = const Value.absent(),
     DateTime? createdAt,
   }) => UserProfileData(
     id: id ?? this.id,
@@ -3111,7 +3078,6 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
     lastCigaretteMinute: lastCigaretteMinute ?? this.lastCigaretteMinute,
     taperPace: taperPace ?? this.taperPace,
     goalCigarettes: goalCigarettes ?? this.goalCigarettes,
-    targetDate: targetDate.present ? targetDate.value : this.targetDate,
     createdAt: createdAt ?? this.createdAt,
   );
   UserProfileData copyWithCompanion(UserProfileCompanion data) {
@@ -3139,9 +3105,6 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
       goalCigarettes: data.goalCigarettes.present
           ? data.goalCigarettes.value
           : this.goalCigarettes,
-      targetDate: data.targetDate.present
-          ? data.targetDate.value
-          : this.targetDate,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -3158,7 +3121,6 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
           ..write('lastCigaretteMinute: $lastCigaretteMinute, ')
           ..write('taperPace: $taperPace, ')
           ..write('goalCigarettes: $goalCigarettes, ')
-          ..write('targetDate: $targetDate, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -3175,7 +3137,6 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
     lastCigaretteMinute,
     taperPace,
     goalCigarettes,
-    targetDate,
     createdAt,
   );
   @override
@@ -3191,7 +3152,6 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
           other.lastCigaretteMinute == this.lastCigaretteMinute &&
           other.taperPace == this.taperPace &&
           other.goalCigarettes == this.goalCigarettes &&
-          other.targetDate == this.targetDate &&
           other.createdAt == this.createdAt);
 }
 
@@ -3205,7 +3165,6 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
   final Value<int> lastCigaretteMinute;
   final Value<String> taperPace;
   final Value<int> goalCigarettes;
-  final Value<DateTime?> targetDate;
   final Value<DateTime> createdAt;
   const UserProfileCompanion({
     this.id = const Value.absent(),
@@ -3217,7 +3176,6 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
     this.lastCigaretteMinute = const Value.absent(),
     this.taperPace = const Value.absent(),
     this.goalCigarettes = const Value.absent(),
-    this.targetDate = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
   UserProfileCompanion.insert({
@@ -3230,7 +3188,6 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
     this.lastCigaretteMinute = const Value.absent(),
     this.taperPace = const Value.absent(),
     this.goalCigarettes = const Value.absent(),
-    this.targetDate = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
   static Insertable<UserProfileData> custom({
@@ -3243,7 +3200,6 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
     Expression<int>? lastCigaretteMinute,
     Expression<String>? taperPace,
     Expression<int>? goalCigarettes,
-    Expression<DateTime>? targetDate,
     Expression<DateTime>? createdAt,
   }) {
     return RawValuesInsertable({
@@ -3258,7 +3214,6 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
         'last_cigarette_minute': lastCigaretteMinute,
       if (taperPace != null) 'taper_pace': taperPace,
       if (goalCigarettes != null) 'goal_cigarettes': goalCigarettes,
-      if (targetDate != null) 'target_date': targetDate,
       if (createdAt != null) 'created_at': createdAt,
     });
   }
@@ -3273,7 +3228,6 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
     Value<int>? lastCigaretteMinute,
     Value<String>? taperPace,
     Value<int>? goalCigarettes,
-    Value<DateTime?>? targetDate,
     Value<DateTime>? createdAt,
   }) {
     return UserProfileCompanion(
@@ -3286,7 +3240,6 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
       lastCigaretteMinute: lastCigaretteMinute ?? this.lastCigaretteMinute,
       taperPace: taperPace ?? this.taperPace,
       goalCigarettes: goalCigarettes ?? this.goalCigarettes,
-      targetDate: targetDate ?? this.targetDate,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -3321,9 +3274,6 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
     if (goalCigarettes.present) {
       map['goal_cigarettes'] = Variable<int>(goalCigarettes.value);
     }
-    if (targetDate.present) {
-      map['target_date'] = Variable<DateTime>(targetDate.value);
-    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -3342,7 +3292,6 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
           ..write('lastCigaretteMinute: $lastCigaretteMinute, ')
           ..write('taperPace: $taperPace, ')
           ..write('goalCigarettes: $goalCigarettes, ')
-          ..write('targetDate: $targetDate, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -4870,7 +4819,6 @@ typedef $$UserProfileTableCreateCompanionBuilder =
       Value<int> lastCigaretteMinute,
       Value<String> taperPace,
       Value<int> goalCigarettes,
-      Value<DateTime?> targetDate,
       Value<DateTime> createdAt,
     });
 typedef $$UserProfileTableUpdateCompanionBuilder =
@@ -4884,7 +4832,6 @@ typedef $$UserProfileTableUpdateCompanionBuilder =
       Value<int> lastCigaretteMinute,
       Value<String> taperPace,
       Value<int> goalCigarettes,
-      Value<DateTime?> targetDate,
       Value<DateTime> createdAt,
     });
 
@@ -4939,11 +4886,6 @@ class $$UserProfileTableFilterComposer
 
   ColumnFilters<int> get goalCigarettes => $composableBuilder(
     column: $table.goalCigarettes,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get targetDate => $composableBuilder(
-    column: $table.targetDate,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5007,11 +4949,6 @@ class $$UserProfileTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get targetDate => $composableBuilder(
-    column: $table.targetDate,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -5068,11 +5005,6 @@ class $$UserProfileTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<DateTime> get targetDate => $composableBuilder(
-    column: $table.targetDate,
-    builder: (column) => column,
-  );
-
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 }
@@ -5117,7 +5049,6 @@ class $$UserProfileTableTableManager
                 Value<int> lastCigaretteMinute = const Value.absent(),
                 Value<String> taperPace = const Value.absent(),
                 Value<int> goalCigarettes = const Value.absent(),
-                Value<DateTime?> targetDate = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => UserProfileCompanion(
                 id: id,
@@ -5129,7 +5060,6 @@ class $$UserProfileTableTableManager
                 lastCigaretteMinute: lastCigaretteMinute,
                 taperPace: taperPace,
                 goalCigarettes: goalCigarettes,
-                targetDate: targetDate,
                 createdAt: createdAt,
               ),
           createCompanionCallback:
@@ -5143,7 +5073,6 @@ class $$UserProfileTableTableManager
                 Value<int> lastCigaretteMinute = const Value.absent(),
                 Value<String> taperPace = const Value.absent(),
                 Value<int> goalCigarettes = const Value.absent(),
-                Value<DateTime?> targetDate = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => UserProfileCompanion.insert(
                 id: id,
@@ -5155,7 +5084,6 @@ class $$UserProfileTableTableManager
                 lastCigaretteMinute: lastCigaretteMinute,
                 taperPace: taperPace,
                 goalCigarettes: goalCigarettes,
-                targetDate: targetDate,
                 createdAt: createdAt,
               ),
           withReferenceMapper: (p0) => p0

@@ -186,7 +186,6 @@ class LocalDataBackup {
         'cigarettesPerPack',
         'firstCigaretteMinute',
         'lastCigaretteMinute',
-        'targetDate',
         'createdAt',
       ]);
       _typed(
@@ -201,7 +200,7 @@ class LocalDataBackup {
         // Older backups have no Goal; it reads as Quit.
         nullableIntegers: ['goalCigarettes'],
         numbers: ['pricePerPack'],
-        dates: ['createdAt', 'targetDate'],
+        dates: ['createdAt'],
         optionalStrings: ['currencyCode', 'taperPace'],
       );
     }
@@ -394,7 +393,6 @@ class LocalDataTransfer {
               'lastCigaretteMinute': v.lastCigaretteMinute,
               'taperPace': v.taperPace,
               'goalCigarettes': v.goalCigarettes,
-              'targetDate': v.targetDate?.toIso8601String(),
               'createdAt': v.createdAt.toIso8601String(),
             },
           )
@@ -506,7 +504,6 @@ class LocalDataTransfer {
                 v['taperPace'] as String? ?? TaperPace.byDefault.name,
               ),
               goalCigarettes: drift.Value(v['goalCigarettes'] as int? ?? 0),
-              targetDate: drift.Value(_date(v['targetDate'])),
               createdAt: drift.Value(_date(v['createdAt'])!),
             ),
           );

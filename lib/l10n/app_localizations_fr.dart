@@ -380,17 +380,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recordedTotal => 'Enregistrées au total';
 
   @override
-  String get targetToday => 'Votre date cible est aujourd’hui';
-
-  @override
-  String daysUntilTarget(int days) {
-    return '$days jours avant votre objectif';
-  }
-
-  @override
-  String get keepProgress => 'Continuez à construire votre progression.';
-
-  @override
   String get reviewPastDays => 'Vérifiez les jours précédents';
 
   @override
@@ -709,13 +698,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get goalsSettingsDescription =>
-      'Fixez la date vers laquelle vous voulez avancer.';
-
-  @override
-  String get noTargetDate => 'Aucune date cible';
-
-  @override
-  String get saveGoal => 'Enregistrer l’objectif';
+      'Choisissez où mène votre plan et à quel rythme.';
 
   @override
   String get remindersSettingsDescription =>

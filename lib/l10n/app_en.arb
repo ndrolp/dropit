@@ -183,16 +183,6 @@
     }
   },
   "recordedTotal": "Recorded in total",
-  "targetToday": "Your target date is today",
-  "daysUntilTarget": "{days} days until your target",
-  "@daysUntilTarget": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "keepProgress": "Keep building your progress.",
   "reviewPastDays": "Review previous days",
   "reviewDescription": "These cigarettes were not recorded. Confirm them to keep your data accurate.",
   "reviewCigarettes": "Review {count, plural, =1{1 cigarette} other{{count} cigarettes}}",
@@ -345,9 +335,7 @@
   "aboutDescription": "DropIt information",
   "profileSettingsDescription": "Update the information your plan and savings calculation use.",
   "saveChanges": "Save changes",
-  "goalsSettingsDescription": "Set the date you want to work toward.",
-  "noTargetDate": "No target date",
-  "saveGoal": "Save goal",
+  "goalsSettingsDescription": "Choose where your plan is heading and how fast it gets there.",
   "remindersSettingsDescription": "Save your preferences. System notifications will be configured later.",
   "remindersEnabled": "Reminders enabled",
   "notificationsEnabled": "Notifications enabled",

@@ -176,16 +176,6 @@
     }
   },
   "recordedTotal": "Insgesamt erfasst",
-  "targetToday": "Dein Zieldatum ist heute",
-  "daysUntilTarget": "Noch {days} Tage bis zu deinem Ziel",
-  "@daysUntilTarget": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "keepProgress": "Bau deinen Fortschritt weiter aus.",
   "reviewPastDays": "Vorherige Tage prüfen",
   "reviewDescription": "Diese Zigaretten wurden nicht erfasst. Bestätige sie, damit deine Daten stimmen.",
   "reviewCigarettes": "{count, plural, =1{1 Zigarette} other{{count} Zigaretten}} prüfen",
@@ -331,9 +321,7 @@
   "aboutDescription": "Informationen zu DropIt",
   "profileSettingsDescription": "Aktualisiere die Angaben, die dein Plan und die Ersparnisberechnung nutzen.",
   "saveChanges": "Änderungen speichern",
-  "goalsSettingsDescription": "Lege das Datum fest, auf das du hinarbeiten möchtest.",
-  "noTargetDate": "Kein Zieldatum",
-  "saveGoal": "Ziel speichern",
+  "goalsSettingsDescription": "Wähle, wohin dein Plan führt und wie schnell.",
   "remindersSettingsDescription": "Speichere deine Einstellungen. Systembenachrichtigungen werden später eingerichtet.",
   "remindersEnabled": "Erinnerungen aktiviert",
   "notificationsEnabled": "Benachrichtigungen aktiviert",

@@ -746,24 +746,6 @@ abstract class AppLocalizations {
   /// **'Recorded in total'**
   String get recordedTotal;
 
-  /// No description provided for @targetToday.
-  ///
-  /// In en, this message translates to:
-  /// **'Your target date is today'**
-  String get targetToday;
-
-  /// No description provided for @daysUntilTarget.
-  ///
-  /// In en, this message translates to:
-  /// **'{days} days until your target'**
-  String daysUntilTarget(int days);
-
-  /// No description provided for @keepProgress.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep building your progress.'**
-  String get keepProgress;
-
   /// No description provided for @reviewPastDays.
   ///
   /// In en, this message translates to:
@@ -1325,20 +1307,8 @@ abstract class AppLocalizations {
   /// No description provided for @goalsSettingsDescription.
   ///
   /// In en, this message translates to:
-  /// **'Set the date you want to work toward.'**
+  /// **'Choose where your plan is heading and how fast it gets there.'**
   String get goalsSettingsDescription;
-
-  /// No description provided for @noTargetDate.
-  ///
-  /// In en, this message translates to:
-  /// **'No target date'**
-  String get noTargetDate;
-
-  /// No description provided for @saveGoal.
-  ///
-  /// In en, this message translates to:
-  /// **'Save goal'**
-  String get saveGoal;
 
   /// No description provided for @remindersSettingsDescription.
   ///

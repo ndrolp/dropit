@@ -8,14 +8,12 @@ class DashboardInsights {
     required this.pendingAdvice,
     required this.topUnplannedTrigger,
     required this.totalUnplanned,
-    required this.daysUntilTarget,
   });
 
   final DateTime? pendingTime;
   final String? pendingAdvice;
   final Trigger? topUnplannedTrigger;
   final int totalUnplanned;
-  final int? daysUntilTarget;
 
   bool get hasPendingCigarette => pendingTime != null;
 }
@@ -24,7 +22,6 @@ DashboardInsights buildDashboardInsights({
   required DateTime now,
   required List<PlannedCigaretteData> todayCigarettes,
   required List<SmokingEventData> allSmokingEvents,
-  required DateTime? targetDate,
 }) {
   final pending =
       todayCigarettes
@@ -49,16 +46,11 @@ DashboardInsights buildDashboardInsights({
     (current, entry) =>
         current == null || entry.value > current.value ? entry : current,
   );
-  final today = DateTime(now.year, now.month, now.day);
-  final targetDay = targetDate == null
-      ? null
-      : DateTime(targetDate.year, targetDate.month, targetDate.day);
 
   return DashboardInsights(
     pendingTime: pending.isEmpty ? null : pending.first.plannedTime,
     pendingAdvice: pending.isEmpty ? null : pending.first.notes,
     topUnplannedTrigger: topTrigger?.key,
     totalUnplanned: totalUnplanned,
-    daysUntilTarget: targetDay?.difference(today).inDays.clamp(0, 99999),
   );
 }

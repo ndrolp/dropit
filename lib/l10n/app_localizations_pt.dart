@@ -379,17 +379,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get recordedTotal => 'Registrados no total';
 
   @override
-  String get targetToday => 'Sua data-alvo é hoje';
-
-  @override
-  String daysUntilTarget(int days) {
-    return '$days dias até sua meta';
-  }
-
-  @override
-  String get keepProgress => 'Continue construindo seu progresso.';
-
-  @override
   String get reviewPastDays => 'Revise dias anteriores';
 
   @override
@@ -706,13 +695,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get goalsSettingsDescription =>
-      'Defina a data pela qual você quer se esforçar.';
-
-  @override
-  String get noTargetDate => 'Sem data-alvo';
-
-  @override
-  String get saveGoal => 'Salvar meta';
+      'Escolha para onde seu plano vai e em que ritmo.';
 
   @override
   String get remindersSettingsDescription =>

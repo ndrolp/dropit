@@ -42,7 +42,6 @@ final dashboardDataProvider = StreamProvider<DashboardData>((ref) async* {
         now: now,
         todayCigarettes: today.cigarettes,
         allSmokingEvents: await db.smokingEventDao.getAllSmokingEvents(),
-        targetDate: today.profile?.targetDate,
       ),
       healthProgress: buildHealthProgress(
         now: now,
