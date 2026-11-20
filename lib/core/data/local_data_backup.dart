@@ -199,7 +199,7 @@ class LocalDataBackup {
         ],
         numbers: ['pricePerPack'],
         dates: ['createdAt', 'targetDate'],
-        optionalStrings: ['currencyCode'],
+        optionalStrings: ['currencyCode', 'taperPace'],
       );
     }
     for (final row in value['dailyPlans'] as List) {
@@ -383,6 +383,7 @@ class LocalDataTransfer {
               'cigarettesPerPack': v.cigarettesPerPack,
               'firstCigaretteMinute': v.firstCigaretteMinute,
               'lastCigaretteMinute': v.lastCigaretteMinute,
+              'taperPace': v.taperPace,
               'targetDate': v.targetDate?.toIso8601String(),
               'createdAt': v.createdAt.toIso8601String(),
             },
@@ -489,6 +490,7 @@ class LocalDataTransfer {
                 v['firstCigaretteMinute'] as int,
               ),
               lastCigaretteMinute: drift.Value(v['lastCigaretteMinute'] as int),
+              taperPace: drift.Value(v['taperPace'] as String? ?? 'normal'),
               targetDate: drift.Value(_date(v['targetDate'])),
               createdAt: drift.Value(_date(v['createdAt'])!),
             ),

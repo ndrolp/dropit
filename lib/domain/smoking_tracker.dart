@@ -224,6 +224,17 @@ class SmokingTracker {
     createIfMissing: false,
   );
 
+  /// Saves the user's Taper pace on their existing profile; does nothing
+  /// without one. It applies from the next Daily plan on.
+  Future<void> changeTaperPace(TaperPace pace) async {
+    final profile = await _db.userProfileDao.getLastUserProfile();
+    if (profile == null) return;
+    await _db.userProfileDao.writeUserProfile(
+      profile.id,
+      UserProfileCompanion(taperPace: drift.Value(pace.name)),
+    );
+  }
+
   /// The one write path for the Smoking window.
   Future<void> _saveProfile(
     UserProfileCompanion details,
@@ -304,20 +315,28 @@ class SmokingTracker {
     });
   }
 
-  /// Today's Daily plan target, tapered from the previous Daily plan.
+  /// Today's Daily plan target, tapered from earlier Daily plans at the
+  /// user's Taper pace.
   Future<int> _taperedTarget(DateTime now) async {
     final profile = await _db.userProfileDao.getLastUserProfile();
     final fagerstrom = await _db.fagerstromResultDao.getLastFagerstromResult();
-    final previous = await _db.dailyPlanDao.getLatestPlanBefore(now);
+    final earlier = await _db.dailyPlanDao.getPlansBefore(now);
     return taperedTarget(
       baseline: _baseline(profile),
       fagerstromScore: fagerstrom?.score,
-      previousPlan: previous == null
-          ? null
-          : PreviousDailyPlan(
-              target: previous.targetCigarettes,
-              smoked: await _db.smokingEventDao.countOnDay(previous.date),
-            ),
+      pace: TaperPace.fromName(profile?.taperPace),
+      previousPlans: [
+        // Only plans at the latest target can be part of the run.
+        for (final plan in earlier.takeWhile(
+          (p) => p.targetCigarettes == earlier.first.targetCigarettes,
+        ))
+          PreviousDailyPlan(
+            target: plan.targetCigarettes,
+            smoked: await _db.smokingEventDao.countOnDay(plan.date),
+            resolved: !(await _db.plannedCigaretteDao.getForPlanId(plan.id))
+                .any((c) => c.status == CigaretteStatus.pendingConfirmation),
+          ),
+      ],
     );
   }
 

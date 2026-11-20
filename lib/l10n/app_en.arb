@@ -565,5 +565,18 @@
         "type": "int"
       }
     }
+  },
+  "taperPace": "Taper pace",
+  "taperPaceDescription": "How many on-target days in a row before your daily target steps down. A day over target starts the count again; unreviewed days pause it.",
+  "taperPaceGentle": "Gentle",
+  "taperPaceNormal": "Normal",
+  "taperPaceFast": "Fast",
+  "taperPaceStepsAfter": "{count, plural, =1{Steps down after every on-target day} other{Steps down after {count} on-target days in a row}}",
+  "@taperPaceStepsAfter": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

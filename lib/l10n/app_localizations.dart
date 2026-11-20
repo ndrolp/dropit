@@ -2107,6 +2107,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 to review} other{{count} to review}}'**
   String reviewDayCount(int count);
+
+  /// No description provided for @taperPace.
+  ///
+  /// In en, this message translates to:
+  /// **'Taper pace'**
+  String get taperPace;
+
+  /// No description provided for @taperPaceDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'How many on-target days in a row before your daily target steps down. A day over target starts the count again; unreviewed days pause it.'**
+  String get taperPaceDescription;
+
+  /// No description provided for @taperPaceGentle.
+  ///
+  /// In en, this message translates to:
+  /// **'Gentle'**
+  String get taperPaceGentle;
+
+  /// No description provided for @taperPaceNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get taperPaceNormal;
+
+  /// No description provided for @taperPaceFast.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast'**
+  String get taperPaceFast;
+
+  /// No description provided for @taperPaceStepsAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Steps down after every on-target day} other{Steps down after {count} on-target days in a row}}'**
+  String taperPaceStepsAfter(int count);
 }
 
 class _AppLocalizationsDelegate

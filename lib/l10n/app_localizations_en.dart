@@ -1164,4 +1164,31 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get taperPace => 'Taper pace';
+
+  @override
+  String get taperPaceDescription =>
+      'How many on-target days in a row before your daily target steps down. A day over target starts the count again; unreviewed days pause it.';
+
+  @override
+  String get taperPaceGentle => 'Gentle';
+
+  @override
+  String get taperPaceNormal => 'Normal';
+
+  @override
+  String get taperPaceFast => 'Fast';
+
+  @override
+  String taperPaceStepsAfter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Steps down after $count on-target days in a row',
+      one: 'Steps down after every on-target day',
+    );
+    return '$_temp0';
+  }
 }

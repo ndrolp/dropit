@@ -14,6 +14,9 @@ class UserProfile extends Table {
       integer().withDefault(const Constant(SmokingWindow.defaultFirstMinute))();
   IntColumn get lastCigaretteMinute =>
       integer().withDefault(const Constant(SmokingWindow.defaultLastMinute))();
+
+  /// The Taper pace's name (see TaperPace); unknown names read as normal.
+  TextColumn get taperPace => text().withDefault(const Constant('normal'))();
   DateTimeColumn get targetDate => dateTime().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }

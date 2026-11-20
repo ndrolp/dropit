@@ -87,6 +87,7 @@ class History {
       cigarettesPerPack: 20,
       firstCigaretteMinute: 8 * 60,
       lastCigaretteMinute: 22 * 60 + 30,
+      taperPace: 'normal',
       createdAt: today,
     ),
   );

@@ -541,5 +541,11 @@
   "takeTheTourDescription": "Ein kurzer Rundgang durch die App",
   "markDaySmoked": "Diesen Tag als geraucht markieren",
   "markDaySkipped": "Diesen Tag als ausgelassen markieren",
-  "reviewDayCount": "{count, plural, =1{1 zu prüfen} other{{count} zu prüfen}}"
+  "reviewDayCount": "{count, plural, =1{1 zu prüfen} other{{count} zu prüfen}}",
+  "taperPace": "Reduktionstempo",
+  "taperPaceDescription": "Wie viele Tage in Folge im Ziel nötig sind, bevor dein Tagesziel sinkt. Ein Tag über dem Ziel startet die Zählung neu; nicht überprüfte Tage pausieren sie.",
+  "taperPaceGentle": "Sanft",
+  "taperPaceNormal": "Normal",
+  "taperPaceFast": "Schnell",
+  "taperPaceStepsAfter": "{count, plural, =1{Sinkt nach jedem Tag im Ziel} other{Sinkt nach {count} Tagen in Folge im Ziel}}"
 }

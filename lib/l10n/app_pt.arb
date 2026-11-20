@@ -541,5 +541,11 @@
   "takeTheTourDescription": "Um passeio rápido pelo app",
   "markDaySmoked": "Marcar este dia como fumado",
   "markDaySkipped": "Marcar este dia como pulado",
-  "reviewDayCount": "{count, plural, =1{1 para revisar} other{{count} para revisar}}"
+  "reviewDayCount": "{count, plural, =1{1 para revisar} other{{count} para revisar}}",
+  "taperPace": "Ritmo de redução",
+  "taperPaceDescription": "Quantos dias seguidos dentro da meta antes que sua meta diária diminua. Um dia acima da meta reinicia a contagem; dias não revisados a pausam.",
+  "taperPaceGentle": "Suave",
+  "taperPaceNormal": "Normal",
+  "taperPaceFast": "Rápido",
+  "taperPaceStepsAfter": "{count, plural, =1{Diminui após cada dia dentro da meta} other{Diminui após {count} dias seguidos dentro da meta}}"
 }

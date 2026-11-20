@@ -1174,4 +1174,31 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get taperPace => 'Ritmo de redução';
+
+  @override
+  String get taperPaceDescription =>
+      'Quantos dias seguidos dentro da meta antes que sua meta diária diminua. Um dia acima da meta reinicia a contagem; dias não revisados a pausam.';
+
+  @override
+  String get taperPaceGentle => 'Suave';
+
+  @override
+  String get taperPaceNormal => 'Normal';
+
+  @override
+  String get taperPaceFast => 'Rápido';
+
+  @override
+  String taperPaceStepsAfter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Diminui após $count dias seguidos dentro da meta',
+      one: 'Diminui após cada dia dentro da meta',
+    );
+    return '$_temp0';
+  }
 }

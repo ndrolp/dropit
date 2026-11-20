@@ -1178,4 +1178,31 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get taperPace => 'Rythme de réduction';
+
+  @override
+  String get taperPaceDescription =>
+      'Combien de jours d’affilée dans l’objectif avant que votre objectif quotidien baisse. Un jour au-dessus relance le compte ; les jours non vérifiés le mettent en pause.';
+
+  @override
+  String get taperPaceGentle => 'Doux';
+
+  @override
+  String get taperPaceNormal => 'Normal';
+
+  @override
+  String get taperPaceFast => 'Rapide';
+
+  @override
+  String taperPaceStepsAfter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Baisse après $count jours d’affilée dans l’objectif',
+      one: 'Baisse après chaque jour dans l’objectif',
+    );
+    return '$_temp0';
+  }
 }

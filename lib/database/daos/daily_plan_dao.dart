@@ -54,6 +54,16 @@ class DailyPlanDao extends DatabaseAccessor<AppDatabase>
         .getSingleOrNull();
   }
 
+  /// Every Daily plan before the calendar day containing [day], most
+  /// recent first.
+  Future<List<DailyPlanData>> getPlansBefore(DateTime day) {
+    final start = DateTime(day.year, day.month, day.day);
+    return (select(dailyPlan)
+          ..where((tbl) => tbl.date.isSmallerThanValue(start))
+          ..orderBy([(tbl) => OrderingTerm.desc(tbl.date)]))
+        .get();
+  }
+
   /// The Daily plan for the calendar day containing [day], if any.
   Future<DailyPlanData?> getPlanForDay(DateTime day) {
     final start = DateTime(day.year, day.month, day.day);
