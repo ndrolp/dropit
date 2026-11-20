@@ -151,10 +151,12 @@ class _RegisterCigarettePageState extends ConsumerState<RegisterCigarettePage> {
       return;
     }
 
+    final selected = plannedCigaretteForSmoke(pending, selectionTime);
     setState(() {
       _loadingPlannedCigarettes = false;
       _pendingCigarettes = pending;
-      _selectedPlannedCigarette = nearestScheduled(pending, selectionTime);
+      _selectedPlannedCigarette = selected;
+      _planned = selected != null;
     });
   }
 
