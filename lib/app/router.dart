@@ -69,9 +69,8 @@ final router = GoRouter(
                 ),
                 GoRoute(
                   path: Routes.registerCraving,
-                  builder: (context, state) => RegisterCravingPage(
-                    startWithPause: state.uri.queryParameters['pause'] == '1',
-                  ),
+                  builder: (context, state) =>
+                      RegisterCravingPage.fromUri(state.uri),
                 ),
               ],
             ),

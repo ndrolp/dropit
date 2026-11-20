@@ -39,7 +39,9 @@ void main() {
       database = AppDatabase(NativeDatabase.memory());
       addTearDown(database.close);
       router = GoRouter(
-        initialLocation: Routes.nestedRegisterCraving,
+        initialLocation: RegisterCravingPage.location(
+          withPause: startWithPause,
+        ),
         routes: [
           GoRoute(
             path: Routes.dashboard,
@@ -47,8 +49,7 @@ void main() {
           ),
           GoRoute(
             path: Routes.nestedRegisterCraving,
-            builder: (_, _) =>
-                RegisterCravingPage(startWithPause: startWithPause),
+            builder: (_, state) => RegisterCravingPage.fromUri(state.uri),
           ),
           GoRoute(
             path: Routes.nestedRegisterCigarette,

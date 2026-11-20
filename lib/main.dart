@@ -11,6 +11,7 @@ import 'package:dropit/core/services/plan_notification_service.dart';
 import 'package:dropit/database/database.dart';
 import 'package:dropit/domain/clock.dart';
 import 'package:dropit/domain/live_providers.dart';
+import 'package:dropit/features/craving/register_craving_page.dart';
 import 'package:dropit/features/dashboard/dashboard_page.dart';
 import 'package:dropit/features/statistic/records_page.dart';
 import 'package:dropit/domain/smoking_tracker_provider.dart';
@@ -137,8 +138,7 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
 
   /// From the home-screen widget, [withPause] starts the Craving pause.
   void _openCraving({bool withPause = false}) => router.go(
-    '${Routes.register}/${Routes.registerCraving}?returnTo=${Routes.plan}'
-    '${withPause ? '&pause=1' : ''}',
+    RegisterCravingPage.location(withPause: withPause, returnTo: Routes.plan),
   );
 
   Future<void> _onWidgetLaunch(Uri? uri) async {

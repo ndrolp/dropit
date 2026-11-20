@@ -13,6 +13,20 @@ import 'package:dropit/l10n/app_localizations.dart';
 class RegisterCravingPage extends ConsumerStatefulWidget {
   const RegisterCravingPage({super.key, this.startWithPause = false});
 
+  /// Reads a route written by [location]; unknown values are ignored.
+  factory RegisterCravingPage.fromUri(Uri uri) =>
+      RegisterCravingPage(startWithPause: uri.queryParameters['pause'] == '1');
+
+  /// Where to record a Craving, going straight into the Craving pause when
+  /// [withPause], and back to [returnTo] afterwards.
+  static String location({bool withPause = false, String? returnTo}) {
+    final params = {'returnTo': ?returnTo, if (withPause) 'pause': '1'};
+    return Uri(
+      path: Routes.nestedRegisterCraving,
+      queryParameters: params.isEmpty ? null : params,
+    ).toString();
+  }
+
   /// Goes straight into the Craving pause (the home-screen widget's Craving
   /// button).
   final bool startWithPause;
